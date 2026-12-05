@@ -3,7 +3,9 @@ import hashlib
 import json
 import subprocess
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 HARNESS = r"""
@@ -31,7 +33,7 @@ console.log(JSON.stringify({
   week,selectedId:selected?.id||null,
   shown,hidden:section.hidden,
   href:preview.href,image:image.src,alt:image.alt,
-  title:title.textContent,action:action.href,label:preview.label,
+  title:title.textContent,titleHref:title.href,action:action.href,label:preview.label,
 }));
 """
 
@@ -54,7 +56,51 @@ def row(page_id, published_at, title="Malvorlage"):
     }
 
 
+class HomepageLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.anchors = []
+        self.weekly_sections = []
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if tag == "a":
+            self.anchors.append(values)
+        if tag == "section" and "data-weekly-feature" in values:
+            self.weekly_sections.append(values)
+
+
 class WeeklyFeatureTests(unittest.TestCase):
+    def test_initial_homepage_has_no_bare_detail_links(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        parser = HomepageLinks()
+        parser.feed(html)
+        for anchor in parser.anchors:
+            if "href" not in anchor:
+                continue
+            url = urlsplit(anchor["href"])
+            if url.path in ("detail.html", "/detail.html"):
+                self.assertTrue(parse_qs(url.query).get("id"), anchor)
+        self.assertIn("<h3>Rettungshund in den Bergen</h3>", html)
+        self.assertNotIn("data-fallback-detail", html)
+        self.assertEqual(len(parser.weekly_sections), 1)
+        self.assertIn("hidden", parser.weekly_sections[0])
+        for selector in ("data-weekly-preview", "data-weekly-title", "data-weekly-action"):
+            anchors = [a for a in parser.anchors if selector in a]
+            self.assertEqual(len(anchors), 1, selector)
+            self.assertNotIn("href", anchors[0], selector)
+            self.assertNotIn("tabindex", anchors[0], selector)
+
+    def test_empty_invalid_or_unavailable_catalogue_has_no_weekly_links(self):
+        for catalog in ([], None, {"error": "unavailable"}, [{"id": "bad"}]):
+            with self.subTest(catalog=catalog):
+                result = run_weekly(catalog=catalog)
+                self.assertFalse(result["shown"])
+                self.assertTrue(result["hidden"])
+                self.assertIsNone(result["selectedId"])
+                for key in ("href", "titleHref", "action"):
+                    self.assertEqual(result[key], "", key)
+
     def test_monday_cutover_across_berlin_fall_dst(self):
         first = run_weekly(instant="2026-10-25T23:09:59Z")
         second = run_weekly(instant="2026-10-25T23:10:00Z")
@@ -93,6 +139,7 @@ class WeeklyFeatureTests(unittest.TestCase):
         self.assertFalse(result["hidden"])
         self.assertEqual(result["href"], "detail.html?id=0662291&campaign=dortmund-01")
         self.assertEqual(result["action"], result["href"])
+        self.assertEqual(result["titleHref"], result["href"])
         self.assertEqual(result["title"], "Einhorn")
         self.assertEqual(result["image"], "/media/0662291/thumb.webp")
 
@@ -111,6 +158,9 @@ class WeeklyFeatureTests(unittest.TestCase):
         result = run_weekly(instant="2026-10-25T23:10:00Z", catalog=entries)
         self.assertIsNone(result["selectedId"])
         self.assertTrue(result["hidden"])
+        self.assertFalse(result["shown"])
+        for key in ("href", "titleHref", "action"):
+            self.assertEqual(result[key], "", key)
 
     def test_without_fresh_publications_uses_older_known_date(self):
         catalog = [
