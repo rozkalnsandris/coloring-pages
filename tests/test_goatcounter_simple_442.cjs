@@ -14,6 +14,7 @@ function mount({choice="", pathname="/", search="", hostname="ausmalwiese.de", p
   referrer="", hash="", skip=false, frame=false, prerender=false, webdriver=false,
   brokenStorage=false, fail=false, missingControl=false}={}) {
   const requests=[];
+  const cookieWrites=[];
   const storage=new Map();
   if (choice) storage.set(KEY, choice);
   if (skip) storage.set("skipgc", "t");
@@ -21,6 +22,7 @@ function mount({choice="", pathname="/", search="", hostname="ausmalwiese.de", p
   const panel=nodeEl(), allow=nodeEl(), deny=nodeEl(), settings=nodeEl();
   const page={
     referrer, prerendering:prerender,
+    set cookie(value) { cookieWrites.push(value); },
     querySelector(s) {
       return ({
         "script[data-goatcounter-simple]": tag,
@@ -61,7 +63,7 @@ function mount({choice="", pathname="/", search="", hostname="ausmalwiese.de", p
     assert.ok([...url.searchParams.keys()].every(k=>["p","t","r","q"].includes(k)));
     return Object.fromEntries(url.searchParams);
   }
-  return {window,requests,storage,panel,allow,deny,settings,sent};
+  return {window,requests,storage,panel,allow,deny,settings,sent,cookieWrites};
 }
 
 {
@@ -143,4 +145,59 @@ for (const options of [{hostname:"preview.ausmalwiese.de"},{protocol:"http:"},
   x.window.GoatCounterSimple.home(); x.allow.click();
   assert.equal(x.requests.length,1);
 }
-console.log("goatcounter-simple #442 first-party consent: PASS");
+// A refusal-only, non-unique preference bridge. Unknown choices and
+// existing grants never create a positive permission/tracking cookie.
+{
+  const x=mount();
+  assert.deepEqual(x.cookieWrites,[]);
+  x.deny.click();
+  assert.deepEqual(x.cookieWrites,["__Host-aw-analytics-optout=1; Path=/; Secure; SameSite=Lax; Max-Age=34560000"]);
+  assert.equal(x.requests.length,0);
+  x.allow.click();
+  assert.equal(x.cookieWrites.at(-1),"__Host-aw-analytics-optout=; Path=/; Secure; SameSite=Lax; Max-Age=0");
+}
+{
+  const x=mount({choice:"denied"});
+  assert.equal(x.cookieWrites.length,1);
+  assert.match(x.cookieWrites[0],/^__Host-aw-analytics-optout=1;/);
+  assert.equal(x.requests.length,0);
+}
+{
+  const x=mount({choice:"granted"});
+  assert.deepEqual(x.cookieWrites,[]);
+}
+{
+  const x=mount({choice:"granted",skip:true});
+  x.allow.click();
+  assert.ok(x.cookieWrites.length > 0);
+  assert.ok(x.cookieWrites.every(s=>s.includes("optout=1;")));
+  assert.equal(x.requests.length,0);
+}
+for (const options of [{frame:true},{prerender:true},{hostname:"preview.ausmalwiese.de"},{protocol:"http:"}]) {
+  const x=mount({choice:"denied",...options});
+  assert.deepEqual(x.cookieWrites,[]);
+  assert.equal(x.requests.length,0);
+}
+{
+  const x=mount({brokenStorage:true});
+  x.deny.click();
+  assert.match(x.cookieWrites[0],/^__Host-aw-analytics-optout=1;/);
+  x.allow.click();
+  assert.equal(x.cookieWrites.length,1);
+  assert.equal(x.requests.length,0);
+}
+{
+  const x=mount({choice:"granted",hash:"#toggle-goatcounter"});
+  assert.equal(x.cookieWrites.length,1);
+  assert.match(x.cookieWrites[0],/^__Host-aw-analytics-optout=1;/);
+}
+{
+  // Fail closed on old skip-cookie removal until an explicit grant.
+  const x=mount({choice:"granted",hash:"#toggle-goatcounter",skip:true});
+  assert.equal(x.storage.has("skipgc"),false);
+  assert.equal(x.cookieWrites.length,1);
+  x.allow.click();
+  assert.equal(x.cookieWrites.at(-1),"__Host-aw-analytics-optout=; Path=/; Secure; SameSite=Lax; Max-Age=0");
+  assert.equal(x.requests.length,0);
+}
+console.log("goatcounter-simple #442 first-party consent and opt-out bridge: PASS");

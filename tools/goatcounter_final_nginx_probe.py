@@ -16,7 +16,7 @@ from goatcounter_origin_isolated_probe import IMAGE, ROOT, run
 COLLECTOR_BLOB = "1b702cebc8421456dfcb0dc8ecc65b70e3ec4d03"
 CATALOG = [{"id": "0123456", "preview": "fixture.webp", "print": "fixture.png"},
            {"id": "1234567", "hidden": True, "preview": "fixture.webp", "print": "fixture.png"}]
-FLAGS = {"legal_release": True, "verified_ingress": True, "aggregate_site_verified": True,
+FLAGS = {"legal_release": True, "verified_ingress": True, "aggregate_site_verified": True, "prior_choice_transition_verified": True,
          "owner_networks": ("192.0.2.1/32", "2001:db8::1/128")}
 
 
@@ -35,7 +35,8 @@ def probe(collector_path):
     origin = load_collector(collector_path)
     base = (ROOT / "deploy/nginx.conf").read_text()
     for flags in ({}, dict(FLAGS, legal_release=False), dict(FLAGS, verified_ingress=False),
-                  dict(FLAGS, aggregate_site_verified=False), dict(FLAGS, owner_networks=())):
+                  dict(FLAGS, aggregate_site_verified=False), dict(FLAGS, prior_choice_transition_verified=False),
+                  dict(FLAGS, prior_choice_transition_verified=1), dict(FLAGS, owner_networks=())):
         assert "map $host $gc_release { default 0; }" in render(base, **flags)
     candidate = render(base, **FLAGS)
     assert "map $host $gc_release { default 1; }" in candidate
@@ -132,6 +133,22 @@ def probe(collector_path):
                             {"User-Agent": "Mozilla/5.0 Googlebot"}, {"Sec-Purpose": "prefetch"},
                             {"Host": "preview.ausmalwiese.de"}):
                 request("/", headers=headers)
+            # No positive consent marker required in the synthetic future mode;
+            # explicitly refused requests and recognized browser signals drop.
+            request("/", headers={"Cookie": ""}, result="ACCEPTED")
+            request("/", headers={"DNT": "0", "Sec-GPC": "0"}, result="ACCEPTED")
+            request("/", headers={"Cookie": "", "Host": "www.ausmalwiese.de"}, result="ACCEPTED")
+            for headers in (
+                    {"Cookie": "__Host-aw-analytics-optout=1"},
+                    {"Cookie": "other=private; __Host-aw-analytics-optout=1"},
+                    {"Cookie": "__Host-aw-analytics-optout=0; __Host-aw-analytics-optout=1"},
+                    {"Cookie": "__Host-aw-analytics-optout=invalid"},
+                    {"Cookie": "__Host-aw-analytics-optout="},
+                    {"Cookie": "__Host-aw-analytics-optout=1", "Host": "www.ausmalwiese.de"},
+                    {"DNT": "1"}, {"Sec-GPC": "1"}, {"DNT": "0, 1"},
+                    {"DNT": "1", "Sec-GPC": "0"}):
+                request("/", headers=headers)
+                request("/detail.html?id=0123456", headers=headers)
             (html / "detail.html").unlink()
             request("/detail.html?id=0123456", status=404)
             (html / "detail.html").write_text("synthetic page\n")

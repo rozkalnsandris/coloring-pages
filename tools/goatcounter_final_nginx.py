@@ -16,8 +16,9 @@ SOCKET_PATH = "/run/ausmalwiese-pageview/origin-final.sock"
 
 
 def render(base: str, *, legal_release=False, verified_ingress=False,
-           aggregate_site_verified=False, owner_networks=()) -> str:
-    """Produce source only. All three prerequisites default to false.
+           aggregate_site_verified=False, prior_choice_transition_verified=False,
+           owner_networks=()) -> str:
+    """Produce source only. All four prerequisites default to false.
 
     Owner addresses are provided by a future approved operator, never committed.
     CF headers are trusted ONLY when the exclusive ingress is independently
@@ -27,7 +28,8 @@ def render(base: str, *, legal_release=False, verified_ingress=False,
     if any(ipaddress.ip_network(value).prefixlen == 0 for value in networks):
         raise ValueError("OWNER_NETWORK_SCOPE")
     enabled = (legal_release is True and verified_ingress is True
-               and aggregate_site_verified is True and bool(networks))
+               and aggregate_site_verified is True and prior_choice_transition_verified is True
+               and bool(networks))
     if (base.count("http {") != 1 or base.count("access_log /dev/stdout;") != 1
             or base.count("error_log /dev/stderr notice;") != 1
             or "gc_final" in base or "__origin_count" in base):
@@ -74,6 +76,20 @@ ROUTES
         default 0;
         "||" 1;
     }
+    # Ordinary request signals and a non-unique refusal marker only. No cookie
+    # value or preference state is transmitted or stored in GoatCounter.
+    # Treat malformed or duplicate opt-out markers conservatively.
+    map $http_cookie $gc_no_optout {
+        default 1;
+        "~*__host-aw-analytics-optout" 0;
+    }
+    map "$http_dnt|$http_sec_gpc" $gc_no_browser_objection {
+        default 0;
+        "|" 1;
+        "0|" 1;
+        "|0" 1;
+        "0|0" 1;
+    }
     geo $http_cf_connecting_ip $gc_public_peer {
         default 1;
 EXCLUDED
@@ -92,9 +108,9 @@ EXCLUDED
         default "";
         "~^(?:COUNTRIES)$" $http_cf_ipcountry;
     }
-    map "$gc_release:$gc_host:$request_method:$status:$request_completion:$gc_html:$gc_valid_route:$gc_browser:$gc_not_prefetch:$gc_public_peer" $gc_emit {
+    map "$gc_release:$gc_host:$request_method:$status:$request_completion:$gc_html:$gc_valid_route:$gc_browser:$gc_not_prefetch:$gc_public_peer:$gc_no_optout:$gc_no_browser_objection" $gc_emit {
         default 0;
-        "~^1:(?:ausmalwiese\.de|www\.ausmalwiese\.de):GET:200:OK:1:1:1:1:1$" 1;
+        "~^1:(?:ausmalwiese\.de|www\.ausmalwiese\.de):GET:200:OK:1:1:1:1:1:1:1$" 1;
     }
     log_format gc_final escape=json '{"host":"$gc_host","method":"GET","path":"$gc_path","page_id":"$gc_id","status":200,"html":true,"completed":true,"eligible":true,"source":"$gc_source","country":"$gc_country"}';
 '''
