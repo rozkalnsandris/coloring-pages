@@ -1,10 +1,11 @@
-/* GoatCounter SIMPLE #442: consent-gated first-party activation. */
+/* GoatCounter SIMPLE #442: consent-gated, minimized first-party transport. */
 (() => {
   "use strict";
 
   const tag = document.querySelector("script[data-goatcounter-simple]");
   const consentMode = tag?.getAttribute("data-goatcounter-simple") === "consent";
-  if (!consentMode || !["ausmalwiese.de", "www.ausmalwiese.de"].includes(location.hostname)) return;
+  if (!consentMode || location.protocol !== "https:"
+      || !["ausmalwiese.de", "www.ausmalwiese.de"].includes(location.hostname)) return;
   if (window.goatcounter || window.GoatCounterSimple) return;
 
   const panel = document.querySelector("[data-analytics-consent]");
@@ -17,7 +18,6 @@
   let choice = "";
   let queued = null;
   let attempted = false;
-  let remoteStarted = false;
 
   function readChoice() {
     try {
@@ -56,8 +56,7 @@
     return params.get("utm_campaign");
   }
 
-  function referrer() {
-    const campaign = approvedCampaign();
+  function referrer(campaign) {
     if (campaign) return "Instagram " + campaign;
     try {
       const source = new URL(document.referrer);
@@ -67,60 +66,60 @@
     }
   }
 
-  function flush() {
-    if (choice !== "granted" || !queued || typeof window.goatcounter?.count !== "function") return;
-    const payload = queued;
-    queued = null;
+  function excluded() {
+    if (window.top !== window || document.prerendering
+        || document.visibilityState === "prerender" || window.navigator?.webdriver) return true;
+    // Respect existing browser exclusions from upstream count.js. A legacy
+    // toggle link is never itself measured, even when it re-enables tracking.
     try {
-      if (!window.goatcounter.filter?.()) window.goatcounter.count(payload);
+      const storage = window.localStorage;
+      if (!storage) return true;
+      const skipped = storage.getItem("skipgc") === "t";
+      if (location.hash === "#toggle-goatcounter") {
+        if (skipped) storage.removeItem("skipgc");
+        else storage.setItem("skipgc", "t");
+        return true;
+      }
+      return skipped;
+    } catch {
+      return true;
+    }
+  }
+
+  function flush() {
+    if (choice !== "granted" || !queued) return;
+    const payload = queued;
+    queued = null; // No retry or fallback after an attempt, including failures.
+    try {
+      if (excluded()) return;
+      const campaign = approvedCampaign();
+      const url = new URL("/count", location.origin);
+      url.searchParams.set("p", payload.path);
+      url.searchParams.set("t", payload.title);
+      url.searchParams.set("r", referrer(campaign));
+      if (campaign) url.searchParams.set("q", "?utm_source=instagram&utm_medium=social&utm_campaign=" + campaign);
+      // Stable upstream /count parameters; no screen size, device identifier,
+      // raw query or third-party script. Normal HTTP headers still reach ingress.
+      void window.fetch(url.href, {
+        method: "GET", mode: "same-origin", credentials: "omit",
+        referrerPolicy: "no-referrer", cache: "no-store", redirect: "error", keepalive: true,
+      }).catch(() => {});
     } catch {
       // Optional measurement must never affect site navigation, Like, or printing.
     }
   }
 
-  function startRemote() {
-    if (choice !== "granted" || !queued || remoteStarted) return;
-    remoteStarted = true;
-    window.goatcounter = {
-      no_onload: true,
-      no_events: true,
-      endpoint: location.origin + "/count",
-    };
-    const remote = document.createElement("script");
-    remote.src = "https://gc.zgo.at/count.v5.js";
-    remote.async = true;
-    remote.crossOrigin = "anonymous";
-    remote.integrity = "sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ";
-    remote.addEventListener("load", () => {
-      if (choice !== "granted") return;
-      const getData = window.goatcounter?.get_data;
-      if (typeof getData !== "function") { queued = null; return; }
-      window.goatcounter.get_data = function(vars) {
-        const data = getData.call(this, vars);
-        const campaign = approvedCampaign();
-        data.q = campaign
-          ? "?utm_source=instagram&utm_medium=social&utm_campaign=" + campaign
-          : "";
-        return data;
-      };
-      flush();
-    }, {once: true});
-    remote.addEventListener("error", () => { queued = null; }, {once: true});
-    document.head.append(remote);
-  }
-
   function track(path, title) {
     if (attempted) return;
     attempted = true;
-    queued = {path, title, referrer: referrer()};
-    startRemote();
+    queued = {path, title};
     flush();
   }
 
   function decide(value) {
     storeChoice(value);
     hideDecision();
-    if (value === "granted") startRemote();
+    if (value === "granted") flush();
   }
 
   allow.addEventListener("click", () => decide("granted"));

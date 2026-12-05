@@ -1,21 +1,21 @@
-# GoatCounter SIMPLE (#442) — consent-gated activation source
+# GoatCounter SIMPLE (#442) — minimized first-party consent transport
 
-Purpose: estimate visits/sessions, acquisition sources, Instagram campaigns and most-viewed catalog pages while keeping existing Like/Print engagement separate.
+Purpose: count consented page loads, acquisition sources, approved Instagram campaigns and catalog destinations without changing Like/Print/QR or any other Stats metric.
 
-## Current application contract
+## Application contract
 
-- Public index.html and detail.html load only the local js/goatcounter-simple.js wrapper.
-- The wrapper is in data-goatcounter-simple="consent" mode. Without an explicit "Analyse erlauben" choice it does not request gc.zgo.at/count.v5.js and does not send /count traffic.
-- The first-party preference key is ausmalwiese.analytics-consent.v1 with only granted/denied values. "Analyse-Einstellungen" reopens the choice; withdrawal prevents future page analytics. Website browsing, printing and Likes remain available without consent.
-- After consent, the pinned upstream count.v5.js is loaded with SRI and manual no_onload/no_events. The wrapper sends at most one page attempt per document: / for the homepage or /ausmalbild/<7-digit-id> after the catalog-confirmed detail page is ready.
-- Raw location.search is never forwarded. Only the exact allowlisted Instagram UTM source/medium/campaign triple may enter q. Referrer is reduced to the origin or the allowlisted Instagram label.
-- datenschutz.html describes the actual optional flow, consent choice, Cloudflare transport, external script load, normalized event fields, transient IP/User-Agent use for session estimation and withdrawal.
-- The application does not expose GoatCounter admin/report/API routes and does not persist raw visitor IP addresses in browser code.
+- index.html, detail.html, kita.html, kita-herbst.html and datenschutz.html load the local js/goatcounter-simple.js wrapper in consent mode. The former external count.v5.js load is removed.
+- Keep the existing ausmalwiese.analytics-consent.v1 choice (granted/denied only), reopen/withdrawal controls and fail-closed missing-control behavior. No analytics request before consent or after withdrawal on a new document. Ordinary browse, download, print and Like work independently.
+- At most one eligible attempt per document: HTTPS same-origin GET /count, credentials omitted, no HTTP Referer, no browser cache, no redirects and no retry/fallback. Only p (normalized path), t (bounded catalog title), r (origin or approved Instagram label), and optionally q (exact allowlisted Instagram source/medium/campaign triple). No screen size, device identifier, arbitrary query, event tracking or external analytics script.
+- Existing routes remain /, /ausmalbild/<7-digit-id> after catalog confirmation, /kita and /kita/herbst. Other routes, invalid IDs, preview hosts, frames, prerender and WebDriver are excluded. Respect existing skipgc=t browser exclusion; the explicit legacy #toggle-goatcounter URL toggles the boolean without counting that document. If browser exclusion storage is unavailable, skip measurement. Backend bot filtering is not complete bot-proofing.
+- See [GoatCounter /count parameters](https://www.goatcounter.com/help/pixel), [session semantics](https://www.goatcounter.com/help/sessions) and [browser exclusions](https://www.goatcounter.com/help/skip-dev).
 
-## Runtime boundary
+## Configuration and reporting
 
-GitHub source does not prove the current RPi5/Cloudflare runtime. The public /count ingress, GoatCounter Collect configuration and private admin isolation remain runtime facts that must be independently current before owner merge/activation. A source merge does not authorize unrelated Cloudflare, DB, credential or host mutations.
+Owner reported on 2026-12-05 that the existing self-hosted site was saved with Sessions, Individual pageviews, User-Agent, Size, Region and Language disabled; Referrer and Country enabled; native retention 365 days. This is owner-reported settings evidence, not independent runtime readback. With sessions off, counts represent measured pageviews rather than unique people. Historical figures may have different counting semantics; no backfill or deletion. Country depends on existing trusted proxy and geolocation; missing data is not zero. Standard HTTP IP/UA headers still reach the ingress; the v2.7.0 bot-UA persistence risk documented in #633 is not eliminated by this client change.
 
-## Release gate
+The German notice describes the first-party request and configured aggregation. It does not claim that all IP/UA persistence is ruled out or that consent is unnecessary. The existing consent mode remains enforced; the broader consent-free server-side objective from #630/#633 remains separately gated. This is a reduced browser transport, not server-side HTML request measurement. No new service, Cloudflare analytics, API token, database changes or public endpoint.
 
-This change is an application-image input. Exact owner MERGE authorization is required. If merged, only the repository's existing bounded coloring-pages application auto-LIVE flow may run. After deployment, verify that denial creates no count request, consent creates one expected normalized event, revocation prevents future analytics and normal browse/print/Like behavior is unchanged.
+## Release boundary
+
+This change is source/tests/docs only and an application-image input. The RPi5 and Cloudflare runtime, the public /count route, actual Collect configuration, country attribution and the private admin boundary are not established by this PR. Exact owner MERGE is required. Only the existing reviewed bounded application release flow may run after an approved merge. No unrelated LIVE mutation. Focused offline tests assert consent, one-attempt behavior, query minimization, source exclusions and exact cache-busting references. No real visitor events are emitted by the tests. Before any eventual consent-free transition, separately resolve legal/privacy gates and prior choices; see #633.
