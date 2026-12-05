@@ -35,6 +35,24 @@ Google documentation:
 - https://developers.google.com/search/docs/crawling-indexing/robots/intro
 - https://developers.google.com/search/docs/crawling-indexing/block-indexing
 
+## Bare detail shell follow-up (#626, source only)
+
+A missing or empty `id` query parameter now receives the same dynamic
+`noindex` and accessible unavailable state as a confirmed absent activity,
+without fetching the catalogue. The shared initial HTML still contains
+neither robots noindex nor a generic canonical. Nonempty IDs are checked
+against the catalogue; a temporary HTTP/network failure or invalid catalogue
+does not establish that an activity is absent. Existing valid per-ID
+canonical, metadata and print behaviour remain unchanged.
+
+This is a bounded response to the indexed bare shell observed in #625.
+It does not prove that the shell caused Google's duplicate classification
+or that Google will recover the affected activity. Verify the deployed
+render and future Google recrawl separately. No sitemap or Search Console
+mutation is part of this source change.
+
+Reference: https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics
+
 ## Detail missing-ID noindex follow-up
 
 The reviewed JavaScript branch handles one narrow case: when an ID is not present in a successfully fetched and parsed production catalogue, dynamically append `<meta name="robots" content="noindex">` to the detail head. Do not treat a temporary catalogue outage as proof of deletion. No generic canonical URL is added to the detail shell. The `js/detail.js` version parameter is updated to the exact content hash to prevent stale browser-side execution. Initial HTTP 200 remains unchanged; indexing outcomes must be validated separately.
