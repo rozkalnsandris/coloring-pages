@@ -55,9 +55,9 @@
 
       <h2>3. Optionale Besuchsstatistik mit GoatCounter</h2>
       <p>GoatCounter ist bei Ausmalwiese eine freiwillige Reichweitenmessung. Die Messung wird nur nach deiner Einwilligung gestartet. Rechtsgrundlage ist Art. 6 Abs. 1 lit. a DSGVO; soweit der Zugriff auf Informationen des Endgeräts betroffen ist, erfolgt er nur nach deiner Einwilligung gemäß § 25 Abs. 1 TDDDG.</p>
-      <p>Nach der Einwilligung wird die fest eingebundene Version von <code>count.v5.js</code> von <code>gc.zgo.at</code> geladen. Anschließend sendet die Website die Messung an den eigenen Endpunkt <code>/count</code>. GoatCounter selbst läuft auf unserem eigenen Server; der Transport zu diesem Server erfolgt über Cloudflare.</p>
-      <p>Für die Auswertung übermitteln wir nur einen normalisierten Seitenpfad (<code>/</code> oder <code>/ausmalbild/&lt;7-stellige-ID&gt;</code>), einen gekürzten Seitentitel, die Herkunfts-Domain beziehungsweise eine ausdrücklich erlaubte Instagram-Kampagnenangabe. Beliebige URL-Parameter werden nicht übertragen. Die IP-Adresse und der User-Agent können technisch kurzzeitig zur Sitzungsabschätzung verwendet werden; rohe IP-Adressen werden von dieser Ausmalwiese-GoatCounter-Konfiguration nicht als Besucherprofil in der Statistikdatenbank gespeichert.</p>
-      <p>Die GoatCounter-Auswertungsdaten werden höchstens 365 Tage gespeichert. Es findet keine Nutzung für Werbung, kein Cross-Site-Tracking und keine Weitergabe an Werbenetzwerke statt.</p>
+      <p>Nach der Einwilligung sendet ein lokal bereitgestelltes Skript höchstens einen Messaufruf pro Seitenaufruf an unseren eigenen Endpunkt <code>/count</code>. Es wird kein externes Analytics-Skript geladen. GoatCounter selbst läuft auf unserem eigenen Server; der Transport zu diesem Server erfolgt über Cloudflare.</p>
+      <p>Für die Auswertung übermitteln wir einen normalisierten Seitenpfad (<code>/</code>, <code>/ausmalbild/&lt;7-stellige-ID&gt;</code>, <code>/kita</code> oder <code>/kita/herbst</code>), einen gekürzten Seitentitel, die Herkunfts-Domain beziehungsweise eine ausdrücklich erlaubte Instagram-Kampagnenangabe. Beliebige URL-Parameter, Bildschirmgröße und individuelle Besucherkennungen werden nicht als Messparameter übertragen. Die IP-Adresse und übliche Browser-Header erreichen den Server technisch mit der Anfrage. Die Statistik ist auf zusammengefasste Seitenaufrufe, Herkunft und Länder eingestellt; die IP-Adresse kann für die Länderzuordnung verwendet werden, der User-Agent für die Bot-Erkennung. Sitzungen, einzelne Seitenaufrufe und Geräteauswertungen sind in der Besuchsstatistik deaktiviert. Bei als Bots erkannten Anfragen kann GoatCounter den User-Agent speichern. Frühere Statistikdaten werden durch diese Umstellung nicht rückwirkend gelöscht.</p>
+      <p>Die Aufbewahrungsfrist für die GoatCounter-Statistik ist auf 365 Tage eingestellt. Es findet keine Nutzung für Werbung, kein Cross-Site-Tracking und keine Weitergabe an Werbenetzwerke statt.</p>
 
       <h2>4. Deine Einwilligung und Widerruf</h2>
       <p>Deine Auswahl wird im Browser unter dem Schlüssel <code>ausmalwiese.analytics-consent.v1</code> als <code>granted</code> oder <code>denied</code> gespeichert, damit wir die Entscheidung auf weiteren Seiten beachten können. Diese Speicherung dient ausschließlich der Verwaltung deiner Auswahl.</p>
@@ -91,7 +91,7 @@
     <div class="analytics-consent-inner">
       <div>
         <strong id="analytics-consent-title">Optionale Besuchsstatistik</strong>
-        <p id="analytics-consent-copy">Mit deiner Zustimmung möchten wir mit unserem selbst betriebenen GoatCounter sehen, welche Seiten genutzt werden. Ohne Zustimmung funktioniert Ausmalwiese vollständig und es wird kein Analyse-Skript geladen. <a href="/datenschutz.html">Mehr im Datenschutz</a>.</p>
+        <p id="analytics-consent-copy">Mit deiner Zustimmung möchten wir mit unserem selbst betriebenen GoatCounter sehen, welche Seiten genutzt werden. Ohne Zustimmung funktioniert Ausmalwiese vollständig und es werden keine Besuchsstatistik-Daten gesendet. <a href="/datenschutz.html">Mehr im Datenschutz</a>.</p>
       </div>
       <div class="analytics-consent-actions">
         <button type="button" class="analytics-consent-secondary" data-analytics-deny>Nur notwendige</button>
@@ -101,7 +101,7 @@
   </section>
 
 
-  <script src="js/goatcounter-simple.js?v=172b875f6a600999" data-goatcounter-simple="consent" defer></script>
+  <script src="js/goatcounter-simple.js?v=9f2f5560eddec33d" data-goatcounter-simple="consent" defer></script>
   <script src="js/social-footer.js?v=8d06bab0d7298cda" defer></script>
   <script src="js/public-nav.js?v=0ac4bc7b450a2b5c" defer></script>
 </body>
