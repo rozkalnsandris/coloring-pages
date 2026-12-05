@@ -49,6 +49,34 @@ The right to object to legitimate-interest processing under Art. 21 must be clea
 
 This is a purpose-language draft only, not a complete notice. Do not publish until the actual legal basis, flow, retention, provider/transfer details and tested rights control are settled. The current German consent notice must not be replaced by this paragraph. Historic PR #158 HTML and tests are obsolete relative to current main and must not be merged as-is.
 
+## 6. Post-#638 refusal bridge and transition decision (2026-12-05)
+
+**KEEP CONSENT / RELEASE HOLD.** Review baseline: [application main c4a79d9146173464a6c135c707818de5301e8480](https://github.com/rozkalnsandris/coloring-pages/tree/c4a79d9146173464a6c135c707818de5301e8480), merged [#638](https://github.com/rozkalnsandris/coloring-pages/pull/638), exact reviewed head `e0de203cdcff2dab4f2be1eac1acd4469abbbbff`. Four PR workflows passed; this proves the staged source contract, not a lawful transition. The prior authorized RPi5 read-only checks matched the deployed revision and image digest, container healthy, and actual loopback port 9191 returned HTTP 200 on /health and /ready. No new runtime observations are made here. No server counting activation follows from that receipt.
+
+### What the bridge can and cannot guarantee
+
+The existing script keeps the localStorage consent decision and mirrors known denials or legacy skipgc into the fixed, non-identifying, host-only Secure/SameSite=Lax preference cookie `__Host-aw-analytics-optout=1` (maximum age 400 days, refreshed on known denial). Unknown choices and stored grants do not set a positive marker. An explicit grant can remove the marker only when the legacy skip state is known false. The dormant Nginx candidate rejects the marker, malformed/ambiguous marker values and recognized DNT/GPC before emitting; its `prior_choice_transition_verified` prerequisite remains false by default. The current German notice still promises consent-only analytics.
+
+| Case | Future candidate behavior if enabled | Release conclusion |
+| --- | --- | --- |
+| Valid refusal cookie or recognized DNT/GPC | Suppressed before datagram | Source fixture PASS; actual ingress/browser behavior still needs verification |
+| Prior denied localStorage, first request before script | Indistinguishable from an unmarked new visitor | FAIL: cannot guarantee suppression |
+| Cookie expired, blocked, deleted, other hostname, script unavailable | May lack a server-visible refusal | FAIL: absence of cookie is not evidence of no objection |
+| No prior choice | Would be eligible in future opt-out mode | Cannot distinguish this from the preceding cases |
+| Fresh explicit grant | Current V1 may count only under existing consent rules | No automatic authority to switch basis or count in both series |
+
+This is an information-boundary problem, not a missing waiting period or CI assertion: two requests with identical observable server inputs can have different prior choices. A deterministic server-only policy cannot suppress one and count the other. A finite migration interval does not establish that every returning browser executed the script. Do not solve this by fingerprinting, persistent visitor IDs, forcing consent, transferring localStorage silently, changing hostnames or setting a release boolean to true.
+
+### Practical next decision
+
+Retain the deployed consent-gated V1 and preserve the refusal bridge. Do not deploy the candidate on unknown/unmarked requests under the current promise. A genuinely different prospective aggregate-only measurement may be considered only after an independent documented assessment of prior-choice scope, reasonable expectations, lawful basis and an effective objection mechanism; a new notice alone is not sufficient. If the controller cannot establish a lawful transition respecting previous choices, retain V1. Do not claim that a universal first-request migration can be engineered without additional information from the browser.
+
+For any separate future proposal, start with the minimum page/day counts for catalogue editorial decisions; derive categories from the public catalogue. Add coarse acquisition source and country only if necessity and balancing are documented per field. No unique visitor/session count, individual navigation, raw IP/UA storage or alteration to existing Drucken, Likes, QR or historical Traffic. Keep separate series; origin HTTP 200 counts are not all page renders.
+
+[§25 TDDDG](https://www.gesetze-im-internet.de/ttdsg/__25.html) separately requires a basis for terminal storage/access. Assess whether the narrowly scoped preference storage is strictly necessary for the user's explicitly requested refusal, including duration and refresh; this is not an analytics-cookie exemption. [LfDI BW FAQ, B 3.2](https://www.baden-wuerttemberg.datenschutz.de/faq-zu-cookies-und-tracking-2/) identifies ignored objections, standard browser signals and insufficient transparency as compliance problems. [EDPB Guidelines 1/2024 v2, 10 November 2026](https://www.edpb.europa.eu/documents/guideline/guidelines-12024-on-processing-of-personal-data-based-on-article-61f-gdpr_en) requires a concrete legitimate-interest, necessity and balancing assessment; the child audience and current promise remain relevant. No final controller legal decision, DPIA screening, actual ingress/log/backup/processor facts or separate aggregate site/credential/reporting validation is supplied by this update.
+
+**Next gate:** obtain qualified review of the prospective transition and document a supported controller decision, or keep V1. Do not merge this stale PR as-is: its historical HTML/Dockerfile/tests are outside this documentation update. A future release needs a clean current-main scoped PR and independent exact owner merge/LIVE gates. No production settings, secrets, database, service or collection changes are authorized.
+
 ---
 
 ## Historical assessment — 2026-10-29 (superseded)
