@@ -77,6 +77,45 @@ For any separate future proposal, start with the minimum page/day counts for cat
 
 **Next gate:** obtain qualified review of the prospective transition and document a supported controller decision, or keep V1. Do not merge this stale PR as-is: its historical HTML/Dockerfile/tests are outside this documentation update. A future release needs a clean current-main scoped PR and independent exact owner merge/LIVE gates. No production settings, secrets, database, service or collection changes are authorized.
 
+## 7. Transition alternatives — decision record (2026-12-05, NO-LIVE)
+
+Baseline: application main `c4a79d9146173464a6c135c707818de5301e8480`; refusal bridge #638 is already merged. This documentation-only review does not modify the consent promise, runtime, release prerequisites, or historic PR application diffs.
+
+### Verified legal references
+
+- [EDPB Guidelines 05/2020, paras. 120–123, p. 25](https://www.edpb.europa.eu/system/files/documents/files/file1/edpb_guidelines_202005_consent_en.pdf): withdrawal must be respected, silent migration is not permitted, and a controller cannot retrospectively substitute another basis for consent. Notice of a basis change is necessary where applicable, not sufficient to make it lawful. This prevents a blanket switch of the current analytics operation simply because coverage is poor. It does not decide the legality of a materially different future processing operation.
+- [LfDI BW FAQ, A 3.1–3.2 and B 3.2](https://www.baden-wuerttemberg.datenschutz.de/faq-zu-cookies-und-tracking-2/): a local minimized analysis of passively received ordinary requests may be possible without consent, subject to GDPR balancing, no unauthorized terminal access, transparency, third-party safeguards and effective objections. The authority specifically flags disregarding standard objection signals. Its example does not settle the effect of this site's earlier consent-specific promise.
+- [TDDDG §25](https://www.gesetze-im-internet.de/ttdsg/__25.html) and [EDPB legitimate-interest guidance](https://www.edpb.europa.eu/documents/guideline/guidelines-12024-on-processing-of-personal-data-based-on-article-61f-gdpr_en) remain separate requirements. Do not equate aggregate output with anonymous input processing.
+
+### Decision matrix
+
+| Alternative | Prior-choice protection and coverage | Decision |
+| --- | --- | --- |
+| A. Keep V1, improve only already-consented reporting | Preserves current choices; cannot measure all origin requests. Existing purpose and processing still require valid consent and accurate safeguards. | Safe operational baseline; no new work required to retain it. |
+| B. Server-side counting gated by a verified positive choice, unknown always excluded | Can preserve denials with a correctly reviewed, non-identifying preference signal and fresh consent where needed, but loses first-request coverage and cannot meet the owner's consent-free goal. | Not selected; avoid extra cookie/bridge or UI for no coverage gain. |
+| C. Finite refusal-cookie migration followed by default-on | Returning browsers can still have only old localStorage, expired/blocked cookies or no script; same-purpose analytics would bypass unknown old denials. | Reject as a release proof. No elapsed time or successful synthetic fixture resolves this. |
+| D. Materially different prospective minimal server aggregate | Stop the consent-based browser measurement at an approved cutover; count only ordinary completed eligible requests, with no recognition, persistent individual data, or tracking request. Start with day + canonical path; no country/referrer until separately justified. Honor known refusals and DNT/GPC; preserve old series. | Preferred candidate for qualified legal review, NOT approved. Whether historical broad refusals can lawfully be treated differently for this genuinely narrower operation remains unresolved. If first-request suppression for all previous refusals is required, this candidate cannot meet it under the current information boundary. |
+| E. Existing independently lawfully generated anonymous operational aggregates | Reading aggregate-only outputs without adding new collection could be useful if original collection, purpose compatibility and actual anonymity are established. | Possible comparator, not a bypass or evidence of current provider entitlement/availability; no API/runtime access or new provider activation authorized. |
+
+**Recommendation:** retain A now; pursue D as the only candidate that directly matches the owner's long-term GoatCounter goal, subject to an independent positive decision. Do not rename the same processing, invent a security purpose, reset prior choices, or call a new site/namespace a legal distinction. If D is not supportable, stay with A (or separately assess E). No further migration code or waiting-period experiment can resolve the legal scope question by itself.
+
+### Concrete review question (German draft, not sent)
+
+Wir betreiben eine kostenlose Website mit Ausmal- und Lernvorlagen für Familien, Kitas und Vorschulen. Derzeit erfolgt die optionale Reichweitenmessung nur nach Einwilligung; eine Ablehnung wurde bisher im lokalen Browserspeicher gespeichert und wird seit einer neuen Version zusätzlich als nicht individuelle Präferenz im Cookie gespeichert. Bei älteren Browsern kann diese Präferenz beim ersten HTTP-Aufruf noch fehlen.
+
+Wir möchten die bisherige Browser-Messung künftig vollständig durch eine separate, auf gewöhnlichen erfolgreichen HTML-Anfragen beruhende, serverseitige Statistik ersetzen. Zunächst sollen ausschließlich Tages- und Seiten-Summen entstehen, ohne Sitzungen, Nutzerprofile, gespeicherte IP-Adressen oder User-Agents, zusätzliche Messaufrufe und Drittanbieter-Analyse. Cloudflare bleibt als technischer Dienstleister für die Auslieferung beteiligt; bekannte Ablehnungen und DNT/GPC sollen vor der Messung berücksichtigt werden. Der frühere Datenbestand bleibt getrennt.
+
+Unter welchen Voraussetzungen kann diese tatsächlich andere Verarbeitung künftig auf Art. 6 Abs. 1 lit. f DSGVO gestützt werden, insbesondere hinsichtlich früherer Ablehnungen und Widerrufe, die beim ersten Server-Aufruf technisch nicht erkennbar sind? Ist eine solche Umstellung trotz der bisherigen Einwilligungszusage überhaupt möglich, oder müssen unbekannte Präferenzen dauerhaft von der Messung ausgeschlossen bleiben? Welche vorherige Information, Widerspruchsmöglichkeit, Nachweise zur Erforderlichkeit, Interessenabwägung bei einem auch von Kindern genutzten Angebot und Prüfung nach §25 TDDDG sind dafür notwendig?
+
+### Release sequence if review supports D
+
+1. Document written assessment and controller decision covering exact historical choice scope, necessity of page/day counts, child-sensitive balance, DPIA screening, preference storage, Art. 13 notice and Art. 21 controls. Otherwise HOLD.
+2. Separately authorized sanitized actual-flow checks: exclusive ingress, processor/transfer and log/backup retention, trusted headers and owner exclusion, private aggregate-only GoatCounter site and restricted credentials. No raw-data or test traffic read/write under this document.
+3. Clean current-main source PR(s), with default-disabled candidate, minimized page/day-only configuration, tested legally accepted transition, separate reporting and no duplicate counts. No changes to Drucken/Likes/QR, historical series or normal browse/print behavior. Existing stale #158 is an assessment record, not a merge vehicle.
+4. Only then exact separate merge and LIVE approval, one bounded cutover with verification. All unresolved prerequisites stay false until evidence is accepted.
+
+**STOP / external decision required.** No legal clearance inferred. No additional code, settings, credentials, data, host or LIVE changes.
+
 ---
 
 ## Historical assessment — 2026-10-29 (superseded)
