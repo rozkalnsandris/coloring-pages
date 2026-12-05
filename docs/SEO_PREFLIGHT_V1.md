@@ -53,6 +53,20 @@ mutation is part of this source change.
 
 Reference: https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics
 
+## Homepage placeholder links (#628, source only)
+
+The two Rettungshund fallback targets are non-interactive placeholders, like
+the other initial gallery examples. The three hidden weekly-feature anchors
+have no href until the existing catalogue-based selection supplies a valid
+activity ID and reveals the feature. This removes five initial bare detail
+links found in #625 without fabricating IDs, changing the weekly selection
+algorithm or adding a redirect. Valid catalogue links and campaign behavior
+are unchanged. Regression checks cover the initial HTML, valid hydration and
+unavailable/invalid catalogue data. Google recrawl and indexing outcomes
+remain separate evidence.
+
+Reference: https://developers.google.com/search/docs/crawling-indexing/links-crawlable
+
 ## Detail missing-ID noindex follow-up
 
 The reviewed JavaScript branch handles one narrow case: when an ID is not present in a successfully fetched and parsed production catalogue, dynamically append `<meta name="robots" content="noindex">` to the detail head. Do not treat a temporary catalogue outage as proof of deletion. No generic canonical URL is added to the detail shell. The `js/detail.js` version parameter is updated to the exact content hash to prevent stale browser-side execution. Initial HTTP 200 remains unchanged; indexing outcomes must be validated separately.
