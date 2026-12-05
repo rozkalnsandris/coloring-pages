@@ -1,6 +1,6 @@
 # Meine Drucksammlung — real-media, browser and device QA gate (#206 / #508)
 
-Status: **PLAN / HARNESS AVAILABLE — QA NOT RUN / NOT APPROVED FOR RELEASE**. This is an evidence-gathering checklist plus a local staging harness, not a browser test result, owner approval, LIVE proof, or permission to enable output. Source now contains the reviewed visitor-click combined-print wiring and isolated print host from #425, but the canonical production gates remain fail-closed (`combinedPrint=false`, `coveredZip=false`). `Alles drucken` therefore remains visitor-disabled until the evidence below is actually collected and reviewed.
+Status: **PARTIAL STAGING QA — NATIVE PAGINATION UNRESOLVED / NOT APPROVED FOR RELEASE**. This is an evidence-gathering checklist plus a local staging harness, not a browser test result, owner approval, LIVE proof, or permission to enable output. Source now contains the reviewed visitor-click combined-print wiring and isolated print host from #425, but the canonical production gates remain fail-closed (`combinedPrint=false`, `coveredZip=false`). `Alles drucken` therefore remains visitor-disabled until the full required evidence below is collected and reviewed.
 
 ## Scope and evidence boundaries
 
@@ -72,6 +72,28 @@ For each available 1/2/5-sheet sample:
 - **System print settings:** Record browser print headers/footers, scale, paper and margins used for the first observation. If the system adds headers or scaling, capture **FAIL** with the observed settings; an adjusted second print is a separate case, not a retroactive PASS.
 
 Capture local page-count + per-page orientation and visible margins (PDF inspection or redacted screenshots) without private browsing data. Browser header/footer and default scaling options can change the result: record the actual settings used; do not silently adjust output after an initial failure to manufacture PASS.
+
+### 2026-12-05 — #508 desktop evidence and isolated pagination control
+
+Tested application source: `ce170190a41201067d4352d53a4ea67ae72de64d`. These are limited staging observations, not the complete release matrix.
+
+| Browser / method | Observation | Release interpretation |
+|---|---|---|
+| Chromium 156.0.8078.129, real-media staged snapshot, CDP PDF with CSS page size | Eight sequences `P,L,PP,LL,PL,PPPPP,LLLLL,PLPLP`: expected page count and A4 orientation/order, text footer, canvas cleanup | Synthetic print-to-file staging evidence; native click/dialog and full visual paper-margin inspection not proven |
+| Firefox 160.0, staged snapshot, WebDriver BiDi PDF | Portrait: 1 page, approximately 596 × 842 pt; landscape: 1 portrait-sized page. The command explicitly supplied a portrait paper size | API result is confounded by requested paper size; not a native-dialog result |
+| Firefox 160.0, loopback visitor-mode native print | Basket selected five sheets `PLPLP`, activity IDs `6266418,2997759,8203063,0254850,9492909`. Save-to-PDF preview displayed six sheets; preview content was not yet visible in the capture. PDF save did not complete before timeout | Preview count FAIL observed; actual PDF content/orientation, extra blank page and root cause remain unverified |
+| Opera 140.0.6074.18 / Safari / real mobile / physical paper | No completed qualifying output evidence | NOT RUN / BLOCKED; do not infer from Chromium or WebKit layout CI |
+
+Web documentation checked 2026-12-05: MDN's [page property](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/page) explains automatic named-page transitions and explicit breaks for consecutive same-named pages. Mozilla [bug 1819335](https://bugzilla.mozilla.org/show_bug.cgi?id=1819335) is a historical extra-blank-sheet defect at orientation transitions; [bug 2084963](https://bugzilla.mozilla.org/show_bug.cgi?id=2084963) concerns the SkPDF per-page-size regression introduced in Firefox 158, with fixes verified for 160/161. Neither report establishes the cause of the current Firefox 160 preview observation. Do not patch the production layout or add a user-agent workaround based solely on these reports.
+
+**Next diagnostic (source-only fixture, native execution requires separate authorized QA):** open `tests/manual/qa_print_pagination_control_508.html` from the exact reviewed local checkout. It is an offline control, not a second application print implementation; no media, canvas, storage, network, automatic print or production flags. Select `PLPLP` and break mode `all` (explicit break after every sheet except the last); then compare `same` (explicit break only between consecutive same-orientation sheets, relying on named-page transitions otherwise). Include `PPPPP` and `LLLLL` as same-orientation controls, and the 1/2-sheet sequences as needed. For every case use one explicit print click and only Save to PDF. Freeze and record actual paper/scale/margin/header settings, page count, every PDF MediaBox, printed numbered marker and orientation; cancel or stop without claiming PASS if output cannot be saved. Do not select a physical printer.
+
+- If the isolated control reproduces the failure, investigate engine/settings/fragmentation before any application code change.
+- If the control passes while the equivalent application case fails, isolate the real print host, outer layout, modal/top layer and print lifecycle one variable at a time; the control is not proof of the cause or a production fix.
+- If the break strategies differ, record that diagnostic distinction before proposing any scoped CSS change; preserve same-orientation explicit breaks and independently verify all supported browsers.
+- The initial isolated sandbox browser execution was blocked at local file navigation by its administrator policy; no fixture browser PASS is claimed. Native Firefox/Opera/Safari results for this new control remain NOT RUN.
+
+**STOP / release hold:** `combinedPrint=false` and `coveredZip=false` remain unchanged. No production source change, LIVE operation, native printer action or release approval follows from this evidence. The overall #508 issue remains open.
 
 ## Gate 2 — physical phones and constrained memory
 
