@@ -1,0 +1,57 @@
+name: Minimized GoatCounter server count proof
+
+on:
+  pull_request:
+    paths:
+      - 'tools/goatcounter_server_count.py'
+      - 'tools/goatcounter_origin_contract.py'
+      - 'tools/goatcounter_pageview_contract.py'
+      - 'tests/test_goatcounter_server_count.py'
+      - 'tests/goatcounter-server-isolated-v27.py'
+      - '.github/workflows/goatcounter-server-count-isolated.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/goatcounter_server_count.py'
+      - 'tools/goatcounter_origin_contract.py'
+      - 'tools/goatcounter_pageview_contract.py'
+      - 'tests/test_goatcounter_server_count.py'
+      - 'tests/goatcounter-server-isolated-v27.py'
+      - '.github/workflows/goatcounter-server-count-isolated.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  stock-v27-synthetic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Offline source contracts
+        run: python3 -m unittest discover -s tests -p test_goatcounter_server_count.py -v
+      - name: Fetch and verify exact stock release
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/goatcounter-v2.7.0-linux-amd64.gz"
+          test ! -e "$archive"
+          curl --disable --fail --silent --show-error --location --max-redirs 5 \
+            --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 60 \
+            --output "$archive" \
+            https://github.com/arp242/goatcounter/releases/download/v2.7.0/goatcounter-v2.7.0-linux-amd64.gz
+          test "$(wc -c < "$archive")" -eq 13935060
+          echo "98d221cb9c8ef2bf76d8daa9cca647839f8d8b0bb5bc7400ff9337c5da834511  $archive" | sha256sum --check
+          chmod 0444 "$archive"
+      - name: Real private API proof without network or production data
+        run: |
+          set -euo pipefail
+          docker run --rm --pull=always --platform linux/amd64 \
+            --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+            --pids-limit 64 --memory 512m --cpus 1 --user 65532:65532 \
+            --tmpfs /tmp:rw,exec,nosuid,nodev,size=192m,mode=1777 \
+            --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/source,readonly" \
+            --mount "type=bind,src=$RUNNER_TEMP/goatcounter-v2.7.0-linux-amd64.gz,dst=/input/goatcounter-v2.7.0-linux-amd64.gz,readonly" \
+            --env PYTHONDONTWRITEBYTECODE=1 --env GOATCOUNTER_SERVER_ISOLATED_CI=1 \
+            python:3.12.16-slim-bookworm python3 /source/tests/goatcounter-server-isolated-v27.py
