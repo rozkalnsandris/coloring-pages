@@ -513,7 +513,7 @@ likeButton?.addEventListener("click",async()=>{
 });
 
 function markMissingDetailNoindex() {
-  // Only confirmed absent IDs are excluded; a failed catalog fetch is not proof.
+  // No ID or a confirmed absent ID is excluded; a failed catalog fetch is not proof.
   let robots = document.querySelector('meta[name="robots"]');
   if (!robots) {
     robots = document.createElement("meta");
@@ -535,9 +535,12 @@ function addVerifiedDetailCanonical(id) {
 
 async function loadDetail() {
   const id = new URLSearchParams(window.location.search).get("id");
-  if (!id) return;
 
   try {
+    if (!id) {
+      markMissingDetailNoindex();
+      throw new Error("ID unavailable");
+    }
     if (!globalThis.__ausmalCatalogPromise) {
       globalThis.__ausmalCatalogPromise = (async () => {
         const response = await fetch("catalog.json", { cache: "no-store" });

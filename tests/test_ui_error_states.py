@@ -144,6 +144,8 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const fixture = JSON.parse(process.argv[1]);
 const tags = [];
+let fetchCalls = 0;
+const status = {textContent: ''};
 const description = {
   content: 'Malvorlage für Kinder, optimiert für A4.',
   setAttribute(name, value) { if (name === 'content') this.content = value; },
@@ -156,6 +158,10 @@ const document = {
   }),
   querySelector: selector => {
     if (selector === 'meta[name="description"]') return description;
+    if (selector === 'meta[name="robots"]') {
+      return tags.find(tag => tag.tagName === 'meta' && tag.attributes.name === 'robots') || null;
+    }
+    if (selector === '[data-detail-status]') return status;
     if (selector === 'link[rel="canonical"]') {
       return tags.find(tag => tag.tagName === 'link' && tag.attributes.rel === 'canonical') || null;
     }
@@ -177,6 +183,7 @@ const ctx = {
   loadDetailTopicRegistry: async () => new Map(), renderDetailTopics() {},
   hydrateLikeState: async () => {},
   fetch: async () => {
+    fetchCalls++;
     if (fixture.mode === 'network') throw Error('temporary network failure');
     if (fixture.mode === 'http') return {ok:false};
     return {ok:true, json: async () => fixture.catalog};
@@ -193,20 +200,25 @@ ctx.loadDetail().then(() => fixture.repeat ? ctx.loadDetail() : null)
   canonicals: tags.filter(tag => tag.tagName === 'link' && tag.attributes.rel === 'canonical')
                   .map(tag => tag.attributes.href),
   title: ctx.detailTitle.textContent,
+  message: ctx.detailDescription.textContent,
+  status: status.textContent,
+  fetchCalls,
   description: description.content,
 })));
 """
 
 
 class UIErrorStateTests(unittest.TestCase):
-    def test_only_confirmed_absent_detail_ids_get_noindex(self):
+    def test_only_missing_or_confirmed_absent_detail_ids_get_noindex(self):
         known = {"id":"1234567","title":"Dino","preview":"/p.webp",
                  "print":"/p.png","category":"tiere",
                  "difficulty":"easy","age":"3-6"}
         cases = [
             ("confirmed-missing", "?id=7654321", "ok", [known], True),
             ("valid", "?id=1234567", "ok", [known], False),
-            ("missing-id", "", "ok", [known], False),
+            ("missing-id", "", "ok", [known], True),
+            ("empty-id", "?id=", "ok", [known], True),
+            ("missing-id-with-page", "?page=2", "network", [known], True),
             ("network-failure", "?id=7654321", "network", [known], False),
             ("http-failure", "?id=7654321", "http", [known], False),
             ("invalid-catalog", "?id=7654321", "ok", {"error":"bad"}, False),
@@ -221,7 +233,14 @@ class UIErrorStateTests(unittest.TestCase):
                     if expected_noindex else [])
                 if expected_noindex:
                     self.assertIn("nicht verfügbar", state["title"])
-                elif label == "valid":
+                    self.assertTrue(state["message"])
+                    self.assertEqual(state["status"], state["message"])
+                if label in ("missing-id", "empty-id", "missing-id-with-page"):
+                    self.assertEqual(state["fetchCalls"], 0)
+                    self.assertEqual(state["canonicals"], [])
+                else:
+                    self.assertEqual(state["fetchCalls"], 1)
+                if label == "valid":
                     self.assertEqual(state["title"], "Dino")
 
     def test_only_verified_detail_ids_receive_one_canonical(self):
@@ -231,7 +250,8 @@ class UIErrorStateTests(unittest.TestCase):
             ("valid-with-campaign", "?id=1234567&campaign=school", "ok",
              [entry], ["https://ausmalwiese.de/detail.html?id=1234567"], True),
             ("unknown-id", "?id=7654321", "ok", [entry], [], False),
-            ("no-id", "", "ok", [entry], [], False),
+            ("no-id", "", "ok", [entry], [], True),
+            ("empty-id", "?id=", "ok", [entry], [], True),
             ("network", "?id=1234567", "network", [entry], [], False),
             ("http-failure", "?id=1234567", "http", [entry], [], False),
             ("invalid-catalog", "?id=1234567", "ok", {"bad":True}, [], False),
@@ -244,7 +264,7 @@ class UIErrorStateTests(unittest.TestCase):
                 self.assertEqual(result["canonicals"], expected)
                 self.assertEqual(len(result["canonicals"]),
                                  len(set(result["canonicals"])))
-                if label == "unknown-id":
+                if label in ("unknown-id", "no-id", "empty-id"):
                     self.assertEqual(result["robots"],
                                      [{"name":"robots","content":"noindex"}])
                 else:
@@ -269,6 +289,8 @@ class UIErrorStateTests(unittest.TestCase):
                 state = node_check(DETAIL_SEO_HARNESS, {
                     "search":query,"mode":"ok","catalog":catalog})
                 self.assertEqual(state["description"], want)
+                self.assertEqual(state["canonicals"],
+                                 ["https://ausmalwiese.de/detail.html" + query])
                 self.assertEqual(state["robots"], [])
                 self.assertNotEqual(state["description"], original)
 
@@ -390,6 +412,7 @@ class SEOPreflightTests(unittest.TestCase):
         self.assertTrue(detail.title)
         self.assertTrue(detail.description)
         self.assertEqual(detail.canonicals, [])
+        self.assertEqual(detail.robots, "")
 
         for page in ("stats.html", "traffic.html"):
             parser = PageHead()
