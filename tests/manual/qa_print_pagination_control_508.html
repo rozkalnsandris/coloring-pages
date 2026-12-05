@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>QA #508 – A4-Paginierung</title>
+  <style>
+    @page a4-portrait { size: A4 portrait; margin: 0; }
+    @page a4-landscape { size: A4 landscape; margin: 0; }
+    .sheet {
+      box-sizing: border-box;
+      position: relative;
+      display: block;
+      overflow: hidden;
+      margin: 10px 0;
+      background: white;
+      color: black;
+    }
+    .sheet.portrait { page: a4-portrait; width: 210mm; height: 297mm; }
+    .sheet.landscape { page: a4-landscape; width: 297mm; height: 210mm; }
+    .marker {
+      position: absolute;
+      inset: 15mm;
+      border: 1px solid black;
+      padding: 5mm;
+      font: 16pt sans-serif;
+    }
+    @media print {
+      html, body { margin: 0; padding: 0; }
+      #controls { display: none; }
+      .sheet { margin: 0; }
+      .sheet.force-break { break-after: page; }
+    }
+  </style>
+</head>
+<body>
+  <section id="controls">
+    <h1>Isolierter A4-Paginierungstest (#508)</h1>
+    <p>Nur QA, ohne Katalog, Canvas, Netzwerk oder Produktdruck. Nur als PDF speichern; keinen Drucker auswählen.</p>
+    <label>Reihenfolge <select id="sequence">
+      <option>P</option><option>L</option><option>PP</option><option>LL</option>
+      <option>PL</option><option>PPPPP</option><option>LLLLL</option>
+      <option selected>PLPLP</option>
+    </select></label>
+    <label>Seitenumbrüche <select id="breaks">
+      <option value="all" selected>Nach jeder Seite außer der letzten</option>
+      <option value="same">Explizit nur bei gleicher Folgeorientierung</option>
+    </select></label>
+    <button id="print" type="button">Druckdialog öffnen</button>
+    <p id="status" role="status"></p>
+  </section>
+  <main id="sheets"></main>
+  <script>
+    "use strict";
+    const sequence = document.querySelector("#sequence");
+    const breaks = document.querySelector("#breaks");
+    const sheets = document.querySelector("#sheets");
+    function render() {
+      const order = sequence.value;
+      const all = breaks.value === "all";
+      const pages = Array.from(order, (orientation, index) => {
+        const sheet = document.createElement("section");
+        sheet.className = "sheet " + (orientation === "P" ? "portrait" : "landscape");
+        if (index + 1 < order.length && (all || orientation === order[index + 1])) {
+          sheet.classList.add("force-break");
+        }
+        const marker = document.createElement("div");
+        marker.className = "marker";
+        marker.textContent = "QA508 PAGE " + (index + 1) + "/" + order.length + " " + orientation;
+        sheet.append(marker);
+        return sheet;
+      });
+      sheets.replaceChildren(...pages);
+      document.querySelector("#status").textContent = order.length + " A4 – " + order + " – " + breaks.value;
+    }
+    sequence.addEventListener("change", render);
+    breaks.addEventListener("change", render);
+    document.querySelector("#print").addEventListener("click", () => window.print());
+    render();
+  </script>
+</body>
+</html>
