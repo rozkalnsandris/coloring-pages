@@ -15,6 +15,9 @@
   if (!panel || !allow || !deny || !settings) return; // Fail closed without withdrawal controls.
 
   const CONSENT_KEY = "ausmalwiese.analytics-consent.v1";
+  // A non-unique, host-only preference. Never set an analytics identifier or
+  // a positive permission cookie for an undecided browser.
+  const OPT_OUT_COOKIE = "__Host-aw-analytics-optout";
   let choice = "";
   let queued = null;
   let attempted = false;
@@ -35,6 +38,24 @@
     } catch {
       // Explicit current-page choice still applies; next page asks again.
     }
+  }
+
+  function syncOptOut(value, explicit = false) {
+    // Only preserve an existing refusal or an explicit preference change.
+    // No writes from frames or prerendered pages; failures must not affect use.
+    if (window.top !== window || document.prerendering
+        || document.visibilityState === "prerender") return;
+    let skip = null;
+    try {
+      const storage = window.localStorage;
+      if (storage) skip = storage.getItem("skipgc") === "t";
+    } catch {}
+    const deny = value === "denied" || skip === true;
+    if (!deny && !(explicit && value === "granted" && skip === false)) return;
+    try {
+      document.cookie = OPT_OUT_COOKIE + (deny ? "=1" : "=")
+        + "; Path=/; Secure; SameSite=Lax; Max-Age=" + (deny ? "34560000" : "0");
+    } catch {}
   }
 
   function showDecision() {
@@ -77,7 +98,10 @@
       const skipped = storage.getItem("skipgc") === "t";
       if (location.hash === "#toggle-goatcounter") {
         if (skipped) storage.removeItem("skipgc");
-        else storage.setItem("skipgc", "t");
+        else {
+          storage.setItem("skipgc", "t");
+          syncOptOut(choice);
+        }
         return true;
       }
       return skipped;
@@ -118,6 +142,7 @@
 
   function decide(value) {
     storeChoice(value);
+    syncOptOut(value, true);
     hideDecision();
     if (value === "granted") flush();
   }
@@ -127,6 +152,7 @@
   settings.addEventListener("click", showDecision);
 
   choice = readChoice();
+  syncOptOut(choice);
   if (choice) hideDecision();
   else showDecision();
 
