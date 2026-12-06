@@ -69,7 +69,7 @@ def run():
         with contextlib.closing(sqlite3.connect(db)) as con:
             site, settings = con.execute("SELECT site_id, settings FROM sites").fetchone()
             settings = json.loads(settings)
-            settings.update(collect=18, ignore_ips="", data_retention=365)
+            settings.update(collect=1, ignore_ips="", data_retention=365)
             con.execute("UPDATE sites SET settings=?", (json.dumps(settings),))
             con.execute("UPDATE api_tokens SET sites=?", (json.dumps([site]),))
             con.execute("UPDATE api_tokens SET permissions=? WHERE name=?", (64, "fixture-stats"))
@@ -122,11 +122,13 @@ def run():
         sentinel = "SYNTHETIC-PRIVATE-QUERY-6c8fe1"
         catalog = [{"id": "0123456", "preview": "fixture.webp", "print": "fixture.png"}]
         request = OriginRequest("ausmalwiese.de", "GET", "/detail.html", 200,
-            "text/html", True, query="id=0123456&other=" + sentinel,
-            source="google", country="DE")
+            "text/html", True, query="id=0123456&other=" + sentinel)
 
         def transport(endpoint, body):
             require(sentinel.encode() not in body, "QUERY_LEAK")
+            data = json.loads(body)
+            require(set(data) == {"no_sessions", "hits"} and data["no_sessions"] is True
+                    and len(data["hits"]) == 1 and set(data["hits"][0]) == {"path"}, "PAGE_ONLY_BODY")
             calls.append(endpoint)
             return api("POST", endpoint, tokens["fixture-count"], body)[0]
 
@@ -162,12 +164,12 @@ def run():
                 status, body = api("GET", "/api/v0/stats/" + endpoint, tokens["fixture-stats"])
                 require(status == 200, "DIMENSION_" + endpoint.upper())
                 rows = json.loads(body)["stats"]
-                require(any(label in (str(row.get("id", "")).lower(),
-                                      str(row.get("name", "")).lower()) for row in rows),
-                        "DIMENSION_LABEL_" + endpoint.upper())
+                require(not any(label in (str(row.get("id", "")).lower(),
+                                          str(row.get("name", "")).lower()) for row in rows),
+                        "UNEXPECTED_DIMENSION_" + endpoint.upper())
         finally:
             stop(process)
-    print("GOATCOUNTER_SERVER_V27=PASS synthetic aggregate counts, source/country, no individual hits")
+    print("GOATCOUNTER_SERVER_V27=PASS synthetic page-only aggregate counts, CollectNothing, no individual hits")
 
 
 if __name__ == "__main__":

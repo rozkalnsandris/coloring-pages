@@ -43,6 +43,9 @@ def probe(collector_path):
     assert "mirror /__origin_count" not in candidate
     assert "access_log /dev/stdout;" not in candidate
     assert "error_log /dev/null crit;" in candidate
+    assert '"source":"","country":""' in candidate
+    assert "$http_referer" not in candidate
+    assert "$http_cf_ipcountry" not in candidate
     with tempfile.TemporaryDirectory(prefix="origin-final-probe-") as temp:
         root = Path(temp)
         ipc = root / "ipc"
@@ -113,8 +116,9 @@ def probe(collector_path):
             request("/ready")
             request("/detail.html?id=0123456&x=PRIVATE_QUERY", result="ACCEPTED")
             assert json.loads(bodies[-1]) == {"no_sessions": True, "hits": [
-                {"path": "/origin-request/ausmalbild/0123456", "ref": "Google", "location": "DE"}]}
-            request("/", result="ACCEPTED")
+                {"path": "/origin-request/ausmalbild/0123456"}]}
+            request("/", result="ACCEPTED", headers={"CF-IPCountry": "US", "Referer": "https://www.bing.com/private"})
+            assert json.loads(bodies[-1]) == {"no_sessions": True, "hits": [{"path": "/origin-request/home"}]}
             request("/kita", result="ACCEPTED", headers={"CF-IPCountry": "XX", "Referer": ""})
             assert json.loads(bodies[-1]) == {"no_sessions": True, "hits": [{"path": "/origin-request/kita"}]}
             request("/detail.html?id=1234567", result="DROPPED")
