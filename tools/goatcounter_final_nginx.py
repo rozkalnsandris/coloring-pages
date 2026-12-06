@@ -10,7 +10,7 @@ import ipaddress
 import re
 
 from goatcounter_origin_nginx import QUERY_RE
-from goatcounter_server_count import COUNTRIES, HOSTS, ROUTES
+from goatcounter_server_count import HOSTS, ROUTES
 
 SOCKET_PATH = "/run/ausmalwiese-pageview/origin-final.sock"
 
@@ -40,10 +40,11 @@ def render(base: str, *, legal_release=False, verified_ingress=False,
                        for path in sorted(set(ROUTES) | {"/detail.html"}))
     hosts = "\n".join('        "~^' + re.escape(host) + '$" ' + host + ';' for host in sorted(HOSTS))
     detail = r"^/detail\.html\?" + QUERY_RE[1:]
-    country = "|".join(sorted(COUNTRIES))
     maps = r'''
     # Only minimized, closed-set values enter the datagram. No request URI,
     # address, User-Agent, cookie, referrer URL or arbitrary header is emitted.
+    # The receiver requires source/country keys; both are fixed empty strings.
+    # No referrer or country classifier is evaluated in this candidate.
     map $host $gc_release { default RELEASE; }
     map $http_host $gc_host {
         default "";
@@ -94,30 +95,15 @@ ROUTES
         default 1;
 EXCLUDED
     }
-    map $http_referer $gc_source {
-        default other;
-        "" "";
-        "~*^https?://(?:www\.)?ausmalwiese\.de(?:/|$)" internal;
-        "~*^https?://(?:www\.)?google\.(?:de|com)(?:/|$)" google;
-        "~*^https?://(?:www\.)?bing\.com(?:/|$)" bing;
-        "~*^https?://(?:www\.)?duckduckgo\.com(?:/|$)" duckduckgo;
-        "~*^https?://(?:www\.|l\.)?instagram\.com(?:/|$)" instagram;
-        "~*^https?://(?:www\.)?pinterest\.(?:de|com)(?:/|$)" pinterest;
-    }
-    map $http_cf_ipcountry $gc_country {
-        default "";
-        "~^(?:COUNTRIES)$" $http_cf_ipcountry;
-    }
     map "$gc_release:$gc_host:$request_method:$status:$request_completion:$gc_html:$gc_valid_route:$gc_browser:$gc_not_prefetch:$gc_public_peer:$gc_no_optout:$gc_no_browser_objection" $gc_emit {
         default 0;
         "~^1:(?:ausmalwiese\.de|www\.ausmalwiese\.de):GET:200:OK:1:1:1:1:1:1:1$" 1;
     }
-    log_format gc_final escape=json '{"host":"$gc_host","method":"GET","path":"$gc_path","page_id":"$gc_id","status":200,"html":true,"completed":true,"eligible":true,"source":"$gc_source","country":"$gc_country"}';
+    log_format gc_final escape=json '{"host":"$gc_host","method":"GET","path":"$gc_path","page_id":"$gc_id","status":200,"html":true,"completed":true,"eligible":true,"source":"","country":""}';
 '''
     maps = (maps.replace("RELEASE", "1" if enabled else "0")
             .replace("HOSTS", hosts).replace("ROUTES", routes).replace("DETAIL", detail)
-            .replace("EXCLUDED", "\n".join("        " + value + " 0;" for value in sorted(excluded)))
-            .replace("COUNTRIES", country))
+            .replace("EXCLUDED", "\n".join("        " + value + " 0;" for value in sorted(excluded))))
     target = ("access_log syslog:server=unix:" + SOCKET_PATH
               + ",facility=local6,severity=info,tag=aw_origin,nohostname gc_final if=$gc_emit;")
     # A failed syslog send can include original request details in Nginx errors.
