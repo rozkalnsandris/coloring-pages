@@ -79,7 +79,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: rozkalnsandris/RPi5_main
-          ref: e5c3ae60350e5afcb6b43e6e7cc88fba5d8c2ada
+          ref: 8b2545f1d53047601dbba287fece658c320a94ae
           path: .final-datagram-receiver
           persist-credentials: false
           sparse-checkout-cone-mode: false
