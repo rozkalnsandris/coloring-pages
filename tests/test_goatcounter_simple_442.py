@@ -34,6 +34,14 @@ class GoatCounterSimple442(unittest.TestCase):
         self.assertNotIn("gc.zgo.at", wrapper)
         self.assertNotIn("window.screen", wrapper)
         self.assertNotIn("navigator.sendBeacon", wrapper)
+        for forbidden in ('document.referrer', 'location.search',
+                          'searchParams.set("t"', 'searchParams.set("r"',
+                          'searchParams.set("q"'):
+            self.assertNotIn(forbidden, wrapper)
+        self.assertIn('searchParams.set("p", payload)', wrapper)
+        self.assertIn("einzigen Messparameter den normalisierten Seitenpfad", notice)
+        self.assertIn("Soweit die Länderstatistik aktiviert ist", notice)
+        self.assertIn("Die Besuchsstatistik bleibt einwilligungsabhängig.", notice)
         dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
         self.assertIn("datenschutz.html", dockerfile)
         detail = (ROOT / "js/detail.js").read_text(encoding="utf-8")
