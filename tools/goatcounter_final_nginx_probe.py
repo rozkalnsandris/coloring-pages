@@ -13,7 +13,7 @@ import tempfile
 from goatcounter_final_nginx import render
 from goatcounter_origin_isolated_probe import IMAGE, ROOT, run
 
-COLLECTOR_BLOB = "1b702cebc8421456dfcb0dc8ecc65b70e3ec4d03"
+COLLECTOR_BLOB = "a15be76cb9994fd1bf68fcedf183cb88cae373c0"
 CATALOG = [{"id": "0123456", "preview": "fixture.webp", "print": "fixture.png"},
            {"id": "1234567", "hidden": True, "preview": "fixture.webp", "print": "fixture.png"}]
 FLAGS = {"legal_release": True, "verified_ingress": True, "aggregate_site_verified": True, "prior_choice_transition_verified": True,
@@ -33,6 +33,22 @@ def probe(collector_path):
     if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
         raise RuntimeError("EPHEMERAL_GITHUB_RUNNER_REQUIRED")
     origin = load_collector(collector_path)
+    # The pinned receiver must independently reject attribution, even if a
+    # future producer accidentally supplies formerly valid dimension values.
+    event = {"host": "ausmalwiese.de", "method": "GET", "path": "/detail.html",
+             "page_id": "0123456", "status": 200, "html": True, "completed": True,
+             "eligible": True, "source": "", "country": ""}
+    ids = frozenset({"0123456"})
+    assert json.loads(origin.final_payload(event, ids)) == {
+        "no_sessions": True, "hits": [{"path": "/origin-request/ausmalbild/0123456"}]}
+    for changes in ({"source": "google"}, {"country": "DE"},
+                    {"source": "instagram", "country": "US"}):
+        try:
+            origin.final_payload(dict(event, **changes), ids)
+        except origin.Stop:
+            pass
+        else:
+            raise AssertionError("RECEIVER_ACCEPTED_ATTRIBUTION")
     base = (ROOT / "deploy/nginx.conf").read_text()
     for flags in ({}, dict(FLAGS, legal_release=False), dict(FLAGS, verified_ingress=False),
                   dict(FLAGS, aggregate_site_verified=False), dict(FLAGS, prior_choice_transition_verified=False),
@@ -160,6 +176,12 @@ def probe(collector_path):
             request("/detail.html?id=0123456", status=403)
             os.chmod(html / "detail.html", 0o644)
             assert all(b"PRIVATE_" not in body and b"192.0.2." not in body for body in bodies)
+            for body in bodies:
+                payload = json.loads(body)
+                assert set(payload) == {"no_sessions", "hits"}
+                assert payload["no_sessions"] is True
+                assert len(payload["hits"]) == 1
+                assert set(payload["hits"][0]) == {"path"}
             # Missing receiver must not change page delivery or emit raw diagnostics.
             receiver.close()
             sock.unlink()
