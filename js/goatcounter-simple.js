@@ -68,25 +68,6 @@
     settings.hidden = false;
   }
 
-  function approvedCampaign() {
-    const params = new URLSearchParams(location.search);
-    if (params.getAll("utm_source").length !== 1 || params.get("utm_source") !== "instagram"
-        || params.getAll("utm_medium").length !== 1 || params.get("utm_medium") !== "social"
-        || params.getAll("utm_campaign").length !== 1
-        || !["profile", "story", "reel"].includes(params.get("utm_campaign"))) return "";
-    return params.get("utm_campaign");
-  }
-
-  function referrer(campaign) {
-    if (campaign) return "Instagram " + campaign;
-    try {
-      const source = new URL(document.referrer);
-      return ["https:", "http:"].includes(source.protocol) ? source.origin : "";
-    } catch {
-      return "";
-    }
-  }
-
   function excluded() {
     if (window.top !== window || document.prerendering
         || document.visibilityState === "prerender" || window.navigator?.webdriver) return true;
@@ -116,14 +97,11 @@
     queued = null; // No retry or fallback after an attempt, including failures.
     try {
       if (excluded()) return;
-      const campaign = approvedCampaign();
       const url = new URL("/count", location.origin);
-      url.searchParams.set("p", payload.path);
-      url.searchParams.set("t", payload.title);
-      url.searchParams.set("r", referrer(campaign));
-      if (campaign) url.searchParams.set("q", "?utm_source=instagram&utm_medium=social&utm_campaign=" + campaign);
-      // Stable upstream /count parameters; no screen size, device identifier,
-      // raw query or third-party script. Normal HTTP headers still reach ingress.
+      url.searchParams.set("p", payload);
+      // The sole measurement parameter is a canonical page path. No title,
+      // attribution, raw query or identifier. Ordinary HTTP headers still
+      // reach ingress; the site's Collect settings are separate.
       void window.fetch(url.href, {
         method: "GET", mode: "same-origin", credentials: "omit",
         referrerPolicy: "no-referrer", cache: "no-store", redirect: "error", keepalive: true,
@@ -133,10 +111,10 @@
     }
   }
 
-  function track(path, title) {
+  function track(path) {
     if (attempted) return;
     attempted = true;
-    queued = {path, title};
+    queued = path;
     flush();
   }
 
@@ -156,28 +134,25 @@
   if (choice) hideDecision();
   else showDecision();
 
-  const KITA_PATH_TITLES = {
-    "/kita": "Kita & Vorschule",
-    "/kita/herbst": "Herbst – 5 Aktivitäten",
-  };
+  const KITA_PATHS = new Set(["/kita", "/kita/herbst"]);
 
   window.GoatCounterSimple = {
     home() {
-      track("/", "Ausmalwiese");
+      track("/");
     },
-    detail(id, title) {
+    detail(id) {
       if (typeof id !== "string" || !/^[0-9]{7}$/.test(id)) return;
-      track("/ausmalbild/" + id, typeof title === "string" ? title.slice(0, 100) : "Ausmalbild");
+      track("/ausmalbild/" + id);
     },
     kita(path) {
-      if (!Object.prototype.hasOwnProperty.call(KITA_PATH_TITLES, path)) return;
-      track(path, KITA_PATH_TITLES[path]);
+      if (!KITA_PATHS.has(path)) return;
+      track(path);
     },
   };
 
   if (location.pathname === "/" || location.pathname === "/index.html") {
     window.GoatCounterSimple.home();
-  } else if (Object.prototype.hasOwnProperty.call(KITA_PATH_TITLES, location.pathname)) {
+  } else if (KITA_PATHS.has(location.pathname)) {
     window.GoatCounterSimple.kita(location.pathname);
   }
 })();
