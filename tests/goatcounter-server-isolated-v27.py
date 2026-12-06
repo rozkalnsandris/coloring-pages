@@ -169,7 +169,38 @@ def run():
                         "UNEXPECTED_DIMENSION_" + endpoint.upper())
         finally:
             stop(process)
-    print("GOATCOUNTER_SERVER_V27=PASS synthetic page-only aggregate counts, CollectNothing, no individual hits")
+
+        # Existing consent transport uses the browser receiver rather than the
+        # dormant private Count API. Exercise its p-only request on this
+        # disposable CollectNothing=1 site, without public traffic.
+        process = start()
+        try:
+            for _ in range(2):
+                with contextlib.closing(http.client.HTTPConnection(
+                        "127.0.0.1", PORT, timeout=3)) as conn:
+                    conn.request("GET", "/count?p=%2Fausmalbild%2F0123456", headers={
+                        "Host": HOST, "Connection": "close",
+                        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"})
+                    response = conn.getresponse()
+                    require(200 <= response.status < 300, "BROWSER_COUNT_STATUS")
+                    require(len(response.read(4097)) <= 4096, "BROWSER_RESPONSE_SIZE")
+        finally:
+            stop(process)
+        with contextlib.closing(sqlite3.connect(db)) as con:
+            require(con.execute("SELECT COUNT(*) FROM hits").fetchone()[0] == 0,
+                    "BROWSER_INDIVIDUAL_HITS")
+            paths = {row[0] for row in con.execute("SELECT path FROM paths")}
+            require(paths == {"/origin-request/ausmalbild/0123456",
+                              "/origin-request/home", "/ausmalbild/0123456"},
+                    "BROWSER_PATHS")
+        process = start()
+        try:
+            status, body = api("GET", "/api/v0/stats/total", tokens["fixture-stats"])
+            require(status == 200 and json.loads(body)["total"] == 5,
+                    "BROWSER_REPEATED_PAGEVIEWS")
+        finally:
+            stop(process)
+    print("GOATCOUNTER_SERVER_V27=PASS synthetic private API and browser page-only counts, CollectNothing, no individual hits")
 
 
 if __name__ == "__main__":
