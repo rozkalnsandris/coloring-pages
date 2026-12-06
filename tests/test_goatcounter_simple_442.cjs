@@ -60,7 +60,7 @@ function mount({choice="", pathname="/", search="", hostname="ausmalwiese.de", p
       method:"GET",mode:"same-origin",credentials:"omit",referrerPolicy:"no-referrer",
       cache:"no-store",redirect:"error",keepalive:true,
     });
-    assert.ok([...url.searchParams.keys()].every(k=>["p","t","r","q"].includes(k)));
+    assert.deepEqual([...url.searchParams.keys()],["p"]);
     return Object.fromEntries(url.searchParams);
   }
   return {window,requests,storage,panel,allow,deny,settings,sent,cookieWrites};
@@ -91,7 +91,7 @@ function mount({choice="", pathname="/", search="", hostname="ausmalwiese.de", p
   const x=mount({referrer:"https://example.org/sensitive?token=hello",search:"?secret=private"});
   x.allow.click();
   assert.equal(x.storage.get(KEY),"granted");
-  assert.deepEqual(x.sent(),{p:"/",t:"Ausmalwiese",r:"https://example.org"});
+  assert.deepEqual(x.sent(),{p:"/"});
   assert.equal(x.window.goatcounter,undefined);
 }
 {
@@ -99,7 +99,7 @@ function mount({choice="", pathname="/", search="", hostname="ausmalwiese.de", p
   x.window.GoatCounterSimple.detail("bad-id","Ignored");
   assert.equal(x.requests.length,0);
   x.window.GoatCounterSimple.detail("1234567","Hund mit Hut");
-  assert.deepEqual(x.sent(),{p:"/ausmalbild/1234567",t:"Hund mit Hut",r:"https://other.com"});
+  assert.deepEqual(x.sent(),{p:"/ausmalbild/1234567"});
 }
 {
   const x=mount({choice:"granted",pathname:"/detail.html"});
@@ -109,17 +109,17 @@ function mount({choice="", pathname="/", search="", hostname="ausmalwiese.de", p
 }
 {
   const x=mount({choice:"granted",search:"?utm_source=instagram&utm_medium=social&utm_campaign=profile"});
-  assert.deepEqual(x.sent(),{p:"/",t:"Ausmalwiese",r:"Instagram profile",q:"?utm_source=instagram&utm_medium=social&utm_campaign=profile"});
+  assert.deepEqual(x.sent(),{p:"/"});
 }
 {
   const x=mount({choice:"granted",search:"?utm_source=instagram&utm_medium=social&utm_campaign=story&utm_campaign=private&token=secret"});
-  assert.deepEqual(x.sent(),{p:"/",t:"Ausmalwiese",r:""});
+  assert.deepEqual(x.sent(),{p:"/"});
 }
-for (const [pathname,title] of [["/kita","Kita & Vorschule"],["/kita/herbst","Herbst – 5 Aktivitäten"]]) {
+for (const pathname of ["/kita","/kita/herbst"]) {
   const x=mount({pathname,search:"?private=redacted"});
   assert.equal(x.requests.length,0);
   x.allow.click();
-  assert.deepEqual(x.sent(),{p:pathname,t:title,r:""});
+  assert.deepEqual(x.sent(),{p:pathname});
 }
 {
   const x=mount({choice:"granted",pathname:"/kita/private"});
@@ -200,4 +200,4 @@ for (const options of [{frame:true},{prerender:true},{hostname:"preview.ausmalwi
   assert.equal(x.cookieWrites.at(-1),"__Host-aw-analytics-optout=; Path=/; Secure; SameSite=Lax; Max-Age=0");
   assert.equal(x.requests.length,0);
 }
-console.log("goatcounter-simple #442 first-party consent and opt-out bridge: PASS");
+console.log("goatcounter-simple #442 page-only consent and opt-out bridge: PASS");
