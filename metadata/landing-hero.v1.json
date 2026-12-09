@@ -133,6 +133,17 @@
       "intro": "Advent-Ausmalbilder für Kinder: Entdecke festliche Malvorlagen und drucke sie kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_619.md",
       "approval_ref": "coloring-pages#619"
+    },
+    "obst": {
+      "image": "/assets/obst-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 198078,
+      "sha256": "c4f1a72fc2e04d6874e81b7fc1db99f71754fb28ddb0faa974aa12e2e11283d1",
+      "alt": "Ausmalwiese-Hund neben einem Obstkorb mit Äpfeln, Birnen und Erdbeeren",
+      "intro": "Entdecke Malvorlagen rund ums Obst und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_645.md",
+      "approval_ref": "coloring-pages#645"
     }
   }
 }
