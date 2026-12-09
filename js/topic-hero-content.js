@@ -89,6 +89,18 @@
           approval_ref: "coloring-pages#606"
         })
       }),
+      "obst": Object.freeze({
+        intro: "Entdecke Malvorlagen rund ums Obst und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/obst-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund neben einem Obstkorb mit \u00c4pfeln, Birnen und Erdbeeren",
+          sha256: "c4f1a72fc2e04d6874e81b7fc1db99f71754fb28ddb0faa974aa12e2e11283d1",
+          provenance: "docs/TOPIC_HERO_ARTWORK_645.md",
+          approval_ref: "coloring-pages#645"
+        })
+      }),
       "sport": Object.freeze({
         intro: "Sport-Ausmalbilder f\u00fcr Kinder: W\u00e4hle eine Malvorlage aus und drucke sie kostenlos auf A4 aus.",
         image: Object.freeze({
