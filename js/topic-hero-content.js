@@ -77,6 +77,18 @@
           approval_ref: "coloring-pages#649"
         })
       }),
+      "fruehling": Object.freeze({
+        intro: "Entdecke fr\u00f6hliche Malvorlagen rund um den Fr\u00fchling und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/fruehling-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund auf einer Fr\u00fchlingswiese mit Tulpen, Schmetterlingen und bl\u00fchenden B\u00e4umen",
+          sha256: "0cd20869e0928fcc79a230a35f4b28edd87e2728407c1326e11db580700de503",
+          provenance: "docs/TOPIC_HERO_ARTWORK_651.md",
+          approval_ref: "coloring-pages#651"
+        })
+      }),
       "gemuese": Object.freeze({
         intro: "Entdecke Malvorlagen rund ums Gem\u00fcse und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
         image: Object.freeze({
