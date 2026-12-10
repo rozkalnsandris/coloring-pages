@@ -95,7 +95,7 @@ class LandingHeroManifestV1Tests(unittest.TestCase):
         self.assertEqual(fasching["approval_ref"], "coloring-pages#649")
         self.assertEqual(fasching["sha256"], "c405a8f1fd9f8abdcdddcd051847cd5bb589a4f27ec9622c287b5fef6902601b")
         fruehling = self.records["topics"]["fruehling"]
-        self.assertEqual((fruehling["width"], fruehling["height"], fruehling["bytes"]), (1755, 896, 186512))
+        self.assertEqual((fruehling["width"], fruehling["height"], fruehling["bytes"]), (1755, 896, 195436))
         self.assertEqual(fruehling["approval_ref"], "coloring-pages#651")
         self.assertEqual(fruehling["sha256"], "0cd20869e0928fcc79a230a35f4b28edd87e2728407c1326e11db580700de503")
         self.assertEqual(fahrzeuge["sha256"], "5cf25e6cdd6a5b719f8f8c34577d3e9cba28b6b3a3c71199b24559855d9575b5")

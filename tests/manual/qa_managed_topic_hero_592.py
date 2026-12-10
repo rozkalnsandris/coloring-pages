@@ -758,10 +758,18 @@ def assert_reviewed_fasching(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
-            raise AssertionError(f"{width}px Fasching art overlaps mobile heading")
+        # Compare both rectangles in one DOM read: Back may restore scroll
+        # between separate bounding_box() calls. Keep the same 1px tolerance.
+        bounds = page.evaluate("""() => {
+          const title = document.querySelector('[data-focused-topic-title]');
+          const image = document.querySelector('[data-focused-topic-art] img');
+          if (!title || !image) return null;
+          const t = title.getBoundingClientRect();
+          const a = image.getBoundingClientRect();
+          return {titleBottom: t.bottom, artTop: a.top};
+        }""")
+        if bounds is None or bounds["artTop"] < bounds["titleBottom"] - 1:
+            raise AssertionError(f"{width}px Fasching art overlaps mobile heading: {bounds}")
     assert_layout(page, width, "fasching")
 
 
@@ -799,10 +807,18 @@ def assert_reviewed_fruehling(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
-            raise AssertionError(f"{width}px Frühling art overlaps mobile heading")
+        # Compare both rectangles in one DOM read: Back may restore scroll
+        # between separate bounding_box() calls. Keep the same 1px tolerance.
+        bounds = page.evaluate("""() => {
+          const title = document.querySelector('[data-focused-topic-title]');
+          const image = document.querySelector('[data-focused-topic-art] img');
+          if (!title || !image) return null;
+          const t = title.getBoundingClientRect();
+          const a = image.getBoundingClientRect();
+          return {titleBottom: t.bottom, artTop: a.top};
+        }""")
+        if bounds is None or bounds["artTop"] < bounds["titleBottom"] - 1:
+            raise AssertionError(f"{width}px Frühling art overlaps mobile heading: {bounds}")
     assert_layout(page, width, "fruehling")
 
 
