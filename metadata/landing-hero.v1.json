@@ -155,6 +155,17 @@
       "intro": "Entdecke Malvorlagen rund ums Gemüse und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_647.md",
       "approval_ref": "coloring-pages#647"
+    },
+    "fasching": {
+      "image": "/assets/fasching-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 186492,
+      "sha256": "c405a8f1fd9f8abdcdddcd051847cd5bb589a4f27ec9622c287b5fef6902601b",
+      "alt": "Ausmalwiese-Hund mit Narrenkappe neben Karnevalsmaske, Luftballons und Trommel",
+      "intro": "Entdecke fröhliche Malvorlagen rund um Fasching und Karneval und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_649.md",
+      "approval_ref": "coloring-pages#649"
     }
   }
 }
