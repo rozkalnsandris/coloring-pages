@@ -65,6 +65,18 @@
           approval_ref: "coloring-pages#615"
         })
       }),
+      "fasching": Object.freeze({
+        intro: "Entdecke fr\u00f6hliche Malvorlagen rund um Fasching und Karneval und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/fasching-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund mit Narrenkappe neben Karnevalsmaske, Luftballons und Trommel",
+          sha256: "c405a8f1fd9f8abdcdddcd051847cd5bb589a4f27ec9622c287b5fef6902601b",
+          provenance: "docs/TOPIC_HERO_ARTWORK_649.md",
+          approval_ref: "coloring-pages#649"
+        })
+      }),
       "gemuese": Object.freeze({
         intro: "Entdecke Malvorlagen rund ums Gem\u00fcse und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
         image: Object.freeze({
