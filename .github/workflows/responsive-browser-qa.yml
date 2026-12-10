@@ -23,6 +23,7 @@ on:
       - assets/obst-topic-hero.webp
       - assets/gemuese-topic-hero.webp
       - assets/fasching-topic-hero.webp
+      - assets/fruehling-topic-hero.webp
       - tests/manual/qa_shared_gallery_filters.py
       - index.html
       - detail.html

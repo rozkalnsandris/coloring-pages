@@ -166,6 +166,17 @@
       "intro": "Entdecke fröhliche Malvorlagen rund um Fasching und Karneval und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_649.md",
       "approval_ref": "coloring-pages#649"
+    },
+    "fruehling": {
+      "image": "/assets/fruehling-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 195436,
+      "sha256": "0cd20869e0928fcc79a230a35f4b28edd87e2728407c1326e11db580700de503",
+      "alt": "Ausmalwiese-Hund auf einer Frühlingswiese mit Tulpen, Schmetterlingen und blühenden Bäumen",
+      "intro": "Entdecke fröhliche Malvorlagen rund um den Frühling und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_651.md",
+      "approval_ref": "coloring-pages#651"
     }
   }
 }
