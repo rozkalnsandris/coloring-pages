@@ -33,7 +33,7 @@ class LandingHeroManifestV1Tests(unittest.TestCase):
     def test_owner_approved_indexed_and_browse_records(self):
         self.assertEqual(set(self.records), {"schema", "categories", "topics"})
         self.assertEqual(set(self.records["categories"]), {"fahrzeuge"})
-        self.assertEqual(set(self.records["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst"})
+        self.assertEqual(set(self.records["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese"})
         fahrzeuge = self.records["categories"]["fahrzeuge"]
         herbst = self.records["topics"]["herbst"]
         self.assertEqual((fahrzeuge["width"], fahrzeuge["height"], fahrzeuge["bytes"]),
@@ -86,6 +86,10 @@ class LandingHeroManifestV1Tests(unittest.TestCase):
         self.assertEqual((obst["width"], obst["height"], obst["bytes"]), (1755, 896, 198078))
         self.assertEqual(obst["approval_ref"], "coloring-pages#645")
         self.assertEqual(obst["sha256"], "c4f1a72fc2e04d6874e81b7fc1db99f71754fb28ddb0faa974aa12e2e11283d1")
+        gemuese = self.records["topics"]["gemuese"]
+        self.assertEqual((gemuese["width"], gemuese["height"], gemuese["bytes"]), (1755, 896, 195282))
+        self.assertEqual(gemuese["approval_ref"], "coloring-pages#647")
+        self.assertEqual(gemuese["sha256"], "2e5794356498fb30bc6c1de092f0461d0b059086a5768b3af03483212eb2054f")
         self.assertEqual(fahrzeuge["sha256"], "5cf25e6cdd6a5b719f8f8c34577d3e9cba28b6b3a3c71199b24559855d9575b5")
         self.assertEqual(herbst["sha256"], "d077de2efb5b291cf41140722958aa771fea6bd716da387a37458af700b0ad74")
 
@@ -199,6 +203,8 @@ class LandingHeroManifestV1Tests(unittest.TestCase):
                         destination / "assets/advent-topic-hero.webp")
         shutil.copyfile(ROOT / "assets/obst-topic-hero.webp",
                         destination / "assets/obst-topic-hero.webp")
+        shutil.copyfile(ROOT / "assets/gemuese-topic-hero.webp",
+                        destination / "assets/gemuese-topic-hero.webp")
 
     def test_missing_and_corrupted_asset_fail_closed(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -242,8 +248,9 @@ class LandingHeroManifestV1Tests(unittest.TestCase):
         self.assertFalse((ROOT / "winter.html").exists())
         self.assertFalse((ROOT / "advent.html").exists())
         self.assertFalse((ROOT / "obst.html").exists())
+        self.assertFalse((ROOT / "gemuese.html").exists())
         self.assertNotIn("ostern", self.records["topics"])
-        self.assertEqual(set(self.records["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst"})
+        self.assertEqual(set(self.records["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese"})
         for page in ("herbst.html", "fahrzeuge.html"):
             html = (ROOT / page).read_text(encoding="utf-8")
             self.assertNotIn("landing-hero.v1.json", html)

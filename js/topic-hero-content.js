@@ -65,6 +65,18 @@
           approval_ref: "coloring-pages#615"
         })
       }),
+      "gemuese": Object.freeze({
+        intro: "Entdecke Malvorlagen rund ums Gem\u00fcse und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/gemuese-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund neben einem Gem\u00fcsekorb mit Karotten, Tomaten und Brokkoli",
+          sha256: "2e5794356498fb30bc6c1de092f0461d0b059086a5768b3af03483212eb2054f",
+          provenance: "docs/TOPIC_HERO_ARTWORK_647.md",
+          approval_ref: "coloring-pages#647"
+        })
+      }),
       "herbst": Object.freeze({
         intro: "Herbst-Ausmalbilder f\u00fcr Kinder: Entdecke K\u00fcrbisse, buntes Laub, Ernte-Motive, Laternen und weitere Ideen f\u00fcr gem\u00fctliche Herbsttage.",
         image: Object.freeze({
