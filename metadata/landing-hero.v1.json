@@ -144,6 +144,17 @@
       "intro": "Entdecke Malvorlagen rund ums Obst und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_645.md",
       "approval_ref": "coloring-pages#645"
+    },
+    "gemuese": {
+      "image": "/assets/gemuese-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 195282,
+      "sha256": "2e5794356498fb30bc6c1de092f0461d0b059086a5768b3af03483212eb2054f",
+      "alt": "Ausmalwiese-Hund neben einem Gemüsekorb mit Karotten, Tomaten und Brokkoli",
+      "intro": "Entdecke Malvorlagen rund ums Gemüse und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_647.md",
+      "approval_ref": "coloring-pages#647"
     }
   }
 }
