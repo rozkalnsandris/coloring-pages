@@ -137,6 +137,18 @@
           approval_ref: "coloring-pages#645"
         })
       }),
+      "ostern": Object.freeze({
+        intro: "Entdecke fr\u00f6hliche Malvorlagen rund um Ostern und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/ostern-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund mit Osterhasen, bunten Ostereiern und einem Osterkorb auf einer Fr\u00fchlingswiese",
+          sha256: "dfdfe74b99d79ac98de52ba6b992d498957bf91ca6683498587b1f21232758ba",
+          provenance: "docs/TOPIC_HERO_ARTWORK_653.md",
+          approval_ref: "coloring-pages#653"
+        })
+      }),
       "sport": Object.freeze({
         intro: "Sport-Ausmalbilder f\u00fcr Kinder: W\u00e4hle eine Malvorlage aus und drucke sie kostenlos auf A4 aus.",
         image: Object.freeze({
