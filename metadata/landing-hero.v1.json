@@ -177,6 +177,17 @@
       "intro": "Entdecke fröhliche Malvorlagen rund um den Frühling und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_651.md",
       "approval_ref": "coloring-pages#651"
+    },
+    "ostern": {
+      "image": "/assets/ostern-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 211394,
+      "sha256": "dfdfe74b99d79ac98de52ba6b992d498957bf91ca6683498587b1f21232758ba",
+      "alt": "Ausmalwiese-Hund mit Osterhasen, bunten Ostereiern und einem Osterkorb auf einer Frühlingswiese",
+      "intro": "Entdecke fröhliche Malvorlagen rund um Ostern und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_653.md",
+      "approval_ref": "coloring-pages#653"
     }
   }
 }
