@@ -125,6 +125,18 @@
           approval_ref: "coloring-pages#606"
         })
       }),
+      "muttertag": Object.freeze({
+        intro: "Entdecke liebevolle Malvorlagen zum Muttertag und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/muttertag-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund mit Blumenstrau\u00df, Geschenk und Herzkarte zum Muttertag auf einer Fr\u00fchlingswiese",
+          sha256: "8baf13cc06236ae88ef99d87056878836a9846cb7cafe580f110ba62e81b32c9",
+          provenance: "docs/TOPIC_HERO_ARTWORK_655.md",
+          approval_ref: "coloring-pages#655"
+        })
+      }),
       "obst": Object.freeze({
         intro: "Entdecke Malvorlagen rund ums Obst und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
         image: Object.freeze({

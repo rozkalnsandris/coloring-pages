@@ -188,6 +188,17 @@
       "intro": "Entdecke fröhliche Malvorlagen rund um Ostern und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_653.md",
       "approval_ref": "coloring-pages#653"
+    },
+    "muttertag": {
+      "image": "/assets/muttertag-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 195886,
+      "sha256": "8baf13cc06236ae88ef99d87056878836a9846cb7cafe580f110ba62e81b32c9",
+      "alt": "Ausmalwiese-Hund mit Blumenstrauß, Geschenk und Herzkarte zum Muttertag auf einer Frühlingswiese",
+      "intro": "Entdecke liebevolle Malvorlagen zum Muttertag und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_655.md",
+      "approval_ref": "coloring-pages#655"
     }
   }
 }
