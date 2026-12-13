@@ -33,7 +33,7 @@ class LandingHeroManifestV1Tests(unittest.TestCase):
     def test_owner_approved_indexed_and_browse_records(self):
         self.assertEqual(set(self.records), {"schema", "categories", "topics"})
         self.assertEqual(set(self.records["categories"]), {"fahrzeuge"})
-        self.assertEqual(set(self.records["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag"})
+        self.assertEqual(set(self.records["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer"})
         fahrzeuge = self.records["categories"]["fahrzeuge"]
         herbst = self.records["topics"]["herbst"]
         self.assertEqual((fahrzeuge["width"], fahrzeuge["height"], fahrzeuge["bytes"]),
@@ -106,6 +106,10 @@ class LandingHeroManifestV1Tests(unittest.TestCase):
         self.assertEqual((muttertag["width"], muttertag["height"], muttertag["bytes"]), (1755, 896, 195886))
         self.assertEqual(muttertag["approval_ref"], "coloring-pages#655")
         self.assertEqual(muttertag["sha256"], "8baf13cc06236ae88ef99d87056878836a9846cb7cafe580f110ba62e81b32c9")
+        sommer = self.records["topics"]["sommer"]
+        self.assertEqual((sommer["width"], sommer["height"], sommer["bytes"]), (1755, 896, 151686))
+        self.assertEqual(sommer["approval_ref"], "coloring-pages#657")
+        self.assertEqual(sommer["sha256"], "7de6ca7f213f740e209489748b7b8c88b472109d284e1a3b452d0ba80056e0bf")
         self.assertEqual(fahrzeuge["sha256"], "5cf25e6cdd6a5b719f8f8c34577d3e9cba28b6b3a3c71199b24559855d9575b5")
         self.assertEqual(herbst["sha256"], "d077de2efb5b291cf41140722958aa771fea6bd716da387a37458af700b0ad74")
 
@@ -229,6 +233,8 @@ class LandingHeroManifestV1Tests(unittest.TestCase):
                         destination / "assets/ostern-topic-hero.webp")
         shutil.copyfile(ROOT / "assets/muttertag-topic-hero.webp",
                         destination / "assets/muttertag-topic-hero.webp")
+        shutil.copyfile(ROOT / "assets/sommer-topic-hero.webp",
+                        destination / "assets/sommer-topic-hero.webp")
 
     def test_missing_and_corrupted_asset_fail_closed(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -277,8 +283,9 @@ class LandingHeroManifestV1Tests(unittest.TestCase):
         self.assertFalse((ROOT / "fruehling.html").exists())
         self.assertFalse((ROOT / "ostern.html").exists())
         self.assertFalse((ROOT / "muttertag.html").exists())
-        self.assertNotIn("sommer", self.records["topics"])
-        self.assertEqual(set(self.records["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag"})
+        self.assertFalse((ROOT / "sommer.html").exists())
+        self.assertNotIn("halloween", self.records["topics"])
+        self.assertEqual(set(self.records["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer"})
         for page in ("herbst.html", "fahrzeuge.html"):
             html = (ROOT / page).read_text(encoding="utf-8")
             self.assertNotIn("landing-hero.v1.json", html)

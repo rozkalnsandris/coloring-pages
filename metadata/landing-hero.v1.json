@@ -199,6 +199,17 @@
       "intro": "Entdecke liebevolle Malvorlagen zum Muttertag und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_655.md",
       "approval_ref": "coloring-pages#655"
+    },
+    "sommer": {
+      "image": "/assets/sommer-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 151686,
+      "sha256": "7de6ca7f213f740e209489748b7b8c88b472109d284e1a3b452d0ba80056e0bf",
+      "alt": "Ausmalwiese-Hund am Strand mit Sandburg, Eimer, Schaufel und Strandball",
+      "intro": "Entdecke sommerliche Malvorlagen für Kinder und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_657.md",
+      "approval_ref": "coloring-pages#657"
     }
   }
 }
