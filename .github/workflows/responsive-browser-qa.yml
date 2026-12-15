@@ -26,6 +26,7 @@ on:
       - assets/fruehling-topic-hero.webp
       - assets/ostern-topic-hero.webp
       - assets/muttertag-topic-hero.webp
+      - assets/sommer-topic-hero.webp
       - tests/manual/qa_shared_gallery_filters.py
       - index.html
       - detail.html

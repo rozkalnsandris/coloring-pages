@@ -161,6 +161,18 @@
           approval_ref: "coloring-pages#653"
         })
       }),
+      "sommer": Object.freeze({
+        intro: "Entdecke sommerliche Malvorlagen f\u00fcr Kinder und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/sommer-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund am Strand mit Sandburg, Eimer, Schaufel und Strandball",
+          sha256: "7de6ca7f213f740e209489748b7b8c88b472109d284e1a3b452d0ba80056e0bf",
+          provenance: "docs/TOPIC_HERO_ARTWORK_657.md",
+          approval_ref: "coloring-pages#657"
+        })
+      }),
       "sport": Object.freeze({
         intro: "Sport-Ausmalbilder f\u00fcr Kinder: W\u00e4hle eine Malvorlage aus und drucke sie kostenlos auf A4 aus.",
         image: Object.freeze({

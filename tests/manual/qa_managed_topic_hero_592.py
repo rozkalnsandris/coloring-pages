@@ -66,6 +66,9 @@ OSTERN_ART = json.loads(
 MUTTERTAG_ART = json.loads(
     (ROOT / "metadata/landing-hero.v1.json").read_text(encoding="utf-8")
 )["topics"]["muttertag"]
+SOMMER_ART = json.loads(
+    (ROOT / "metadata/landing-hero.v1.json").read_text(encoding="utf-8")
+)["topics"]["sommer"]
 TOPICS = {
     "schema": "rozkalns.coloring-pages.topics.v2",
     "revision": 1,
@@ -104,6 +107,9 @@ TOPICS = {
         {"id": "muttertag", "label": "Muttertag", "icon": "💐",
          "kind": "seasonal", "active_from": "05-01", "active_to": "05-15",
          "legacy_terms": ["muttertag", "mama", "mutter"]},
+        {"id": "sommer", "label": "Sommer", "icon": "☀️",
+         "kind": "seasonal", "active_from": "06-01", "active_to": "08-31",
+         "legacy_terms": ["sommer", "sonne", "strand", "urlaub"]},
         {"id": "weltraum", "label": "Weltraum", "icon": "🚀",
          "kind": "evergreen", "legacy_terms": []},
         {"id": "dinosaurier", "label": "Dinosaurier", "icon": "🦖",
@@ -160,6 +166,9 @@ CATALOG = [
     {"id": "6550001", "title": "Muttertag-Motiv", "category": "jahreszeiten",
      "age": "3-6", "difficulty": "easy", "topics": ["muttertag"],
      "thumb": "/assets/favicon.svg", "print": "/media/6550001/print.png"},
+    {"id": "6570001", "title": "Sommer-Motiv", "category": "jahreszeiten",
+     "age": "3-6", "difficulty": "easy", "topics": ["sommer"],
+     "thumb": "/assets/favicon.svg", "print": "/media/6570001/print.png"},
     {"id": "hero-qa-weltraum", "title": "Weltraum-Motiv", "category": "figuren",
      "age": "3-6", "difficulty": "easy", "topics": ["weltraum"],
      "thumb": "/assets/favicon.svg", "print": "/media/hero-qa-weltraum/print.png"},
@@ -936,6 +945,55 @@ def assert_reviewed_muttertag(page, width: int) -> None:
         if bounds is None or bounds["artTop"] < bounds["titleBottom"] - 1:
             raise AssertionError(f"{width}px Muttertag art overlaps mobile heading: {bounds}")
     assert_layout(page, width, "muttertag")
+
+
+def assert_reviewed_sommer(page, width: int) -> None:
+    wait_title(page, "Sommer Ausmalbilder")
+    art = SOMMER_ART
+    image = page.locator("[data-focused-topic-art] img")
+    page.wait_for_function(
+        """() => {
+          const img = document.querySelector('[data-focused-topic-art] img');
+          return img && img.complete && img.naturalWidth === 1755
+            && img.naturalHeight === 896;
+        }"""
+    )
+    hero = page.locator("[data-focused-topic-hero]")
+    if (not hero.is_visible() or page.locator("#hero").is_visible()
+            or image.count() != 1 or not image.is_visible()):
+        raise AssertionError(f"{width}px Sommer art/hero missing")
+    if not hero.evaluate(
+        "(node) => node.classList.contains('topic-landing-hero--with-art')"
+    ):
+        raise AssertionError(f"{width}px Sommer missing approved art class")
+    for key, expected in (("src", art["image"]), ("alt", art["alt"]),
+                          ("width", str(art["width"])),
+                          ("height", str(art["height"]))):
+        if image.get_attribute(key) != expected:
+            raise AssertionError(f"{width}px Sommer {key} differs from manifest")
+    if (not page.locator("[data-focused-topic-intro]").is_visible()
+            or page.locator("[data-focused-topic-intro]").inner_text() != art["intro"]
+            or page.locator("[data-focused-topic-breadcrumb]").inner_text() != "Sommer"
+            or page.locator("[data-filter-topic]").input_value() != "sommer"):
+        raise AssertionError(f"{width}px Sommer intro/breadcrumb/selector mismatch")
+    assert_inside_viewport(
+        page, "[data-focused-topic-hero], [data-focused-topic-art], "
+        "[data-focused-topic-art] img", width,
+    )
+    if width <= 720:
+        # Compare both rectangles in one DOM read: Back may restore scroll
+        # between separate bounding_box() calls. Keep the same 1px tolerance.
+        bounds = page.evaluate("""() => {
+          const title = document.querySelector('[data-focused-topic-title]');
+          const image = document.querySelector('[data-focused-topic-art] img');
+          if (!title || !image) return null;
+          const t = title.getBoundingClientRect();
+          const a = image.getBoundingClientRect();
+          return {titleBottom: t.bottom, artTop: a.top};
+        }""")
+        if bounds is None or bounds["artTop"] < bounds["titleBottom"] - 1:
+            raise AssertionError(f"{width}px Sommer art overlaps mobile heading: {bounds}")
+    assert_layout(page, width, "sommer")
 
 
 def assert_label_only(page, width: int, slug: str, label: str) -> None:
@@ -1889,6 +1947,95 @@ def muttertag_case(browser, origin: str, width: int) -> None:
     finally:
         page.close()
 
+def sommer_case(browser, origin: str, width: int) -> None:
+    """#657: verified Sommer art, browsing and Back/Forward transitions."""
+    page = browser.new_page(viewport={"width": width, "height": 1000})
+    try:
+        # Freeze only this fixture's Date inside the real Sommer window.
+        page.clock.set_fixed_time(datetime(2027, 7, 1, 12, 0, tzinfo=timezone.utc))
+        for suffix, payload in (
+            ("catalog.json", CATALOG),
+            ("categories.json", CATEGORIES_FIXTURE),
+            ("topics.json", TOPICS),
+        ):
+            page.route("**/" + suffix, lambda route, _request, data=payload: route.fulfill(
+                status=200, content_type="application/json",
+                body=json.dumps(data, ensure_ascii=False),
+            ))
+        page.goto(origin + "/index.html?topic=sommer&campaign=hero-qa",
+                  wait_until="domcontentloaded")
+        assert_reviewed_sommer(page, width)
+        card = page.locator('.coloring-card[data-title="Sommer-Motiv"] a.preview-image').first
+        card.wait_for(state="visible")
+        if card.get_attribute("href") != "detail.html?id=6570001":
+            raise AssertionError(f"{width}px Sommer detail link mismatch")
+        card.click()
+        page.wait_for_function(
+            """() => document.querySelector('[data-action-print]')
+            ?.getAttribute('href') === 'print.html?id=6570001'"""
+        )
+        if not page.locator("[data-action-print]").is_visible():
+            raise AssertionError(f"{width}px Sommer print action missing")
+        page.go_back()
+        assert_reviewed_sommer(page, width)
+        chooser = page.locator("[data-filter-topic]")
+        label = page.locator('label[for="filter-topic"]')
+        if (not label.is_visible() or label.inner_text().strip() != "Thema"
+                or chooser.evaluate("el => el.tagName") != "SELECT"):
+            raise AssertionError(f"{width}px Sommer native Thema selector missing")
+        chooser.focus()
+        if not chooser.evaluate("el => document.activeElement === el"):
+            raise AssertionError(f"{width}px Sommer keyboard focus missing")
+        chooser.select_option("tanzen")
+        assert_label_only(page, width, "tanzen", "Tanzen")
+        page.go_back()
+        assert_reviewed_sommer(page, width)
+        page.go_forward()
+        assert_label_only(page, width, "tanzen", "Tanzen")
+        chooser.select_option("meerestiere")
+        assert_reviewed_meerestiere(page, width)
+        page.go_back()
+        assert_label_only(page, width, "tanzen", "Tanzen")
+        page.go_back()
+        assert_reviewed_sommer(page, width)
+        chooser.select_option("")
+        if (page.locator("[data-focused-topic-art] img").count()
+                or page.locator("[data-focused-topic-hero]").is_visible()
+                or not page.locator("#hero").is_visible()):
+            raise AssertionError(f"{width}px Sommer art leaked into unfiltered home")
+        page.goto(origin + "/index.html?topic=unknown-sommer",
+                  wait_until="domcontentloaded")
+        page.wait_for_function(
+            "() => document.querySelector('[data-filter-topic]')?.disabled === false"
+        )
+        if (page.locator("[data-focused-topic-art] img").count()
+                or page.locator("[data-focused-topic-hero]").is_visible()
+                or not page.locator("#hero").is_visible()):
+            raise AssertionError(f"{width}px invalid Sommer topic fabricated a Hero")
+        # Source-approved art cannot register a Topic absent from runtime.
+        page.unroute("**/topics.json")
+        no_sommer = dict(TOPICS)
+        no_sommer["topics"] = [
+            item for item in TOPICS["topics"] if item["id"] != "sommer"
+        ]
+        page.route("**/topics.json", lambda route, _request: route.fulfill(
+            status=200, content_type="application/json",
+            body=json.dumps(no_sommer, ensure_ascii=False),
+        ))
+        page.goto(origin + "/index.html?topic=sommer",
+                  wait_until="domcontentloaded")
+        page.wait_for_function(
+            "() => document.querySelector('[data-filter-topic]')?.disabled === false"
+        )
+        if (page.locator("[data-focused-topic-art] img").count()
+                or page.locator("[data-focused-topic-hero]").is_visible()
+                or not page.locator("#hero").is_visible()
+                or page.locator("[data-filter-topic]").input_value()):
+            raise AssertionError(f"{width}px unregistered Sommer Topic created art")
+        print(f"Sommer Topic Hero {width}px: approved/history/fallback PASS")
+    finally:
+        page.close()
+
 def assert_accessibility_context(browser, origin: str, width: int,
                                  dpr: int, forced: bool) -> None:
     """#610: independent DPR/forced-color coverage, not native browser zoom."""
@@ -2016,6 +2163,8 @@ def main() -> None:
                 ostern_case(browser, origin, width)
             for width in (320, 390, 412, 768, 1440):
                 muttertag_case(browser, origin, width)
+            for width in (320, 390, 412, 768, 1440):
+                sommer_case(browser, origin, width)
             # Representative mode checks are deliberately separate from the full matrix.
             for width in (390, 721, 1440):
                 assert_accessibility_context(browser, origin, width, dpr=2, forced=False)

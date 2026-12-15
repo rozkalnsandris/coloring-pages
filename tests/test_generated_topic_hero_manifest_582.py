@@ -17,7 +17,7 @@ class GeneratedTopicHero582Tests(unittest.TestCase):
     def test_generated_file_is_exact_reviewed_manifest_projection(self):
         js = (ROOT / "js/topic-hero-content.js").read_text(encoding="utf-8")
         self.assertEqual(js, render(ROOT))
-        self.assertEqual(js.count("image: Object.freeze("), 17)
+        self.assertEqual(js.count("image: Object.freeze("), 18)
         self.assertIn("Object.prototype.hasOwnProperty.call", js)
         self.assertNotIn("fetch(", js)
         self.assertNotIn("landing-hero.v1.json", js)
@@ -61,6 +61,7 @@ console.log(JSON.stringify({
   ostern: api.get("ostern"),
   muttertag: api.get("muttertag"),
   sommer: api.get("sommer"),
+  halloween: api.get("halloween"),
   tanzen: api.get("tanzen"),
   invalid: api.get("../herbst"),
   prototype: api.get("constructor"),
@@ -158,7 +159,12 @@ console.log(JSON.stringify({
         for key in ("image", "width", "height", "alt", "sha256", "provenance", "approval_ref"):
             field = "src" if key == "image" else key
             self.assertEqual(payload["muttertag"]["image"][field], muttertag[key])
-        for key in ("sommer", "tanzen", "invalid", "prototype"):
+        sommer = manifest["topics"]["sommer"]
+        self.assertEqual(payload["sommer"]["intro"], sommer["intro"])
+        for key in ("image", "width", "height", "alt", "sha256", "provenance", "approval_ref"):
+            field = "src" if key == "image" else key
+            self.assertEqual(payload["sommer"]["image"][field], sommer[key])
+        for key in ("halloween", "tanzen", "invalid", "prototype"):
             self.assertIsNone(payload[key])
 
     def test_versioned_single_script_and_initial_html_preserved(self):
