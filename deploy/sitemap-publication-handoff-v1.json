@@ -6,7 +6,7 @@
   "canonical_origin": "https://ausmalwiese.de",
   "generator": {
     "source_path": "tools/coloring-pages-sitemap",
-    "git_blob_sha1": "b9042eddb3beaab5f04c015e328d789b600ab5ca",
+    "git_blob_sha1": "8865756682465d8dd2f0831e0b8479be310facb7",
     "input_argument": "--catalog",
     "snapshot_argument": "--expected-catalog-sha256",
     "candidate_verify_argument": "--verify-sitemap",
@@ -31,6 +31,7 @@
     "reuse-existing-Drive-ingest-advisory-lock-with-same-inode",
     "exclude-any-other-catalogue-writer-before-publication",
     "validate-live-catalogue-identity-and-URL-set",
+    "validate-exact-image-namespace-and-preview-set",
     "verify-candidate-XML-byte-for-byte-under-held-lock",
     "verify-stage-and-destination-share-a-filesystem",
     "atomic-same-directory-replace-and-fsync",

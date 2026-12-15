@@ -81,12 +81,15 @@ class SitemapPublisherHandoffTests(unittest.TestCase):
             "pin-and-verify-exact-generator-Git-blob",
             "reuse-existing-Drive-ingest-advisory-lock-with-same-inode",
             "exclude-any-other-catalogue-writer-before-publication",
+            "validate-exact-image-namespace-and-preview-set",
             "verify-candidate-XML-byte-for-byte-under-held-lock",
             "atomic-same-directory-replace-and-fsync",
             "fail-closed-no-retry-no-rollback-after-mutation",
         ):
             self.assertIn(required, requirements)
         docs = DOC.read_text(encoding="utf-8")
+        self.assertIn(self.contract["generator"]["git_blob_sha1"], docs)
+        self.assertIn("EVIDENCE_MISSING", docs)
         self.assertIn("advisory", docs)
         self.assertIn("owner LIVE gate", docs)
         self.assertIn("SITEMAP_PUBLISHER_HANDOFF_V1", (ROOT / "docs/SEO_PREFLIGHT_V1.md").read_text(encoding="utf-8"))
