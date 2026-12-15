@@ -11,7 +11,7 @@ authority or make consumer-provided paths or flags trusted RPi5 runtime inputs.
 
 The Coloring Pages repository owns the deterministic read-only
 `tools/coloring-pages-sitemap` generator. Its reviewed Git **blob SHA-1** is
-`49c8ba34cf0a4c4ab100463df9adacc4c6e90c2c` and must be independently checked by the host owner before use. A
+`8865756682465d8dd2f0831e0b8479be310facb7` and must be independently checked by the host owner before use. A
 later consumer change to this blob must force an explicit review/repin; merely
 merging a new `coloring-pages/main` is not an authorization to adopt a
 different generator. The normal generator writes XML only to stdout; the
@@ -89,3 +89,58 @@ approved image/manifest ingest, never this sitemap write.
   https://man7.org/linux/man-pages/man2/flock.2.html
 - Python atomic file replacement:
   https://docs.python.org/3/library/os.html#os.replace
+
+## Image sitemap extension (#659, source only)
+
+Google Search Central documents the image sitemap namespace
+`http://www.google.com/schemas/sitemap-image/1.1` and the limit of 1,000
+images per landing URL. The candidate uses only `image:image/image:loc`
+under each canonical activity URL. Static page URLs and ordering are unchanged.
+The generator selects the same preview fields as `js/detail.js`: ordered
+`pages[].preview` when present, otherwise the single `preview`. It never
+adds the unused top-level multi-page alias, thumbnail, print PNG, private
+original, or fabricated filename. Exact same-origin HTTPS preview URLs
+are emitted from the allowlisted activity path, stable WebP names or full
+SHA-256 content-addressed derivatives. Duplicates within one landing page
+are removed in first-occurrence order; malformed selected previews fail the
+entire candidate. Existing page count, raw-byte catalogue hash, XML byte
+limit and byte-for-byte verification remain binding.
+
+**Host compatibility gate:** RPi5_main source
+`b25d4eef005ce5e64b05c0af84b151580ebe11f1` still vendors generator blob
+`b9042eddb3beaab5f04c015e328d789b600ab5ca`. Its
+`ops/bin/coloring-pages-sitemap-publish` validator requires exactly one
+`loc` child per URL, so this extension is NOT compatible with the current
+publisher validator. A separate RPi5_main review must update and repin the
+vendored generator, independent XML validation (exact page and ordered image
+sets, permitted namespace and limits), relevant cutover/upgrade contracts,
+writer gate and installer/test pins. Preserve the same writer exclusion,
+snapshot, stage/fsync/atomic replacement and failure policy. Demonstrate
+freshness after subsequent approved catalogue updates using the existing
+publisher integration; do not introduce a second publisher. No host adoption
+or publication from this consumer merge.
+
+Evidence baseline 2026-12-15: public sitemap 622 URLs, catalogue 611 activities,
+0 image entries; eight public preview HTTP checks succeeded. Source importer,
+catalogue schema and detail UI selection agree. Actual rendered detail
+src/alt sample was unavailable through the web reader (EVIDENCE_MISSING);
+anonymous HTTP success is not verified Googlebot-Image access or indexing.
+Before host adoption verify actual representative rendered single/multi-page
+previews against the live catalogue, including a content-addressed case if
+present; STOP on contradiction. No current live catalogue is committed.
+
+After separately authorized publication, verify public XML and exact page
+and image parity against one catalogue snapshot, preview HTTP status/type,
+robots access, and subsequent freshness. Separately observe Search Console
+processing and available sanitized verified Googlebot-Image fetch evidence.
+Compare final Web and Image impressions/clicks/CTR and Image landing-page
+coverage for Germany and global, in equal 28- and 56-day windows before and
+after publication. Prior global Image impressions 20→2, Germany 15→2,
+clicks 0→0 (2026-10-18–11-14 vs 11-15–12-12) are low-volume evidence, not
+causal attribution. Record sample landing page crawl/canonical freshness;
+do not infer image indexing from page URL inspection. No mass submission,
+ranking promise, or automatic GSC mutation.
+
+References:
+- https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps
+- https://developers.google.com/search/docs/appearance/google-images
