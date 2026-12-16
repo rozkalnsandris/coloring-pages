@@ -1,5 +1,5 @@
 (() => {
-  // Editorial references only. Titles, images and badges stay in catalog.json.
+  // Initial HTML offers reviewed examples; current titles, images and badges come from catalog.json.
   // Use only visually reviewed generic artwork; never fill gaps by category.
   const EXAMPLE_IDS = ["3147286", "7078476", "cp-000008", "7884237", "2612596", "0821068"];
   const target = document.querySelector("[data-kita-examples]");
@@ -38,7 +38,8 @@
         return;
       }
     } catch {
-      // Keep the static catalogue CTA usable when examples cannot load.
+      // A failed catalogue read cannot confirm that the static examples still exist.
+      target.replaceChildren();
     }
     status.textContent = "Die Beispiele sind gerade nicht verfügbar. Über „Alle Vorlagen ansehen“ kommst du zum Katalog.";
   }

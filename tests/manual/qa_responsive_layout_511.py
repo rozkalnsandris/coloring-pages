@@ -410,8 +410,19 @@ def assert_shared_hero_alignment(page, origin: str, width: int):
 
 
 def assert_kita_discovery_reflow(page, origin: str, width: int):
-    """CSS-width regression for #623; not native browser zoom evidence."""
+    """CSS-width regression for #623 and #661; not native browser zoom evidence."""
+    ids = ("3147286", "7078476", "cp-000008", "7884237", "2612596", "0821068")
+    examples = [
+        {"id": id_, "title": f"QA {id_}", "category": "lernen",
+         "thumb": "/assets/favicon.svg", "preview": "/assets/favicon.svg",
+         "print": "/assets/favicon.svg"}
+        for id_ in ids
+    ]
+    page.route("**/catalog.json", lambda route: route.fulfill(
+        status=200, content_type="application/json", body=json.dumps(examples),
+    ))
     page.goto(origin + "/kita.html", wait_until="domcontentloaded")
+    page.wait_for_function("() => document.querySelector('[data-kita-status]').hidden")
     page.wait_for_function("() => document.fonts.status === 'loaded'")
     nav = page.locator("#themen nav")
     links = nav.locator("a")
@@ -442,6 +453,27 @@ def assert_kita_discovery_reflow(page, origin: str, width: int):
     links.last.focus()
     assert links.last.evaluate("(node) => node === document.activeElement")
     assert nav.evaluate("(node) => node.scrollLeft") == 0
+
+    cards = page.locator("[data-kita-examples] .coloring-card")
+    assert cards.count() == len(ids), f"{width}px duplicated or missing Kita cards"
+    assert cards.locator("h3 a").all_text_contents() == [f"QA {id_}" for id_ in ids]
+    assert cards.locator("h3 a").evaluate_all(
+        "(nodes) => nodes.map(n => new URL(n.href).searchParams.get('id'))"
+    ) == list(ids)
+    assert_inside_viewport(page, ".kita-page .hero-copy, [data-kita-examples], [data-kita-examples] .coloring-card", width)
+    first = cards.first.locator("h3 a")
+    first.focus()
+    assert first.evaluate("(node) => node === document.activeElement")
+    page.keyboard.press("Tab")
+    second = cards.nth(1).locator("a.preview-image")
+    assert second.evaluate("(node) => node === document.activeElement")
+    assert second.evaluate("(node) => node.matches(':focus-visible')")
+    assert page.evaluate("document.documentElement.scrollWidth") <= width + 1
+    first.click()
+    page.wait_for_function(
+        "() => document.querySelector('[data-detail-root]')?.dataset.loadedId === '3147286'"
+    )
+    assert page.locator("[data-action-print]").get_attribute("href") == "print.html?id=3147286"
 
 
 def run_case(browser, origin: str, width: int):
