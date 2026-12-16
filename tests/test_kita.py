@@ -1,6 +1,7 @@
 """Routing/asset contracts and the small Kita controller (Node, no npm packages)."""
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import unittest
@@ -74,6 +75,42 @@ class KitaTests(unittest.TestCase):
         self.assertIn('href="index.html#neu">Alle Vorlagen ansehen', main)
         self.assertIn('rel="canonical" href="https://ausmalwiese.de/kita"', html)
 
+    def test_kita_seo_metadata_and_six_initial_example_cards(self):
+        html = (ROOT / 'kita.html').read_text(encoding='utf-8')
+        controller = (ROOT / 'js/kita.js').read_text(encoding='utf-8')
+        self.assertEqual(html.count('<title>'), 1)
+        self.assertEqual(html.count('<h1 '), 1)
+        self.assertEqual(html.count('name="description"'), 1)
+        self.assertEqual(html.count('rel="canonical"'), 1)
+        self.assertIn('<title>Kostenlose Ausmalbilder für Kita &amp; Vorschule | Ausmalwiese</title>', html)
+        self.assertIn('<h1 id="kita-title">Kostenlose Ausmalbilder<br><span class="title-blue">für Kita &amp; Vorschule</span></h1>', html)
+        self.assertIn('content="Kostenlose Ausmalbilder, Malvorlagen und Lernaufgaben für Kinder in Kita und Vorschule. Einfach auswählen, auf A4 ausdrucken – ohne Anmeldung."', html)
+        self.assertIn('<html lang="de">', html)
+        self.assertIn('rel="canonical" href="https://ausmalwiese.de/kita"', html)
+        self.assertNotIn('content="noindex"', html)
+        gallery = html.split('<div class="gallery" data-kita-examples>', 1)[1].split('</div>', 1)[0]
+        cards = re.findall(r'<article class="coloring-card">(.*?)</article>', gallery, re.S)
+        seeds = [
+            ('3147286', 'Dino Baby'),
+            ('7078476', 'Feuerwehrauto'),
+            ('cp-000008', 'Deutsches Alphabet – A'),
+            ('7884237', 'Eule zum Ausschneiden und Zusammensetzen'),
+            ('2612596', 'Tulpe Einfach'),
+            ('0821068', 'Fröhliches Kätzchen'),
+        ]
+        self.assertEqual(len(cards), len(seeds))
+        self.assertEqual(json.loads(re.search(r'const EXAMPLE_IDS = (\[.*?\]);', controller).group(1)),
+                         [id_ for id_, _ in seeds])
+        for card, (id_, title) in zip(cards, seeds):
+            with self.subTest(id=id_):
+                self.assertEqual(re.findall(r'href="([^"]+)"', card),
+                                 [f'/detail.html?id={id_}'] * 2)
+                self.assertIn(f'<img src="/media/{id_}/thumb.webp" alt="{title}" loading="lazy">', card)
+                self.assertIn(f'<h3><a href="/detail.html?id={id_}">{title}</a></h3>', card)
+        self.assertIn('Die aktuelle Verfügbarkeit siehst du auf der jeweiligen Detailseite.', html)
+        self.assertIn('Ohne JavaScript bleibt diese Beispielauswahl sichtbar.', html)
+        self.assertIn('data-action-print', (ROOT / 'detail.html').read_text(encoding='utf-8'))
+
     def test_kita_trailing_slash_redirect_is_relative_and_query_preserving(self):
         nginx = (ROOT / 'deploy/nginx.conf').read_text()
         redirect = nginx.split('location = /kita/ {', 1)[1].split('}', 1)[0]
@@ -98,9 +135,9 @@ const links = [
   {href:'http://elsewhere.test/index.html'},
   {href:'http://site.test/kita#beispiele'},
 ];
-let cards = [], visits = 0, fetches = [];
+let cards = [{id:'initial-static-card'}], visits = 0, fetches = [];
 const status = {hidden:false, textContent:'Loading'};
-const target = {replaceChildren: (...items) => cards = items, querySelectorAll: () => []};
+const target = {replaceChildren: (...items) => cards = items, querySelectorAll: () => cards.flatMap(card => card.links || [])};
 const context = {
   URL, URLSearchParams,
   location: {search:'?campaign='+encodeURIComponent(fixture.campaign),
@@ -110,7 +147,7 @@ const context = {
   window: {ColoringStats:{trackVisit: () => visits++}},
   fetch: async (url, options) => {fetches.push({url, options});
     return {ok:fixture.ok, json:async () => fixture.catalog};},
-  createCatalogCard: (entry) => ({id:entry.id, title:entry.title, thumb:entry.thumb}),
+  createCatalogCard: (entry) => ({id:entry.id, title:entry.title, thumb:entry.thumb, links:[{href:`http://site.test/detail.html?id=${entry.id}`}]}),
 };
 vm.runInNewContext(fs.readFileSync('js/kita.js','utf8'), context);
 setImmediate(() => console.log(JSON.stringify({cards, status, visits, links, fetches})));
@@ -130,6 +167,7 @@ setImmediate(() => console.log(JSON.stringify({cards, status, visits, links, fet
         self.assertEqual([x['id'] for x in result['cards']], ['3147286', '7078476'])
         self.assertEqual(result['cards'][0]['thumb'], '/new-dino.webp')
         self.assertEqual(result['cards'][1]['title'], 'Current fire engine title')
+        self.assertEqual(result['cards'][0]['links'][0]['href'], 'http://site.test/detail.html?id=3147286&campaign=dortmund-01')
         self.assertTrue(result['status']['hidden'])
         self.assertEqual(result['visits'], 1)
         self.assertEqual(result['fetches'], [{'url': 'catalog.json', 'options': {'cache': 'no-store'}}])
