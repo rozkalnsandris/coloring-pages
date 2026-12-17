@@ -3,9 +3,7 @@
 export const MAX_BASKET_SHEETS = 5;
 const MAX_ACTIVITY_PAGES = 12;
 const ACTIVITY_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-// Accept only public, same-site print PNGs scoped to the matching catalogue ID.
-// Print-N supports multi-page activities; hash-suffixed names permit immutable repairs.
-const PUBLIC_PRINT_PNG = /^\/?media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/print(?:-[a-z0-9]+|\.[a-f0-9]{64})?\.png$/;
+import { printMedia } from "./activity-media.mjs";
 
 function safeId(value) {
   return typeof value === "string" && ACTIVITY_ID.test(value);
@@ -27,13 +25,10 @@ function printPages(entry) {
 
   const unique = new Set();
   const canonicalUrls = [];
-  for (const url of urls) {
-    if (typeof url !== "string") return null;
-    const match = PUBLIC_PRINT_PNG.exec(url);
-    if (!match || match[1] !== entry.id) return null;
-    // Relative catalogue paths must resolve identically on /tiere, detail.html,
-    // and every other route. Reject both spellings of the same PNG as duplicates.
-    const canonicalUrl = url.startsWith("/") ? url : `/${url}`;
+  for (const [index, url] of urls.entries()) {
+    const canonicalUrl = printMedia(url, entry.id, index + 1, urls.length);
+    if (!canonicalUrl) return null;
+    // Reject both spellings of the same PNG as duplicates.
     if (unique.has(canonicalUrl)) return null;
     unique.add(canonicalUrl);
     canonicalUrls.push(canonicalUrl);

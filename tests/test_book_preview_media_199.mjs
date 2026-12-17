@@ -177,3 +177,16 @@ test("display snapshot and content remain frozen", () => {
   assert.equal(Object.isFrozen(display.previous), true);
   assert.equal(Object.isFrozen(display.next), true);
 });
+
+test("versioned activity previews follow the current exact slot; old plan is rejected even on another slot", () => {
+  const id = "0123456", old = multi(id);
+  const fresh = {...old, pages: old.pages.map(p=>({...p}))};
+  fresh.pages[1].preview = "/media/" + id + "/preview-2-" + "b".repeat(64) + ".webp";
+  fresh.pages[1].print = "/media/" + id + "/print-2-" + "a".repeat(64) + ".png";
+  const oldPlan = buildBookPreviewPlan([id],[old],cover());
+  assert.throws(()=>buildBookPreviewDisplay(oldPlan,createBookPreviewCursor(oldPlan),[fresh]),/no longer matches/);
+  const plan = buildBookPreviewPlan([id],[fresh],cover());
+  assert.equal(buildBookPreviewDisplay(plan,setBookPreviewSheet(plan,2),[fresh]).content.previewUrl,fresh.pages[1].preview);
+  const wrong = {...fresh, pages:[fresh.pages[0],{...fresh.pages[1],preview:fresh.pages[1].preview.replace("preview-2-","preview-1-")}]};
+  assert.throws(()=>buildBookPreviewDisplay(plan,setBookPreviewSheet(plan,2),[wrong]),/multipage preview media is invalid/);
+});

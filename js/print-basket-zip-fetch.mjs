@@ -4,8 +4,7 @@
 import { assertCanonicalA4Png, buildPrintPngZip, MAX_ZIP_INPUT_BYTES } from "./print-zip-store.mjs";
 
 const MAX_SHEETS = 5;
-const PATH = /^\/media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/print(?:-[a-z0-9]+|\.[a-f0-9]{64})?\.png$/;
-const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+import { printMedia } from "./activity-media.mjs";
 
 function checkedPages(pages) {
   if (!Array.isArray(pages) || pages.length < 1 || pages.length > MAX_SHEETS) {
@@ -13,11 +12,8 @@ function checkedPages(pages) {
   }
   const seen = new Set();
   for (const page of pages) {
-    const match = typeof page?.printUrl === "string" ? PATH.exec(page.printUrl) : null;
-    if (!match || !ID.test(page.activityId) || match[1] !== page.activityId ||
-        !Number.isInteger(page.pageIndex) || page.pageIndex < 1 ||
-        !Number.isInteger(page.pageCount) || page.pageCount < page.pageIndex ||
-        page.pageCount > 12 || seen.has(page.printUrl)) {
+    const canonical = printMedia(page?.printUrl, page?.activityId, page?.pageIndex, page?.pageCount);
+    if (!canonical || canonical !== page.printUrl || seen.has(page.printUrl)) {
       throw new TypeError("Untrusted or duplicate public print page");
     }
     seen.add(page.printUrl);

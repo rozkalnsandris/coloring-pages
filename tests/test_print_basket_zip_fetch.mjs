@@ -204,3 +204,16 @@ test("early stream failure prevents unsafe ZIP and other fetches", async () => {
   }));
   assert.equal(calls, 1);
 });
+
+test("versioned indexed PNG is fetched at the exact immutable URL; wrong slot fails before network", async () => {
+  const pages = [sheet("0123456", 1, 2), sheet("0123456", 2, 2)];
+  pages[1].printUrl = "/media/0123456/print-2-" + "a".repeat(64) + ".png";
+  const images = [png(), png(3508,2480)], calls = [];
+  const zip = await prepareBasketPngZip(pages, {origin:SITE, fetcher:fakeFetch(pages,images,calls)});
+  assert.deepEqual(calls.map(c=>c.url), pages.map(p=>SITE+p.printUrl));
+  zipLocalEntries(zip).forEach((file,i)=>assert.deepEqual(Buffer.from(file.data),images[i]));
+  const bad = {...pages[1], printUrl:pages[1].printUrl.replace("print-2-","print-1-")};
+  let requested = false;
+  await assert.rejects(prepareBasketPngZip([pages[0],bad], {origin:SITE,fetcher:async()=>{requested=true;throw Error("unexpected fetch")}}));
+  assert.equal(requested,false);
+});

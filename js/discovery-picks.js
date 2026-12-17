@@ -19,7 +19,8 @@
     const id = entry?.id;
     return typeof id === "string" && ID_RE.test(id) &&
       typeof entry.title === "string" && entry.title.trim() &&
-      entry.thumb === "/media/" + id + "/thumb.webp";
+      typeof entry.thumb === "string" &&
+      new RegExp("^/media/" + id + "/thumb(?:-[a-f0-9]{64})?\\.webp$(?![\\s\\S])").test(entry.thumb);
   }
 
   function choose(catalog, limit = 4) {

@@ -83,12 +83,9 @@ function setAction(link, href) {
 }
 
 function entryPages(entry) {
-  if (Array.isArray(entry.pages) && entry.pages.length > 0) {
-    const pages = entry.pages.map((page) => ({
-      preview: typeof page?.preview === "string" ? page.preview : "",
-      print: typeof page?.print === "string" ? page.print : "",
-    }));
-    return pages.some((page) => !page.preview && !page.print) ? [] : pages;
+  // Explicit multi-page entries must never fall back to a legacy cover/print.
+  if (Object.hasOwn(entry, "pages")) {
+    return globalThis.AusmalActivityMedia?.indexedPages(entry) || [];
   }
 
   if (entry.preview || entry.print) {
