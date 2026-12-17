@@ -416,6 +416,40 @@ class ReplacementWriterTests(unittest.TestCase):
         self.assertEqual(self.catalog.read_bytes(), before)
         self.assertEqual(len(list((self.state / "requests").iterdir())), 1)
 
+    def test_new_job_reserves_future_history_read_budget(self):
+        self.setup_activity(2)
+        staged = self.stage(2)
+        before = self.catalog.read_bytes()
+        with mock.patch.object(writer, "MAX_HISTORY_BYTES", 1):
+            with self.assertRaisesRegex(writer.ReplacementError, "history byte limit"):
+                self.execute(staged)
+        self.assert_no_intent(before)
+
+        # Measure actual validation reads after a successful commit. A budget
+        # that fits that history exactly cannot also accept another job.
+        self.execute(staged)
+        after = self.catalog.read_bytes()
+        sizes = []
+        real_read = writer.read_bytes
+
+        def measure(path, limit=writer.MAX_FILE):
+            raw = real_read(path, limit)
+            sizes.append(len(raw))
+            return raw
+
+        with mock.patch.object(writer, "read_bytes", side_effect=measure):
+            writer.scan_history(self.root, self.state, self.state / "requests")
+        budget = sum(sizes)
+        self.assertGreater(budget, 1)
+        second = self.stage(1, "b"*32)
+        with mock.patch.object(writer, "MAX_HISTORY_BYTES", budget):
+            self.assertEqual(len(writer.scan_history(
+                self.root, self.state, self.state / "requests")), 1)
+            with self.assertRaisesRegex(writer.ReplacementError, "oversized|byte limit"):
+                self.execute(second)
+        self.assertEqual(self.catalog.read_bytes(), after)
+        self.assertFalse((self.state / "requests" / ("b"*32)).exists())
+
     def test_before_intent_failure_has_no_new_evidence(self):
         self.setup_activity(2)
         staged = self.stage(2)

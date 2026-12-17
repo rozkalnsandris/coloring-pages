@@ -334,9 +334,11 @@ def validate_prior_job(root, state, previous, read=read_bytes):
     return (activity, index, print_hash), (record, request, digest(encoded(intent)))
 
 
-def scan_history(root, state, requests, *, current_job=None):
-    """Bound complete committed-history validation; never silently truncate."""
-    remaining = MAX_HISTORY_BYTES
+def scan_history(root, state, requests, *, current_job=None, reserve_bytes=0):
+    """Bound complete history, including reserved future validation reads."""
+    if not 0 <= reserve_bytes <= MAX_HISTORY_BYTES:
+        fail("prior history byte limit exceeded")
+    remaining = MAX_HISTORY_BYTES - reserve_bytes
 
     def read(path, limit=MAX_FILE):
         nonlocal remaining
@@ -576,9 +578,10 @@ def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids, ch
     if any(not valid_identity(value) for value in new_ids.values()):
         fail("generated asset exceeds identity bounds")
 
-    def revalidate(label, *, current_job=None):
+    def revalidate(label, *, current_job=None, reserve_bytes=0):
         check_registries()
-        if scan_history(root, state, requests, current_job=current_job) != history:
+        if scan_history(root, state, requests, current_job=current_job,
+                        reserve_bytes=reserve_bytes) != history:
             fail("committed history drift")
         if current_identities(history) != old_ids:
             fail(f"old media drift before {label}")
@@ -648,7 +651,18 @@ def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids, ch
         restored[position].update({k: entry[k] for k in ("preview", "print", "thumb")})
     if restored != catalog or decode(new_raw) != candidate:
         fail("unexpected catalogue diff")
-    revalidate("intent")
+    result = {"status": "COMMITTED_LOCAL_ONLY", "catalog_sha256": digest(new_raw)}
+    # Reserve exactly the bytes that validate_prior_job will read for this job:
+    # five JSON evidence files plus the identity record, both copies of new
+    # assets, preceding public media, and the stable original if applicable.
+    future_reads = (len(encoded(intent)) + len(encoded(result)) + len(manifest)
+                    + len(old_raw) + len(new_raw) + len(encoded(record))
+                    + 2 * sum(len(raw) for raw in data.values())
+                    + sum(value["size_bytes"] for role, value in old.items()
+                          if role != "master"))
+    if record["prior_pointers"]["print"] == f"/media/{activity}/print-{index}.png":
+        future_reads += old["master"]["size_bytes"]
+    revalidate("intent", reserve_bytes=future_reads)
     if present(job):
         fail("request already attempted; reconcile read-only")
     # Intent and complete staged files precede immutable installation. No cleanup
@@ -681,14 +695,13 @@ def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids, ch
             or read_bytes(job / "catalog.json", MAX_CATALOG) != new_raw
             or any(read_bytes(job / names[k]) != v for k, v in data.items())):
         fail("candidate private evidence drift")
-    revalidate("commit", current_job=job)
+    revalidate("commit", current_job=job, reserve_bytes=future_reads)
     # Sole reference commit. Any exception here or later is possibly committed.
     try:
         os.replace(catalog_tmp, catalog_path)
         sync_dir(catalog_path.parent)
         if read_bytes(catalog_path, MAX_CATALOG) != new_raw:
             fail("committed catalogue mismatch")
-        result = {"status": "COMMITTED_LOCAL_ONLY", "catalog_sha256": digest(new_raw)}
         write_new(job / "committed.json", encoded(result))
     except Exception as exc:
         raise ReplacementError("possibly committed; reconcile read-only") from exc
