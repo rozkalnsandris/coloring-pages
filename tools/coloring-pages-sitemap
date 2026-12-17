@@ -31,7 +31,7 @@ MAX_BYTES = 50_000_000
 MAX_IMAGES_PER_URL = 1_000
 IMAGE_NAMESPACE = "http://www.google.com/schemas/sitemap-image/1.1"
 # Stable importer names and immutable full-SHA-256 derivative corrections.
-PREVIEW_FILENAME = re.compile(r"preview(?:-(?:[1-9]|1[0-2]))?(?:-[0-9a-f]{64})?\.webp")
+PREVIEW_FILENAME = re.compile(r"preview(?:-([1-9]|1[0-2]))?(?:-([0-9a-f]{64}))?\.webp")
 ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 
@@ -65,20 +65,35 @@ def preview_urls(entry: dict[str, object], activity_id: str) -> list[str]:
     prefix = f"/media/{activity_id}/"
     seen: set[str] = set()
     result: list[str] = []
-    for page in pages:
+    indexed_count = 0
+    versioned_indexed = False
+    for index, page in enumerate(pages, 1):
         value = page.get("preview")
         # Accept only the literal canonical path or exact same-origin absolute
         # spelling. No URL decoding/normalization, external hosts, credentials,
         # alternate authorities, traversal, escapes, query or fragment.
         path = value.removeprefix(ORIGIN) if isinstance(value, str) else ""
-        if not path.startswith(prefix) or not PREVIEW_FILENAME.fullmatch(path[len(prefix):]):
+        match = PREVIEW_FILENAME.fullmatch(path[len(prefix):]) if path.startswith(prefix) else None
+        if not match:
             raise ValueError(f"catalogue contains an invalid preview URL: {activity_id}")
+        slot, digest = match.groups()
+        if slot is not None:
+            indexed_count += 1
+            if int(slot) != index:
+                raise ValueError(f"catalogue contains an invalid preview slot: {activity_id}")
+            if digest is not None:
+                versioned_indexed = True
+                if ("pages" not in entry or not 2 <= len(pages) <= 12
+                        or not re.fullmatch(r"[0-9]{7}", activity_id) or value != path):
+                    raise ValueError(f"catalogue contains an invalid versioned preview: {activity_id}")
         url = ORIGIN + path
         if url not in seen:
             if len(result) >= MAX_IMAGES_PER_URL:
                 raise ValueError(f"activity exceeds image sitemap limit: {activity_id}")
             seen.add(url)
             result.append(url)
+    if versioned_indexed and indexed_count != len(pages):
+        raise ValueError(f"catalogue mixes indexed and unindexed previews: {activity_id}")
     return result
 
 

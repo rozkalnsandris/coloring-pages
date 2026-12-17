@@ -5,15 +5,13 @@
 import { buildBookPreviewView } from "./book-preview-view.mjs";
 
 const ACTIVITY_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const PUBLIC_PRINT_PNG = /^\/?media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/print(?:-[a-z0-9]+|\.[a-f0-9]{64})?\.png$/;
-const SINGLE_PREVIEW = /^\/?media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/preview\.webp$/;
-const MULTI_PREVIEW = /^\/?media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/preview-([1-9][0-9]*)\.webp$/;
+import { indexedMedia, printMedia } from "./activity-media.mjs";
+const SINGLE_PREVIEW = /^\/?media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/preview(?:-[a-f0-9]{64})?\.webp$/;
 
-function canonical(value, pattern, activityId, pageIndex = null) {
+function canonical(value, pattern, activityId) {
   if (typeof value !== "string") return null;
   const match = pattern.exec(value);
-  if (!match || match[1] !== activityId) return null;
-  if (pageIndex !== null && Number(match[2]) !== pageIndex) return null;
+  if (!match || match[0] !== value || match[1] !== activityId) return null;
   return value.startsWith("/") ? value : `/${value}`;
 }
 
@@ -39,8 +37,8 @@ function validatedPreviewPages(entry, expectedPageCount) {
     }
     return entry.pages.map((page, index) => {
       const pageIndex = index + 1;
-      const printUrl = canonical(page?.print, PUBLIC_PRINT_PNG, id);
-      const previewUrl = canonical(page?.preview, MULTI_PREVIEW, id, pageIndex);
+      const printUrl = printMedia(page?.print, id, pageIndex, expectedPageCount);
+      const previewUrl = indexedMedia(page?.preview, id, pageIndex, "preview", expectedPageCount);
       if (!printUrl || !previewUrl) {
         throw new Error("Published multipage preview media is invalid");
       }
@@ -51,7 +49,7 @@ function validatedPreviewPages(entry, expectedPageCount) {
   if (expectedPageCount !== 1) {
     throw new Error("Legacy preview cannot represent multiple pages");
   }
-  const printUrl = canonical(entry.print, PUBLIC_PRINT_PNG, id);
+  const printUrl = printMedia(entry.print, id, 1, 1);
   const previewUrl = canonical(entry.preview, SINGLE_PREVIEW, id);
   if (!printUrl || !previewUrl) {
     throw new Error("Published single-page preview media is invalid");
@@ -72,7 +70,9 @@ export function buildBookPreviewDisplay(plan, cursor, freshCatalog) {
   const entry = uniqueEntry(freshCatalog, content.activityId);
   const pages = validatedPreviewPages(entry, content.pageCount);
   const page = pages[content.pageIndex - 1];
-  if (!page || page.printUrl !== content.printUrl) {
+  const planned = plan.items.filter(item => item.kind === "artwork" && item.activityId === content.activityId);
+  if (!page || planned.length !== pages.length || planned.some((item, index) =>
+      item.pageIndex !== index + 1 || item.pageCount !== pages.length || item.printUrl !== pages[index].printUrl)) {
     throw new Error("Preview media no longer matches the selected print page");
   }
 

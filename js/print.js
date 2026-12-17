@@ -20,11 +20,8 @@ function notifyParent(type, id) {
 }
 
 function entryPrintPages(entry) {
-  if (Array.isArray(entry.pages) && entry.pages.length > 0) {
-    const urls = entry.pages.map((page) =>
-      typeof page?.print === "string" ? page.print : "",
-    );
-    return urls.some((url) => !url) ? [] : urls;
+  if (Object.hasOwn(entry, "pages")) {
+    return (globalThis.AusmalActivityMedia?.indexedPages(entry) || []).map(page => page.print);
   }
   return typeof entry.print === "string" && entry.print ? [entry.print] : [];
 }

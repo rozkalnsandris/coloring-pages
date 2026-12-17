@@ -94,7 +94,8 @@
       if (typeof id !== "string" || !/^\d{7}$/.test(id) || seen.has(id)) continue;
       seen.add(id);
       if (typeof entry.title !== "string" || !entry.title.trim()
-          || entry.thumb !== "/media/" + id + "/thumb.webp") continue;
+          || typeof entry.thumb !== "string"
+          || !new RegExp("^/media/" + id + "/thumb(?:-[a-f0-9]{64})?\\.webp$(?![\\s\\S])").test(entry.thumb)) continue;
       const when = publicationCivilMillis(entry.published_at);
       if (when === null) continue;
       entries.push({entry, when});

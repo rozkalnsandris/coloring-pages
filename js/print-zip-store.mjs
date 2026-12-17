@@ -2,11 +2,10 @@
 // No fetch, browser download, storage, third-party library or image transcoding.
 import { validateBookCoverPngStructure } from "./book-cover-a4-contract.mjs";
 import { parseBookCoverPngStructure } from "./book-cover-png-parser.mjs";
+import { printMedia } from "./activity-media.mjs";
 const MAX_SHEETS = 5;
 export const MAX_ZIP_INPUT_BYTES = 64 * 1024 * 1024; // conservative pre-device-QA memory guard
 const PNG_SIGNATURE = Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10);
-const SAFE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const SAFE_PUBLIC_PRINT = /^\/media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/print(?:-[a-z0-9]+|\.[a-f0-9]{64})?\.png$/;
 const encoder = new TextEncoder();
 const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, n) => {
   let c = n;
@@ -86,12 +85,8 @@ function validatedArtworkFiles(
 
   for (let i = 0; i < orderedPages.length; i++) {
     const page = orderedPages[i], download = downloads[i];
-    if (!page || !SAFE_ID.test(page.activityId) ||
-        !Number.isInteger(page.pageIndex) || page.pageIndex < 1 ||
-        !Number.isInteger(page.pageCount) || page.pageCount < page.pageIndex ||
-        page.pageCount > 12 ||
-        typeof page.printUrl !== "string" || !SAFE_PUBLIC_PRINT.test(page.printUrl) ||
-        SAFE_PUBLIC_PRINT.exec(page.printUrl)[1] !== page.activityId ||
+    if (!page || typeof page.printUrl !== "string" ||
+        printMedia(page.printUrl, page.activityId, page.pageIndex, page.pageCount) !== page.printUrl ||
         !download || download.url !== page.printUrl ||
         !(download.bytes instanceof Uint8Array) ||
         seenUrls.has(page.printUrl) ||

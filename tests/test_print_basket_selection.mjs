@@ -185,3 +185,103 @@ test("same print PNG with slash and without slash rejects whole multi-page item"
   assert.equal(addBasketActivity([], "cut-1", [aliased]).reason, "unavailable");
   assert.throws(() => expandBasketForExport(["cut-1"], [aliased]));
 });
+
+import { indexedMedia, indexedPages } from "../js/activity-media.mjs";
+import { buildBasketPrintPlan } from "../js/print-basket-print-plan.mjs";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+function correctedActivity(count, changed) {
+  const id = "0123456", base = "/media/" + id + "/";
+  const pages = Array.from({length: count}, (_, i) => {
+    const n = i + 1, printSuffix = n === changed ? "-" + "a".repeat(64) : "";
+    const previewSuffix = n === changed ? "-" + "b".repeat(64) : "";
+    return {print: base + "print-" + n + printSuffix + ".png",
+      preview: base + "preview-" + n + previewSuffix + ".webp"};
+  });
+  return {id, title: "Zahlen lernen", pages, ...pages[0],
+    thumb: base + "thumb" + (changed === 1 ? "-" + "c".repeat(64) : "") + ".webp"};
+}
+
+test("2/3/12 page mixed immutable media retains exact ordered slots and aliases", () => {
+  for (const count of [2, 3, 12]) {
+    for (const changed of new Set([1, Math.ceil(count / 2), count])) {
+      const entry = correctedActivity(count, changed);
+      assert.deepEqual(indexedPages(entry), entry.pages);
+      assert.equal(entry.print, entry.pages[0].print);
+      assert.equal(entry.preview, entry.pages[0].preview);
+      const state = reconcileBasket([entry.id], [entry]);
+      if (count <= 5) assert.deepEqual(state.pages.map(p => p.printUrl), entry.pages.map(p => p.print));
+      else assert.deepEqual(state.ids, []); // existing basket cap
+    }
+  }
+});
+
+test("indexed slot validation rejects wrong ID, role, count, spelling or hash", () => {
+  const entry = correctedActivity(3, 2), valid = entry.pages[1].print;
+  for (const wrong of [
+    valid.replace("0123456", "1234567"), valid.replace("print-2-", "print-1-"),
+    valid.replace("print-2-", "print-02-"), valid.replace("print-2-", "print-13-"),
+    valid.replace("print-2-", "preview-2-"), valid.replace("a".repeat(64), "A".repeat(64)),
+    valid.replace("a".repeat(64), "a".repeat(63)), valid + "?x=1", valid + "#x",
+    valid + "\n", "https://ausmalwiese.de" + valid, valid.slice(1),
+    valid.replace("/print-", "/%70rint-"), valid.replace("/print-", "/../print-"),
+    "/media/0123456/print-1.png",
+  ]) {
+    const bad = correctedActivity(3, 2);
+    bad.pages[1].print = wrong;
+    assert.deepEqual(indexedPages(bad), [], wrong);
+    assert.deepEqual(reconcileBasket([bad.id], [bad]).ids, [], wrong);
+  }
+  assert.equal(indexedMedia(valid, entry.id, 2, "print", 3), valid);
+  assert.equal(indexedMedia(valid, entry.id, 2, "print", 1), null);
+  const legacy = "cut-1";
+  assert.equal(indexedMedia(valid.replace(entry.id, legacy), legacy, 2, "print", 3), null);
+});
+
+test("fresh selection uses new immutable references; stale print plan rejects", () => {
+  const old = correctedActivity(3, 0), fresh = correctedActivity(3, 2);
+  const previous = reconcileBasket([old.id], [old]);
+  assert.throws(() => buildBasketPrintPlan(previous.ids, [fresh], previous));
+  assert.deepEqual(reconcileBasket(previous.ids, [fresh]).pages.map(p => p.printUrl),
+    fresh.pages.map(p => p.print));
+});
+
+test("classic detail and print consumers use exact ordered multi-page paths without cover fallback", () => {
+  const context = vm.createContext({});
+  vm.runInContext(readFileSync("js/activity-media.js", "utf8"), context);
+  for (const [file, name] of [["js/detail.js","entryPages"], ["js/print.js","entryPrintPages"]]) {
+    const source = readFileSync(file, "utf8");
+    const start = source.indexOf("function " + name + "(entry)");
+    const end = source.indexOf("\n}\n", start) + 2;
+    assert.ok(start >= 0 && end > start);
+    vm.runInContext(source.slice(start, end), context);
+    const run = context[name];
+    for (const count of [2,3,12]) {
+      const entry = correctedActivity(count, count);
+      assert.deepEqual(JSON.parse(JSON.stringify(run(entry))),
+        name === "entryPages" ? entry.pages : entry.pages.map(p => p.print));
+      const broken = correctedActivity(count, count);
+      broken.pages[count-1].preview = broken.pages[0].preview;
+      assert.deepEqual(JSON.parse(JSON.stringify(run(broken))), []);
+      assert.deepEqual(JSON.parse(JSON.stringify(run({...entry, pages: []}))), []);
+    }
+  }
+});
+
+test("discovery and weekly feature accept exact versioned thumb and reject malformed paths", () => {
+  const context = vm.createContext({document: {querySelector: () => null}});
+  context.window = context;
+  vm.runInContext(readFileSync("js/discovery-picks.js", "utf8"), context);
+  vm.runInContext(readFileSync("js/weekly-feature.js", "utf8"), context);
+  const entry = {...correctedActivity(2, 1), category:"lernen", published_at:"2026-12-01T10:00:00Z"};
+  context.entry = entry;
+  assert.equal(context.AusmalDiscoveryPicks.choose([entry])[0].thumb, entry.thumb);
+  assert.equal(vm.runInContext('AusmalWeekly.chooseEntry([entry], new Date("2026-12-17T10:00:00Z")).thumb',context), entry.thumb);
+  for (const thumb of [entry.thumb + "?x=1", entry.thumb + "\n", entry.thumb.replace("0123456","7654321"),
+    entry.thumb.replace("c".repeat(64), "c".repeat(63))]) {
+    context.entry = {...entry,thumb};
+    assert.equal(context.AusmalDiscoveryPicks.choose([context.entry]).length,0);
+    assert.equal(vm.runInContext('AusmalWeekly.chooseEntry([entry], new Date("2026-12-17T10:00:00Z"))',context),null);
+  }
+});

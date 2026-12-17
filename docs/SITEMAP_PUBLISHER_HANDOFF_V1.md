@@ -10,8 +10,10 @@ generator identity and required safety properties for a separate
 authority or make consumer-provided paths or flags trusted RPi5 runtime inputs.
 
 The Coloring Pages repository owns the deterministic read-only
-`tools/coloring-pages-sitemap` generator. Its reviewed Git **blob SHA-1** is
-`8865756682465d8dd2f0831e0b8479be310facb7` and must be independently checked by the host owner before use. A
+`tools/coloring-pages-sitemap` generator. Its current source-side candidate Git **blob SHA-1** is
+`9dc4ff2d144bb318a989e54f6a0d5f7de7bed8c4` (#666), replacing the previous source-side candidate `8865756682465d8dd2f0831e0b8479be310facb7`.
+This change updates only the consumer-side advisory identity; it is not a host repin.
+The candidate must be independently reviewed and checked by the host owner before use. A
 later consumer change to this blob must force an explicit review/repin; merely
 merging a new `coloring-pages/main` is not an authorization to adopt a
 different generator. The normal generator writes XML only to stdout; the

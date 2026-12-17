@@ -224,17 +224,47 @@ class SitemapGeneratorTests(unittest.TestCase):
         root = "/media/1234567"
         p1 = root + "/preview-1.webp"
         p2 = root + "/preview-2-" + "a" * 64 + ".webp"
-        item = multi_entry("1234567", [p2, p1, ORIGIN + p2])
+        item = multi_entry("1234567", [p1, p2])
         # The detail UI uses pages, not this unused top-level alias.
         item["preview"] = root + "/preview.webp"
         result = self.invoke([item, entry("0000001")])
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(sitemap_images(result.stdout)[f"{ORIGIN}/detail.html?id=1234567"],
-                         [ORIGIN + p2, ORIGIN + p1])
+                         [ORIGIN + p1, ORIGIN + p2])
         self.assertEqual(sitemap_urls(result.stdout),
                          STATIC_URLS + [f"{ORIGIN}/detail.html?id=0000001",
                                         f"{ORIGIN}/detail.html?id=1234567"])
         self.assertEqual(result.stdout, self.invoke([entry("0000001"), item]).stdout)
+
+    def test_versioned_indexed_preview_order_and_binding(self):
+        generate = runpy.run_path(str(HELPER))["generate_sitemap"]
+        for count in (2, 3, 12):
+            for changed in {1, (count + 1) // 2, count}:
+                root = "/media/0123456/"
+                previews = [
+                    root + f"preview-{i}" + ("-" + "a" * 64 if i == changed else "") + ".webp"
+                    for i in range(1, count + 1)
+                ]
+                item = multi_entry("0123456", previews)
+                url = f"{ORIGIN}/detail.html?id=0123456"
+                self.assertEqual(sitemap_images(generate([item]))[url],
+                                 [ORIGIN + p for p in previews])
+                for wrong in (
+                    previews[changed-1].replace(f"preview-{changed}-", "preview-13-"),
+                    previews[changed-1].replace("0123456", "1234567"),
+                    ORIGIN + previews[changed-1],
+                    previews[changed-1].replace("a" * 64, "A" * 64),
+                    previews[changed-1] + "?x=1",
+                ):
+                    broken = previews.copy()
+                    broken[changed-1] = wrong
+                    with self.assertRaises(ValueError):
+                        generate([multi_entry("0123456", broken)])
+                with self.assertRaises(ValueError):
+                    generate([multi_entry("0123456", list(reversed(previews)))])
+        root = "/media/0123456/"
+        with self.assertRaises(ValueError):
+            generate([multi_entry("0123456", [root + "preview-1.webp", root + "preview-1.webp"])])
 
     def test_exact_content_addressed_preview_and_absolute_url(self):
         item = entry("farben-zuordnen-001")
