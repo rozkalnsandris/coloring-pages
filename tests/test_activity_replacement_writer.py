@@ -348,5 +348,147 @@ class ReplacementWriterTests(unittest.TestCase):
         self.assertEqual(self.catalog.read_bytes(), before)
 
 
+    def test_versioned_slot_requires_committed_history(self):
+        self.setup_activity(2)
+        self.execute(self.stage(2))
+        staged = self.stage(1, "b"*32)
+        before = self.catalog.read_bytes()
+        job = self.state / "requests" / ("a"*32)
+        # Simulate lost committed history while the versioned record and media remain.
+        job.rename(self.state / "lost-job")
+        with self.assertRaisesRegex(writer.ReplacementError, "lacks committed"):
+            self.execute(staged)
+        self.assert_no_intent(before)
+
+    def test_prior_candidate_exact_old_catalogue_binding(self):
+        self.setup_activity(2)
+        self.execute(self.stage(2))
+        staged = self.stage(1, "b"*32)
+        before = self.catalog.read_bytes()
+        job = self.state / "requests" / ("a"*32)
+        prior = job / "old_catalog.json"
+        prior.write_bytes(prior.read_bytes() + b"\n")
+        with self.assertRaisesRegex(writer.ReplacementError, "prior old catalogue"):
+            self.execute(staged)
+        self.assertEqual(self.catalog.read_bytes(), before)
+        self.assertFalse((self.state / "requests" / ("b"*32)).exists())
+
+    def test_no_change_revalidates_source_manifest_old_media(self):
+        self.setup_activity(2)
+        self.execute(self.stage(2))
+        staged = self.stage(2, "b"*32)
+        before = self.catalog.read_bytes()
+        original = self.root / "originals" / self.activity / "source-1.png"
+        source = self.root / "inbox" / f"replacement-{'b'*32}-{self.activity}-2.png"
+        manifest = self.state / "staged" / ("b"*32 + ".json")
+        old_preview = self.root / "public" / self.entry["pages"][0]["preview"][1:]
+        real = writer.derivatives
+        for path in (source, manifest, original, old_preview):
+            with self.subTest(path=path.name):
+                saved = path.read_bytes()
+
+                def drift(raw, *, include_thumb):
+                    data = real(raw, include_thumb=include_thumb)
+                    path.write_bytes(saved + b"drift")
+                    return data
+
+                with mock.patch.object(writer, "derivatives", side_effect=drift):
+                    with self.assertRaisesRegex(writer.ReplacementError, "drift"):
+                        self.execute(staged)
+                self.assertEqual(self.catalog.read_bytes(), before)
+                self.assertFalse((self.state / "requests" / ("b"*32)).exists())
+                path.write_bytes(saved)
+
+    def test_history_limits_fail_closed(self):
+        self.setup_activity(2)
+        self.execute(self.stage(2))
+        staged = self.stage(1, "b"*32)
+        before = self.catalog.read_bytes()
+        with mock.patch.object(writer, "MAX_HISTORY_JOBS", 1):
+            with self.assertRaisesRegex(writer.ReplacementError, "job limit"):
+                self.execute(staged)
+        with mock.patch.object(writer, "MAX_HISTORY_JOBS", 0):
+            with self.assertRaisesRegex(writer.ReplacementError, "job limit"):
+                self.execute(staged)
+        with mock.patch.object(writer, "MAX_HISTORY_BYTES", 1):
+            with self.assertRaisesRegex(writer.ReplacementError, "oversized|byte limit"):
+                self.execute(staged)
+        self.assertEqual(self.catalog.read_bytes(), before)
+        self.assertEqual(len(list((self.state / "requests").iterdir())), 1)
+
+    def test_before_intent_failure_has_no_new_evidence(self):
+        self.setup_activity(2)
+        staged = self.stage(2)
+        before = self.catalog.read_bytes()
+        with mock.patch.object(writer, "derivatives", side_effect=OSError("injected")):
+            with self.assertRaises(OSError):
+                self.execute(staged)
+        self.assert_no_intent(before)
+
+    def test_install_failure_retains_partial_evidence(self):
+        self.setup_activity(2)
+        staged = self.stage(2)
+        before = self.catalog.read_bytes()
+        real_write = writer.write_new
+
+        def fail_install(path, data, mode=0o600):
+            if path.parent == self.root / "public/media" / self.activity:
+                raise OSError("injected installation")
+            return real_write(path, data, mode)
+
+        with mock.patch.object(writer, "write_new", side_effect=fail_install):
+            with self.assertRaisesRegex(OSError, "installation"):
+                self.execute(staged)
+        job = self.state / "requests" / ("a"*32)
+        self.assertTrue((job / "intent.json").is_file())
+        self.assertTrue((job / "old_catalog.json").is_file())
+        self.assertFalse((job / "committed.json").exists())
+        self.assertEqual(self.catalog.read_bytes(), before)
+        with self.assertRaisesRegex(writer.ReplacementError, "already attempted"):
+            self.execute(staged)
+
+    def test_directory_fsync_failure_after_rename_is_ambiguous(self):
+        self.setup_activity(2)
+        staged = self.stage(2)
+        before = self.catalog.read_bytes()
+        real_sync = writer.sync_dir
+
+        def fail_sync(path):
+            if path == self.catalog.parent and self.catalog.read_bytes() != before:
+                raise OSError("injected directory fsync")
+            return real_sync(path)
+
+        with mock.patch.object(writer, "sync_dir", side_effect=fail_sync):
+            with self.assertRaisesRegex(writer.ReplacementError, "possibly committed"):
+                self.execute(staged)
+        self.assertNotEqual(self.catalog.read_bytes(), before)
+        job = self.state / "requests" / ("a"*32)
+        self.assertTrue((job / "intent.json").exists())
+        self.assertFalse((job / "committed.json").exists())
+        with self.assertRaisesRegex(writer.ReplacementError, "already attempted"):
+            self.execute(staged)
+
+    def test_manifest_and_receipt_size_bounds(self):
+        self.setup_activity(2)
+        staged = self.stage(2)
+        before = self.catalog.read_bytes()
+        path = self.state / "staged" / ("a"*32 + ".json")
+        raw = path.read_bytes() + b" " * writer.MAX_MANIFEST
+        path.write_bytes(raw)
+        with self.assertRaisesRegex(writer.ReplacementError, "oversized"):
+            self.execute((staged[0], writer.digest(raw)))
+        self.assert_no_intent(before)
+        staged = self.stage(2)
+        self.execute(staged)
+        next_request = self.stage(1, "b"*32)
+        committed = self.catalog.read_bytes()
+        receipt = self.state / "requests" / ("a"*32) / "committed.json"
+        receipt.write_bytes(receipt.read_bytes() + b" " * writer.MAX_MANIFEST)
+        with self.assertRaisesRegex(writer.ReplacementError, "oversized"):
+            self.execute(next_request)
+        self.assertEqual(self.catalog.read_bytes(), committed)
+        self.assertFalse((self.state / "requests" / ("b"*32)).exists())
+
+
 if __name__ == "__main__":
     unittest.main()

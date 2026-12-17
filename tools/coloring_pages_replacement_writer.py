@@ -20,6 +20,9 @@ from PIL import Image, ImageChops
 MAX_FILE = 32 * 1024 * 1024
 MAX_CATALOG = 32 * 1024 * 1024
 MAX_MANIFEST = 64 * 1024
+# Deliberately conservative isolated-core limits; not a production retention policy.
+MAX_HISTORY_JOBS = 64
+MAX_HISTORY_BYTES = 512 * 1024 * 1024
 HASH = r"[0-9a-f]{64}"
 ID = r"[0-9]{7}"
 REQUEST = r"[0-9a-f]{32}"
@@ -78,8 +81,11 @@ def unique_object(pairs):
 
 
 def decode(raw):
-    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
-                      parse_constant=lambda _: fail("non-finite JSON value"))
+    try:
+        return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                          parse_constant=lambda _: fail("non-finite JSON value"))
+    except RecursionError as exc:
+        raise ReplacementError("JSON nesting exceeds decoder limit") from exc
 
 
 def existing_dir(path):
@@ -221,27 +227,28 @@ def validate_record(record, activity, index, print_hash):
             fail("invalid prior pointer")
 
 
-def validate_prior_job(root, state, previous):
+def validate_prior_job(root, state, previous, read=read_bytes):
     if not matches(REQUEST, previous.name):
         fail("unresolved prior request")
     existing_dir(previous)
     if not present(previous / "committed.json") or not present(previous / "intent.json"):
         fail("unresolved prior request")
-    intent = decode(read_bytes(previous / "intent.json", MAX_MANIFEST))
-    receipt = decode(read_bytes(previous / "committed.json", MAX_MANIFEST))
+    intent = decode(read(previous / "intent.json", MAX_MANIFEST))
+    receipt = decode(read(previous / "committed.json", MAX_MANIFEST))
     if (not isinstance(intent, dict) or set(intent) != {"manifest_sha256", "request", "record",
             "old_catalog_sha256", "candidate_catalog_sha256"}):
         fail("invalid prior intent")
     request = intent["request"]
     validate_request(request, previous.name)
-    if (intent["manifest_sha256"] != digest(read_bytes(previous / "manifest.json", MAX_MANIFEST))
-            or decode(read_bytes(previous / "manifest.json", MAX_MANIFEST)) != request
+    manifest = read(previous / "manifest.json", MAX_MANIFEST)
+    if (intent["manifest_sha256"] != digest(manifest)
+            or decode(manifest) != request
             or intent["old_catalog_sha256"] != request["catalog_sha256"]
             or not matches(HASH, intent["candidate_catalog_sha256"])
             or receipt != {"status": "COMMITTED_LOCAL_ONLY",
                            "catalog_sha256": intent["candidate_catalog_sha256"]}):
         fail("invalid prior commit receipt")
-    raw = read_bytes(previous / "catalog.json", MAX_CATALOG)
+    raw = read(previous / "catalog.json", MAX_CATALOG)
     if digest(raw) != intent["candidate_catalog_sha256"]:
         fail("invalid prior candidate catalogue")
     activity, index = request["activity_id"], request["page_index"]
@@ -257,7 +264,7 @@ def validate_prior_job(root, state, previous):
             or record["prior_catalog_sha256"] != request["catalog_sha256"]
             or record["identities"]["master"] != request["prepared"]):
         fail("prior request binding mismatch")
-    saved = decode(read_bytes(state / activity / str(index) / f"{print_hash}.json", MAX_MANIFEST))
+    saved = decode(read(state / activity / str(index) / f"{print_hash}.json", MAX_MANIFEST))
     if saved != record:
         fail("prior record mismatch")
     candidate = decode(raw)
@@ -273,8 +280,47 @@ def validate_prior_job(root, state, previous):
     page = pages[index - 1]
     if not isinstance(page, dict) or any(page.get(k) != record["pointers"][k] for k in ("print", "preview")):
         fail("prior candidate pointer mismatch")
-    if index == 1 and any(entry.get(k) != v for k, v in record["pointers"].items()):
+    if (not isinstance(pages[0], dict)
+            or any(entry.get(k) != pages[0].get(k) for k in ("print", "preview"))
+            or (index == 1 and entry.get("thumb") != record["pointers"]["thumb"])):
         fail("prior candidate alias mismatch")
+    old_raw = read(previous / "old_catalog.json", MAX_CATALOG)
+    if digest(old_raw) != request["catalog_sha256"]:
+        fail("prior old catalogue mismatch")
+    old_catalog = decode(old_raw)
+    if not isinstance(old_catalog, list):
+        fail("invalid prior old catalogue")
+    matches_old = [e for e in old_catalog if isinstance(e, dict) and e.get("id") == activity]
+    if len(matches_old) != 1:
+        fail("invalid prior old activity")
+    old_entry = matches_old[0]
+    old_pages = old_entry.get("pages")
+    if (not isinstance(old_pages, list) or len(old_pages) != len(pages)
+            or not isinstance(old_pages[0], dict)
+            or not isinstance(old_pages[index - 1], dict)
+            or any(old_entry.get(k) != old_pages[0].get(k) for k in ("print", "preview"))
+            or any(old_pages[index - 1].get(k) != record["prior_pointers"][k]
+                   for k in ("print", "preview"))
+            or (index == 1 and old_entry.get("thumb") != record["prior_pointers"]["thumb"])):
+        fail("prior old pointer mismatch")
+    old_pages[index - 1].update({k: record["pointers"][k] for k in ("print", "preview")})
+    if index == 1:
+        old_entry.update(record["pointers"])
+    if encoded(old_catalog) != raw:
+        fail("prior candidate changed unrelated catalogue data")
+    # Bind the preceding physical print/preview bytes to the approved old identity.
+    # A preceding versioned master is linked to its committed job in scan_history.
+    for role, url in record["prior_pointers"].items():
+        old_data = read(root / "public" / url[1:])
+        suffix = "png" if role == "print" else "webp"
+        stem = role if role == "thumb" else f"{role}-{index}"
+        version = re.fullmatch(rf"/media/{activity}/{stem}(?:-({HASH}))?\.{suffix}", url)[1]
+        if (version and digest(old_data) != version
+                or role in request["old"] and identity(old_data) != request["old"][role]):
+            fail("prior old media mismatch")
+    if record["prior_pointers"]["print"] == f"/media/{activity}/print-{index}.png":
+        if identity(read(root / "originals" / activity / f"source-{index}.png")) != request["old"]["master"]:
+            fail("prior old master mismatch")
     for role, value in identities.items():
         if role == "master":
             name = record["source_filename"]
@@ -283,8 +329,67 @@ def validate_prior_job(root, state, previous):
             url = record["pointers"][role]
             name = url.rsplit("/", 1)[1]
             path = root / "public" / url[1:]
-        if identity(read_bytes(path)) != value or identity(read_bytes(previous / name)) != value:
+        if identity(read(path)) != value or identity(read(previous / name)) != value:
             fail("prior immutable asset mismatch")
+    return (activity, index, print_hash), (record, request, digest(encoded(intent)))
+
+
+def scan_history(root, state, requests, *, current_job=None):
+    """Bound complete committed-history validation; never silently truncate."""
+    remaining = MAX_HISTORY_BYTES
+
+    def read(path, limit=MAX_FILE):
+        nonlocal remaining
+        if remaining <= 0:
+            fail("prior history byte limit exceeded")
+        data = read_bytes(path, min(limit, remaining))
+        remaining -= len(data)
+        return data
+
+    result = {}
+    with os.scandir(requests) as entries:
+        for count, item in enumerate(entries, 1):
+            if count > MAX_HISTORY_JOBS:
+                fail("prior history job limit exceeded")
+            previous = requests / item.name
+            if previous == current_job:
+                continue
+            key, evidence = validate_prior_job(root, state, previous, read)
+            if key in result:
+                fail("conflicting prior committed identity")
+            result[key] = evidence
+    # Every versioned predecessor must itself be a validated committed record,
+    # including the old master which cannot be derived from its public URL.
+    edges = {}
+    for key, (record, request, _) in result.items():
+        activity, index, _ = key
+        url = record["prior_pointers"]["print"]
+        prior_hash = re.fullmatch(rf"/media/{activity}/print-{index}(?:-({HASH}))?\.png", url)[1]
+        if prior_hash is None:
+            # Stable predecessors cannot mix a versioned preview or thumb.
+            expected = {"print": f"/media/{activity}/print-{index}.png",
+                        "preview": f"/media/{activity}/preview-{index}.webp"}
+            if index == 1:
+                expected["thumb"] = f"/media/{activity}/thumb.webp"
+            if record["prior_pointers"] != expected:
+                fail("mixed prior slot version")
+            continue
+        predecessor = (activity, index, prior_hash)
+        if predecessor not in result:
+            fail("missing committed predecessor")
+        earlier = result[predecessor][0]
+        if (earlier["pointers"] != record["prior_pointers"]
+                or any(earlier["identities"][k] != v for k, v in request["old"].items())):
+            fail("committed predecessor identity mismatch")
+        edges[key] = predecessor
+    for key in edges:
+        visited = set()
+        while key in edges:
+            if key in visited:
+                fail("cyclic committed history")
+            visited.add(key)
+            key = edges[key]
+    return result
 
 
 def media_file(root, activity, slot, role, url):
@@ -300,7 +405,7 @@ def media_file(root, activity, slot, role, url):
     return data, match[1]
 
 
-def slot_identity(root, state, activity, index, page, thumb_url):
+def slot_identity(root, state, activity, index, page, thumb_url, *, history=None):
     if not isinstance(page, dict) or "print" not in page or "preview" not in page:
         fail("invalid page")
     printed, ph = media_file(root, activity, index, "print", page["print"])
@@ -319,6 +424,11 @@ def slot_identity(root, state, activity, index, page, thumb_url):
         if record["pointers"] != {"print": page["print"], "preview": page["preview"],
                                   **({"thumb": thumb_url} if index == 1 else {})}:
             fail("invalid private identity record")
+        key = (activity, index, ph)
+        if history is None:
+            history = scan_history(root, state, existing_dir(state / "requests"))
+        if key not in history or history[key][0] != record:
+            fail("private identity lacks committed request binding")
         source_name = record["source_filename"]
     else:
         source_name = f"source-{index}.png"
@@ -417,8 +527,7 @@ def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids, ch
     job = requests / request_id
     if present(job):
         fail("request already attempted; reconcile read-only")
-    for previous in requests.iterdir():
-        validate_prior_job(root, state, previous)
+    history = scan_history(root, state, requests)
     catalog_path = root / "public/catalog.json"
     old_raw = read_bytes(catalog_path, MAX_CATALOG)
     if digest(old_raw) != request["catalog_sha256"]:
@@ -449,8 +558,12 @@ def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids, ch
     if (not isinstance(pages[0], dict) or entry.get("preview") != pages[0].get("preview")
             or entry.get("print") != pages[0].get("print")):
         fail("first-page aliases mismatch")
-    old_ids = [slot_identity(root, state, activity, n, page, entry.get("thumb"))
-               for n, page in enumerate(pages, 1)]
+    def current_identities(validated_history):
+        return [slot_identity(root, state, activity, n, page, entry.get("thumb"),
+                              history=validated_history)
+                for n, page in enumerate(pages, 1)]
+
+    old_ids = current_identities(history)
     old = old_ids[index - 1]
     if any(old[k] != value for k, value in request["old"].items()):
         fail("old identity changed")
@@ -460,12 +573,28 @@ def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids, ch
         fail("prepared identity mismatch")
     data = derivatives(source, include_thumb=index == 1)
     new_ids = {k: identity(v) for k, v in data.items()}
-    if new_ids == old:
-        check_lock()
+    if any(not valid_identity(value) for value in new_ids.values()):
+        fail("generated asset exceeds identity bounds")
+
+    def revalidate(label, *, current_job=None):
         check_registries()
+        if scan_history(root, state, requests, current_job=current_job) != history:
+            fail("committed history drift")
+        if current_identities(history) != old_ids:
+            fail(f"old media drift before {label}")
+        if (read_bytes(source_path) != source
+                or read_bytes(staged / f"{request_id}.json", MAX_MANIFEST) != manifest
+                or present(archive / f"{activity}.json")):
+            fail(f"source, manifest or archive drift before {label}")
+        check_lock()
         if read_bytes(catalog_path, MAX_CATALOG) != old_raw:
-            fail("catalogue drift before no-change")
+            fail(f"catalogue drift before {label}")
+
+    if new_ids == old:
+        revalidate("no-change")
         return {"status": "NO_CHANGE"}
+    if len(history) >= MAX_HISTORY_JOBS:
+        fail("prior history job limit exceeded")
     if new_ids["print"] == old["print"]:
         fail("print identity collision")
     names = {
@@ -510,6 +639,8 @@ def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids, ch
               "record": record, "old_catalog_sha256": digest(old_raw),
               "candidate_catalog_sha256": digest(new_raw)}
     validate_record(record, activity, index, new_ids["print"]["sha256"])
+    if len(encoded(record)) > MAX_MANIFEST or len(encoded(intent)) > MAX_MANIFEST:
+        fail("private evidence exceeds manifest bounds")
     restored = copy.deepcopy(candidate)
     restored[position]["pages"][index - 1].update(
         {k: entry["pages"][index - 1][k] for k in ("preview", "print")})
@@ -517,9 +648,9 @@ def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids, ch
         restored[position].update({k: entry[k] for k in ("preview", "print", "thumb")})
     if restored != catalog or decode(new_raw) != candidate:
         fail("unexpected catalogue diff")
-    check_lock()
-    if read_bytes(catalog_path, MAX_CATALOG) != old_raw:
-        fail("catalogue drift before intent")
+    revalidate("intent")
+    if present(job):
+        fail("request already attempted; reconcile read-only")
     # Intent and complete staged files precede immutable installation. No cleanup
     # or second execution after this boundary, even if the old catalogue survives.
     os.mkdir(job, 0o700)
@@ -528,6 +659,7 @@ def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids, ch
     write_new(job / "manifest.json", manifest)
     for role, raw in data.items():
         write_new(job / names[role], raw)
+    write_new(job / "old_catalog.json", old_raw)
     write_new(job / "catalog.json", new_raw)
     mkdir_private(state / activity)
     mkdir_private(record_dir)
@@ -538,19 +670,18 @@ def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids, ch
             fail("immutable asset collision")
     write_new(record_path, encoded(record))
     write_new(catalog_tmp, new_raw, 0o644)
-    check_registries()
-    if [slot_identity(root, state, activity, n, page, entry.get("thumb"))
-            for n, page in enumerate(pages, 1)] != old_ids:
-        fail("old media drift before commit")
     if any(read_bytes(path) != data[k] for k, path in destinations.items()):
         fail("candidate media drift before commit")
     if read_bytes(catalog_tmp, MAX_CATALOG) != new_raw:
         fail("candidate catalogue drift")
-    if read_bytes(source_path) != source or present(archive / f"{activity}.json"):
-        fail("source or archive drift before commit")
-    check_lock()
-    if read_bytes(catalog_path, MAX_CATALOG) != old_raw:
-        fail("catalogue drift before commit")
+    if (read_bytes(record_path, MAX_MANIFEST) != encoded(record)
+            or read_bytes(job / "intent.json", MAX_MANIFEST) != encoded(intent)
+            or read_bytes(job / "manifest.json", MAX_MANIFEST) != manifest
+            or read_bytes(job / "old_catalog.json", MAX_CATALOG) != old_raw
+            or read_bytes(job / "catalog.json", MAX_CATALOG) != new_raw
+            or any(read_bytes(job / names[k]) != v for k, v in data.items())):
+        fail("candidate private evidence drift")
+    revalidate("commit", current_job=job)
     # Sole reference commit. Any exception here or later is possibly committed.
     try:
         os.replace(catalog_tmp, catalog_path)
