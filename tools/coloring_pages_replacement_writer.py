@@ -232,6 +232,8 @@ def derivatives(source_path, source):
                 or checked.mode != "RGB" or getattr(checked, "n_frames", 1) != 1
                 or checked.getexif().get(274, 1) != 1):
             fail("invalid prepared PNG")
+    # EXIF inspection may load PNG data; verify on a fresh decoder.
+    with Image.open(io.BytesIO(source)) as checked:
         checked.verify()
     validated = master.validate_print_master(source_path)
     if validated["sha256"] != digest(source) or validated["size_bytes"] != len(source):
