@@ -1,0 +1,421 @@
+"""Unshipped activity replacement core; no CLI or production adapter (#668)."""
+from __future__ import annotations
+
+import copy
+import fcntl
+import hashlib
+import importlib.machinery
+import importlib.util
+import io
+import json
+import os
+import re
+import stat
+from contextlib import contextmanager
+from pathlib import Path
+
+from PIL import Image, ImageChops
+
+MAX_FILE = 32 * 1024 * 1024
+MAX_CATALOG = 32 * 1024 * 1024
+MAX_MANIFEST = 64 * 1024
+HASH = r"[0-9a-f]{64}"
+ID = r"[0-9]{7}"
+REQUEST = r"[0-9a-f]{32}"
+EXCLUDED = frozenset("""
+3398005 2997759 8100589 8203063 5302250 6266418
+0678119 0901643 2314419 2775405 2889626 3798896
+7297970 6815543 5809727 0613080 1377848 2381761
+1066839 1182412 2326012 3912267 3147286 7078476 7884237
+2612596 0821068 0254850 6573390 8919636 0930109 1785175 5710253
+""".split())
+
+
+class ReplacementError(ValueError):
+    """Fail closed; a post-intent failure must not be retried."""
+
+
+def fail(message):
+    raise ReplacementError(message)
+
+
+def load_helper(name, filename):
+    loader = importlib.machinery.SourceFileLoader(name, str(Path(__file__).with_name(filename)))
+    spec = importlib.util.spec_from_loader(name, loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+importer = load_helper("replacement_importer", "coloring-pages-import")
+master = load_helper("replacement_print_master", "coloring-pages-print-master")
+
+
+def matches(pattern, value):
+    return isinstance(value, str) and re.fullmatch(pattern, value) is not None
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def identity(data):
+    return {"sha256": digest(data), "size_bytes": len(data)}
+
+
+def encoded(value):
+    return (json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode()
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            fail("duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def decode(raw):
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                      parse_constant=lambda _: fail("non-finite JSON value"))
+
+
+def existing_dir(path):
+    for item in reversed((path, *path.parents)):
+        if not stat.S_ISDIR(item.lstat().st_mode):
+            fail("unsafe directory")
+    return path
+
+
+def present(path):
+    try:
+        path.lstat()
+        return True
+    except FileNotFoundError:
+        return False
+
+
+def read_bytes(path, limit=MAX_FILE):
+    existing_dir(path.parent)
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= limit or info.st_nlink != 1:
+            fail("unsafe or oversized file")
+        data = stream.read(limit + 1)
+        if len(data) != info.st_size:
+            fail("file changed while reading")
+        return data
+
+
+def sync_dir(path):
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def write_new(path, data, mode=0o600):
+    existing_dir(path.parent)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, mode)
+    with os.fdopen(fd, "wb") as stream:
+        os.fchmod(stream.fileno(), mode)
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+    sync_dir(path.parent)
+    if read_bytes(path, max(MAX_FILE, len(data))) != data:
+        fail("write verification failed")
+
+
+def mkdir_private(path):
+    if not present(path):
+        os.mkdir(path, 0o700)
+        sync_dir(path.parent)
+    existing_dir(path)
+
+
+@contextmanager
+def publication_lock(root):
+    path = root / "state/drive-ingest/.lock"
+    existing_dir(path.parent)
+    fd = os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_mode & 0o777 != 0o600:
+            fail("unsafe publication lock")
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise ReplacementError("publication lock busy") from exc
+        yield
+    finally:
+        os.close(fd)
+
+
+def valid_identity(value):
+    return (isinstance(value, dict) and set(value) == {"sha256", "size_bytes"}
+            and matches(HASH, value["sha256"]) and type(value["size_bytes"]) is int
+            and 0 < value["size_bytes"] <= MAX_FILE)
+
+
+def validate_request(value, request_id):
+    keys = {"schema", "request_id", "activity_id", "page_index", "catalog_sha256",
+            "categories_sha256", "topics_sha256", "old", "prepared"}
+    if (not isinstance(value, dict) or set(value) != keys
+            or value["schema"] != "replace-activity-page-v1"
+            or value["request_id"] != request_id or not matches(ID, value["activity_id"])
+            or type(value["page_index"]) is not int or not 1 <= value["page_index"] <= 12
+            or any(not matches(HASH, value[k]) for k in ("catalog_sha256", "categories_sha256", "topics_sha256"))
+            or not isinstance(value["old"], dict) or set(value["old"]) != {"master", "print", "preview"}
+            or any(not valid_identity(v) for v in value["old"].values())
+            or not valid_identity(value["prepared"])):
+        fail("invalid request")
+
+
+def media_file(root, activity, slot, role, url):
+    suffix = "png" if role == "print" else "webp"
+    stem = role if role == "thumb" else f"{role}-{slot}"
+    pattern = rf"/media/{activity}/{stem}(?:-({HASH}))?\.{suffix}"
+    if not matches(pattern, url):
+        fail("invalid exact media pointer")
+    match = re.fullmatch(pattern, url)
+    data = read_bytes(root / "public" / url[1:])
+    if match[1] and digest(data) != match[1]:
+        fail("media hash mismatch")
+    return data, match[1]
+
+
+def slot_identity(root, state, activity, index, page, thumb_url):
+    if not isinstance(page, dict) or "print" not in page or "preview" not in page:
+        fail("invalid page")
+    printed, ph = media_file(root, activity, index, "print", page["print"])
+    preview, vh = media_file(root, activity, index, "preview", page["preview"])
+    if bool(ph) != bool(vh):
+        fail("mixed version within a slot")
+    result = {"print": identity(printed), "preview": identity(preview)}
+    if index == 1:
+        thumb, th = media_file(root, activity, 1, "thumb", thumb_url)
+        if bool(ph) != bool(th):
+            fail("inconsistent first-page thumb version")
+        result["thumb"] = identity(thumb)
+    if ph:
+        record = decode(read_bytes(state / activity / str(index) / f"{ph}.json", MAX_MANIFEST))
+        if (not isinstance(record, dict) or record.get("activity_id") != activity
+                or record.get("page_index") != index or record.get("pointers") != {
+                    "print": page["print"], "preview": page["preview"],
+                    **({"thumb": thumb_url} if index == 1 else {})}
+                or not isinstance(record.get("identities"), dict)
+                or not valid_identity(record["identities"].get("master"))):
+            fail("invalid private identity record")
+        source_name = f"source-{index}-{record['identities']['master']['sha256']}.png"
+    else:
+        source_name = f"source-{index}.png"
+    source = read_bytes(root / "originals" / activity / source_name)
+    result["master"] = identity(source)
+    if ph and record["identities"] != result:
+        fail("private identity mismatch")
+    return result
+
+
+def image_bytes(image, fmt, **options):
+    output = io.BytesIO()
+    image.save(output, format=fmt, **options)
+    return output.getvalue()
+
+
+def derivatives(source_path, source):
+    with Image.open(io.BytesIO(source)) as checked:
+        if (checked.format != "PNG" or checked.size not in {master.TARGET_SIZE, master.LANDSCAPE_TARGET_SIZE}
+                or checked.mode != "RGB" or getattr(checked, "n_frames", 1) != 1
+                or checked.getexif().get(274, 1) != 1):
+            fail("invalid prepared PNG")
+        checked.verify()
+    validated = master.validate_print_master(source_path)
+    if validated["sha256"] != digest(source) or validated["size_bytes"] != len(source):
+        fail("prepared source changed")
+    image = importer.open_validated_source(source_path)
+    if read_bytes(source_path) != source:
+        fail("prepared source changed")
+    printed = importer.build_print_image(image)
+    options = {"lossless": True, "quality": 100, "method": importer.WEBP_METHOD}
+    data = {
+        "master": source,
+        "print": image_bytes(printed, "PNG", optimize=True, dpi=printed.info["dpi"]),
+        "preview": image_bytes(importer.watermark_preview(importer.resized_copy(image, importer.PREVIEW_MAX_WIDTH)),
+                               "WEBP", **options),
+        "thumb": image_bytes(importer.resized_copy(image, importer.THUMB_MAX_WIDTH), "WEBP", **options),
+    }
+    for role, raw in data.items():
+        with Image.open(io.BytesIO(raw)) as decoded:
+            decoded.load()
+            if decoded.format != ("PNG" if role in {"master", "print"} else "WEBP"):
+                fail("generated format mismatch")
+            if role == "print" and (decoded.size != printed.size
+                    or ImageChops.difference(decoded.convert("RGB"), printed).getbbox() is not None):
+                fail("generated print mismatch")
+    return data
+
+
+def replace_page(root, request_id, *, approved_manifest_sha256, eligible_ids):
+    """Isolated source core; eligibility and confirmation are trusted caller inputs.
+
+    This module has no shipped adapter. It owns the actual flock for the whole
+    transaction; the future host integration must not double-acquire it.
+    """
+    root = Path(root).absolute()
+    if root == Path("/srv/coloring-pages-content") or Path("/srv/coloring-pages-content") in root.parents:
+        fail("production adapter is not implemented")
+    if not matches(REQUEST, request_id) or not matches(HASH, approved_manifest_sha256):
+        fail("invalid confirmation binding")
+    existing_dir(root)
+    with publication_lock(root):
+        return _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids)
+
+
+def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids):
+    state = existing_dir(root / "state/activity-page-replacement")
+    requests = existing_dir(state / "requests")
+    staged = existing_dir(state / "staged")
+    manifest = read_bytes(staged / f"{request_id}.json", MAX_MANIFEST)
+    if digest(manifest) != approved_manifest_sha256:
+        fail("confirmation does not bind manifest")
+    request = decode(manifest)
+    validate_request(request, request_id)
+    activity, index = request["activity_id"], request["page_index"]
+    if activity in EXCLUDED or activity not in eligible_ids:
+        fail("activity not eligible")
+    archive = existing_dir(root / "state/admin-publish/archive")
+    if present(archive / f"{activity}.json"):
+        fail("archived activity")
+    job = requests / request_id
+    if present(job):
+        fail("request already attempted; reconcile read-only")
+    for previous in requests.iterdir():
+        if not matches(REQUEST, previous.name) or not present(previous / "committed.json"):
+            fail("unresolved prior request")
+        existing_dir(previous)
+    catalog_path = root / "public/catalog.json"
+    old_raw = read_bytes(catalog_path, MAX_CATALOG)
+    if digest(old_raw) != request["catalog_sha256"]:
+        fail("stale catalogue")
+    registries = {name: root / f"public/{name}.json" for name in ("categories", "topics")}
+    def check_registries():
+        for name, path in registries.items():
+            if digest(read_bytes(path, MAX_MANIFEST)) != request[f"{name}_sha256"]:
+                fail("stale registry")
+    check_registries()
+    categories, _ = importer.read_registry(registries["categories"])
+    topics, _ = importer.read_topics_registry(registries["topics"])
+    catalog = decode(old_raw)
+    if not isinstance(catalog, list) or any(not isinstance(e, dict) or not isinstance(e.get("id"), str) for e in catalog):
+        fail("invalid catalogue")
+    ids = [e["id"] for e in catalog]
+    if len(set(ids)) != len(ids) or activity not in ids:
+        fail("missing or duplicate activity")
+    position = ids.index(activity)
+    entry = catalog[position]
+    importer.validate_metadata(entry, frozenset(v["id"] for v in categories["categories"]),
+                               {v["id"]: v["kind"] for v in topics["topics"]})
+    pages = entry.get("pages")
+    if not isinstance(pages, list) or not 2 <= len(pages) <= 12 or index > len(pages):
+        fail("unsupported page count or slot")
+    if (not isinstance(pages[0], dict) or entry.get("preview") != pages[0].get("preview")
+            or entry.get("print") != pages[0].get("print")):
+        fail("first-page aliases mismatch")
+    old_ids = [slot_identity(root, state, activity, n, page, entry.get("thumb"))
+               for n, page in enumerate(pages, 1)]
+    old = old_ids[index - 1]
+    if any(old[k] != value for k, value in request["old"].items()):
+        fail("old identity changed")
+    source_path = root / "inbox" / f"replacement-{request_id}-{activity}-{index}.png"
+    source = read_bytes(source_path)
+    if identity(source) != request["prepared"]:
+        fail("prepared identity mismatch")
+    data = derivatives(source_path, source)
+    if index != 1:
+        del data["thumb"]
+    new_ids = {k: identity(v) for k, v in data.items()}
+    if new_ids == old:
+        return {"status": "NO_CHANGE"}
+    if new_ids["print"] == old["print"]:
+        fail("print identity collision")
+    names = {
+        "master": f"source-{index}-{new_ids['master']['sha256']}.png",
+        "print": f"print-{index}-{new_ids['print']['sha256']}.png",
+        "preview": f"preview-{index}-{new_ids['preview']['sha256']}.webp",
+    }
+    if index == 1:
+        names["thumb"] = f"thumb-{new_ids['thumb']['sha256']}.webp"
+    destinations = {k: root / ("originals" if k == "master" else "public/media") / activity / v
+                    for k, v in names.items()}
+    pointers = {k: f"/media/{activity}/{v}" for k, v in names.items() if k != "master"}
+    record_dir = state / activity / str(index)
+    record_path = record_dir / f"{new_ids['print']['sha256']}.json"
+    if present(record_path):
+        fail("historical identity collision")
+    for role, path in destinations.items():
+        existing_dir(path.parent)
+        if present(path) and read_bytes(path) != data[role]:
+            fail("immutable asset collision")
+    candidate = copy.deepcopy(catalog)
+    target = candidate[position]
+    target["pages"][index - 1].update({k: pointers[k] for k in ("preview", "print")})
+    if index == 1:
+        target.update(pointers)
+    new_raw = encoded(candidate)
+    if len(new_raw) > MAX_CATALOG:
+        fail("candidate catalogue too large")
+    catalog_tmp = catalog_path.parent / f".catalog.replacement-{request_id}.tmp"
+    if present(catalog_tmp):
+        fail("candidate catalogue already exists")
+    info = catalog_path.lstat()
+    if info.st_uid != os.geteuid() or info.st_gid != os.getegid() or info.st_mode & 0o777 != 0o644:
+        fail("unsupported catalogue ownership or mode")
+    record = {"activity_id": activity, "page_index": index, "request_id": request_id,
+              "pointers": pointers, "identities": new_ids,
+              "prior_pointers": {**pages[index - 1], **({"thumb": entry["thumb"]} if index == 1 else {})},
+              "prior_catalog_sha256": digest(old_raw)}
+    intent = {"manifest_sha256": approved_manifest_sha256, "request": request,
+              "record": record, "old_catalog_sha256": digest(old_raw),
+              "candidate_catalog_sha256": digest(new_raw)}
+    # Intent and complete staged files precede immutable installation. No cleanup
+    # or second execution after this boundary, even if the old catalogue survives.
+    os.mkdir(job, 0o700)
+    sync_dir(requests)
+    write_new(job / "intent.json", encoded(intent))
+    for role, raw in data.items():
+        write_new(job / names[role], raw)
+    write_new(job / "catalog.json", new_raw)
+    mkdir_private(state / activity)
+    mkdir_private(record_dir)
+    for role, path in destinations.items():
+        if not present(path):
+            write_new(path, data[role], 0o600 if role == "master" else 0o644)
+        elif read_bytes(path) != data[role]:
+            fail("immutable asset collision")
+    write_new(record_path, encoded(record))
+    write_new(catalog_tmp, new_raw, 0o644)
+    if read_bytes(catalog_path, MAX_CATALOG) != old_raw:
+        fail("catalogue drift before commit")
+    check_registries()
+    if [slot_identity(root, state, activity, n, page, entry.get("thumb"))
+            for n, page in enumerate(pages, 1)] != old_ids:
+        fail("old media drift before commit")
+    if any(read_bytes(path) != data[k] for k, path in destinations.items()):
+        fail("candidate media drift before commit")
+    if read_bytes(catalog_tmp, MAX_CATALOG) != new_raw:
+        fail("candidate catalogue drift")
+    # Sole reference commit. Any exception here or later is possibly committed.
+    try:
+        os.replace(catalog_tmp, catalog_path)
+        sync_dir(catalog_path.parent)
+        if read_bytes(catalog_path, MAX_CATALOG) != new_raw:
+            fail("committed catalogue mismatch")
+        result = {"status": "COMMITTED_LOCAL_ONLY", "catalog_sha256": digest(new_raw)}
+        write_new(job / "committed.json", encoded(result))
+    except Exception as exc:
+        raise ReplacementError("possibly committed; reconcile read-only") from exc
+    return result
