@@ -11,6 +11,7 @@ import json
 import os
 import re
 import stat
+import warnings
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -104,7 +105,8 @@ def read_bytes(path, limit=MAX_FILE):
         if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= limit or info.st_nlink != 1:
             fail("unsafe or oversized file")
         data = stream.read(limit + 1)
-        if len(data) != info.st_size:
+        if len(data) != info.st_size or (os.fstat(stream.fileno()).st_mtime_ns,
+                os.fstat(stream.fileno()).st_ctime_ns) != (info.st_mtime_ns, info.st_ctime_ns):
             fail("file changed while reading")
         return data
 
@@ -144,13 +146,25 @@ def publication_lock(root):
     fd = os.open(path, os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
         info = os.fstat(fd)
-        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_mode & 0o777 != 0o600:
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                or info.st_mode & 0o777 != 0o600
+                or info.st_uid != os.geteuid() or info.st_gid != os.getegid()):
             fail("unsafe publication lock")
         try:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
             raise ReplacementError("publication lock busy") from exc
-        yield
+        def check_lock():
+            existing_dir(path.parent)
+            current = path.lstat()
+            held = os.fstat(fd)
+            if ((current.st_dev, current.st_ino) != (held.st_dev, held.st_ino)
+                    or held.st_nlink != 1 or held.st_mode & 0o777 != 0o600
+                    or held.st_uid != os.geteuid() or held.st_gid != os.getegid()
+                    or not stat.S_ISREG(current.st_mode)):
+                fail("publication lock inode changed")
+        check_lock()
+        yield check_lock
     finally:
         os.close(fd)
 
@@ -173,6 +187,104 @@ def validate_request(value, request_id):
             or any(not valid_identity(v) for v in value["old"].values())
             or not valid_identity(value["prepared"])):
         fail("invalid request")
+
+
+def validate_record(record, activity, index, print_hash):
+    keys = {"activity_id", "page_index", "request_id", "pointers", "identities",
+            "source_filename", "prior_pointers", "prior_catalog_sha256"}
+    roles = {"master", "print", "preview"} | ({"thumb"} if index == 1 else set())
+    if (not isinstance(record, dict) or set(record) != keys
+            or record["activity_id"] != activity or type(record["page_index"]) is not int
+            or record["page_index"] != index or not matches(REQUEST, record["request_id"])
+            or not matches(HASH, record["prior_catalog_sha256"])
+            or not isinstance(record["identities"], dict) or set(record["identities"]) != roles
+            or any(not valid_identity(v) for v in record["identities"].values())
+            or record["identities"]["print"]["sha256"] != print_hash):
+        fail("invalid private identity record")
+    identities = record["identities"]
+    if record["source_filename"] != f"source-{index}-{identities['master']['sha256']}.png":
+        fail("invalid private source filename")
+    expected = {}
+    for role in roles - {"master"}:
+        stem = role if role == "thumb" else f"{role}-{index}"
+        extension = "png" if role == "print" else "webp"
+        expected[role] = f"/media/{activity}/{stem}-{identities[role]['sha256']}.{extension}"
+    if record["pointers"] != expected:
+        fail("invalid private identity pointers")
+    previous = record["prior_pointers"]
+    if not isinstance(previous, dict) or set(previous) != roles - {"master"}:
+        fail("invalid prior pointers")
+    for role, url in previous.items():
+        stem = role if role == "thumb" else f"{role}-{index}"
+        extension = "png" if role == "print" else "webp"
+        if not matches(rf"/media/{activity}/{stem}(?:-{HASH})?\.{extension}", url):
+            fail("invalid prior pointer")
+
+
+def validate_prior_job(root, state, previous):
+    if not matches(REQUEST, previous.name):
+        fail("unresolved prior request")
+    existing_dir(previous)
+    if not present(previous / "committed.json") or not present(previous / "intent.json"):
+        fail("unresolved prior request")
+    intent = decode(read_bytes(previous / "intent.json", MAX_MANIFEST))
+    receipt = decode(read_bytes(previous / "committed.json", MAX_MANIFEST))
+    if (not isinstance(intent, dict) or set(intent) != {"manifest_sha256", "request", "record",
+            "old_catalog_sha256", "candidate_catalog_sha256"}):
+        fail("invalid prior intent")
+    request = intent["request"]
+    validate_request(request, previous.name)
+    if (intent["manifest_sha256"] != digest(read_bytes(previous / "manifest.json", MAX_MANIFEST))
+            or decode(read_bytes(previous / "manifest.json", MAX_MANIFEST)) != request
+            or intent["old_catalog_sha256"] != request["catalog_sha256"]
+            or not matches(HASH, intent["candidate_catalog_sha256"])
+            or receipt != {"status": "COMMITTED_LOCAL_ONLY",
+                           "catalog_sha256": intent["candidate_catalog_sha256"]}):
+        fail("invalid prior commit receipt")
+    raw = read_bytes(previous / "catalog.json", MAX_CATALOG)
+    if digest(raw) != intent["candidate_catalog_sha256"]:
+        fail("invalid prior candidate catalogue")
+    activity, index = request["activity_id"], request["page_index"]
+    record = intent["record"]
+    if not isinstance(record, dict):
+        fail("invalid prior identity record")
+    identities = record.get("identities")
+    if not isinstance(identities, dict) or not valid_identity(identities.get("print")):
+        fail("invalid prior print identity")
+    print_hash = identities["print"]["sha256"]
+    validate_record(record, activity, index, print_hash)
+    if (record["request_id"] != previous.name
+            or record["prior_catalog_sha256"] != request["catalog_sha256"]
+            or record["identities"]["master"] != request["prepared"]):
+        fail("prior request binding mismatch")
+    saved = decode(read_bytes(state / activity / str(index) / f"{print_hash}.json", MAX_MANIFEST))
+    if saved != record:
+        fail("prior record mismatch")
+    candidate = decode(raw)
+    if not isinstance(candidate, list):
+        fail("invalid prior candidate")
+    entries = [e for e in candidate if isinstance(e, dict) and e.get("id") == activity]
+    if len(entries) != 1:
+        fail("invalid prior candidate activity")
+    entry = entries[0]
+    pages = entry.get("pages")
+    if not isinstance(pages, list) or not 2 <= len(pages) <= 12 or index > len(pages):
+        fail("invalid prior candidate slot")
+    page = pages[index - 1]
+    if not isinstance(page, dict) or any(page.get(k) != record["pointers"][k] for k in ("print", "preview")):
+        fail("prior candidate pointer mismatch")
+    if index == 1 and any(entry.get(k) != v for k, v in record["pointers"].items()):
+        fail("prior candidate alias mismatch")
+    for role, value in identities.items():
+        if role == "master":
+            name = record["source_filename"]
+            path = root / "originals" / activity / name
+        else:
+            url = record["pointers"][role]
+            name = url.rsplit("/", 1)[1]
+            path = root / "public" / url[1:]
+        if identity(read_bytes(path)) != value or identity(read_bytes(previous / name)) != value:
+            fail("prior immutable asset mismatch")
 
 
 def media_file(root, activity, slot, role, url):
@@ -203,14 +315,11 @@ def slot_identity(root, state, activity, index, page, thumb_url):
         result["thumb"] = identity(thumb)
     if ph:
         record = decode(read_bytes(state / activity / str(index) / f"{ph}.json", MAX_MANIFEST))
-        if (not isinstance(record, dict) or record.get("activity_id") != activity
-                or record.get("page_index") != index or record.get("pointers") != {
-                    "print": page["print"], "preview": page["preview"],
-                    **({"thumb": thumb_url} if index == 1 else {})}
-                or not isinstance(record.get("identities"), dict)
-                or not valid_identity(record["identities"].get("master"))):
+        validate_record(record, activity, index, ph)
+        if record["pointers"] != {"print": page["print"], "preview": page["preview"],
+                                  **({"thumb": thumb_url} if index == 1 else {})}:
             fail("invalid private identity record")
-        source_name = f"source-{index}-{record['identities']['master']['sha256']}.png"
+        source_name = record["source_filename"]
     else:
         source_name = f"source-{index}.png"
     source = read_bytes(root / "originals" / activity / source_name)
@@ -226,21 +335,33 @@ def image_bytes(image, fmt, **options):
     return output.getvalue()
 
 
-def derivatives(source_path, source):
-    with Image.open(io.BytesIO(source)) as checked:
-        if (checked.format != "PNG" or checked.size not in {master.TARGET_SIZE, master.LANDSCAPE_TARGET_SIZE}
-                or checked.mode != "RGB" or getattr(checked, "n_frames", 1) != 1
-                or checked.getexif().get(274, 1) != 1):
-            fail("invalid prepared PNG")
-    # EXIF inspection may load PNG data; verify on a fresh decoder.
-    with Image.open(io.BytesIO(source)) as checked:
-        checked.verify()
-    validated = master.validate_print_master(source_path)
-    if validated["sha256"] != digest(source) or validated["size_bytes"] != len(source):
-        fail("prepared source changed")
-    image = importer.open_validated_source(source_path)
-    if read_bytes(source_path) != source:
-        fail("prepared source changed")
+def derivatives(source, *, include_thumb):
+    # A single bounded byte snapshot is the source of validation and derivation.
+    # Check PNG signature/IHDR geometry before allowing Pillow to decode pixels.
+    if (len(source) < 33 or source[:8] != b"\x89PNG\r\n\x1a\n"
+            or source[8:16] != b"\x00\x00\x00\rIHDR"
+            or (int.from_bytes(source[16:20], "big"), int.from_bytes(source[20:24], "big"))
+            not in {master.TARGET_SIZE, master.LANDSCAPE_TARGET_SIZE}):
+        fail("invalid prepared PNG header")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", Image.DecompressionBombWarning)
+        with Image.open(io.BytesIO(source)) as checked:
+            if (checked.format != "PNG" or checked.mode != "RGB"
+                    or getattr(checked, "n_frames", 1) != 1 or "transparency" in checked.info
+                    or checked.getexif().get(274, 1) != 1):
+                fail("invalid prepared PNG")
+        with Image.open(io.BytesIO(source)) as checked:
+            checked.verify()
+        with Image.open(io.BytesIO(source)) as checked:
+            checked.load()
+            # Same exact A4/white margin/DPI predicates as validate_print_master.
+            dpi = master.read_dpi(checked)
+            if (not master.border_is_exact_white(checked)
+                    or not master.safe_margin_is_exact_white(checked)
+                    or dpi is None or any(abs(v - 300.0) > 1.0 for v in dpi)):
+                fail("invalid prepared print master")
+            image = checked.convert("RGBA")
+            image.info["dpi"] = checked.info["dpi"]
     printed = importer.build_print_image(image)
     options = {"lossless": True, "quality": 100, "method": importer.WEBP_METHOD}
     data = {
@@ -248,8 +369,9 @@ def derivatives(source_path, source):
         "print": image_bytes(printed, "PNG", optimize=True, dpi=printed.info["dpi"]),
         "preview": image_bytes(importer.watermark_preview(importer.resized_copy(image, importer.PREVIEW_MAX_WIDTH)),
                                "WEBP", **options),
-        "thumb": image_bytes(importer.resized_copy(image, importer.THUMB_MAX_WIDTH), "WEBP", **options),
     }
+    if include_thumb:
+        data["thumb"] = image_bytes(importer.resized_copy(image, importer.THUMB_MAX_WIDTH), "WEBP", **options)
     for role, raw in data.items():
         with Image.open(io.BytesIO(raw)) as decoded:
             decoded.load()
@@ -273,11 +395,11 @@ def replace_page(root, request_id, *, approved_manifest_sha256, eligible_ids):
     if not matches(REQUEST, request_id) or not matches(HASH, approved_manifest_sha256):
         fail("invalid confirmation binding")
     existing_dir(root)
-    with publication_lock(root):
-        return _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids)
+    with publication_lock(root) as check_lock:
+        return _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids, check_lock)
 
 
-def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids):
+def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids, check_lock):
     state = existing_dir(root / "state/activity-page-replacement")
     requests = existing_dir(state / "requests")
     staged = existing_dir(state / "staged")
@@ -296,9 +418,7 @@ def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids):
     if present(job):
         fail("request already attempted; reconcile read-only")
     for previous in requests.iterdir():
-        if not matches(REQUEST, previous.name) or not present(previous / "committed.json"):
-            fail("unresolved prior request")
-        existing_dir(previous)
+        validate_prior_job(root, state, previous)
     catalog_path = root / "public/catalog.json"
     old_raw = read_bytes(catalog_path, MAX_CATALOG)
     if digest(old_raw) != request["catalog_sha256"]:
@@ -309,8 +429,10 @@ def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids):
             if digest(read_bytes(path, MAX_MANIFEST)) != request[f"{name}_sha256"]:
                 fail("stale registry")
     check_registries()
-    categories, _ = importer.read_registry(registries["categories"])
-    topics, _ = importer.read_topics_registry(registries["topics"])
+    categories, category_digest = importer.read_registry(registries["categories"])
+    topics, topic_digest = importer.read_topics_registry(registries["topics"])
+    if category_digest != request["categories_sha256"] or topic_digest != request["topics_sha256"]:
+        fail("registry identity changed")
     catalog = decode(old_raw)
     if not isinstance(catalog, list) or any(not isinstance(e, dict) or not isinstance(e.get("id"), str) for e in catalog):
         fail("invalid catalogue")
@@ -336,11 +458,13 @@ def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids):
     source = read_bytes(source_path)
     if identity(source) != request["prepared"]:
         fail("prepared identity mismatch")
-    data = derivatives(source_path, source)
-    if index != 1:
-        del data["thumb"]
+    data = derivatives(source, include_thumb=index == 1)
     new_ids = {k: identity(v) for k, v in data.items()}
     if new_ids == old:
+        check_lock()
+        check_registries()
+        if read_bytes(catalog_path, MAX_CATALOG) != old_raw:
+            fail("catalogue drift before no-change")
         return {"status": "NO_CHANGE"}
     if new_ids["print"] == old["print"]:
         fail("print identity collision")
@@ -378,16 +502,30 @@ def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids):
         fail("unsupported catalogue ownership or mode")
     record = {"activity_id": activity, "page_index": index, "request_id": request_id,
               "pointers": pointers, "identities": new_ids,
-              "prior_pointers": {**pages[index - 1], **({"thumb": entry["thumb"]} if index == 1 else {})},
+              "source_filename": names["master"],
+              "prior_pointers": {**{k: pages[index - 1][k] for k in ("print", "preview")},
+                                 **({"thumb": entry["thumb"]} if index == 1 else {})},
               "prior_catalog_sha256": digest(old_raw)}
     intent = {"manifest_sha256": approved_manifest_sha256, "request": request,
               "record": record, "old_catalog_sha256": digest(old_raw),
               "candidate_catalog_sha256": digest(new_raw)}
+    validate_record(record, activity, index, new_ids["print"]["sha256"])
+    restored = copy.deepcopy(candidate)
+    restored[position]["pages"][index - 1].update(
+        {k: entry["pages"][index - 1][k] for k in ("preview", "print")})
+    if index == 1:
+        restored[position].update({k: entry[k] for k in ("preview", "print", "thumb")})
+    if restored != catalog or decode(new_raw) != candidate:
+        fail("unexpected catalogue diff")
+    check_lock()
+    if read_bytes(catalog_path, MAX_CATALOG) != old_raw:
+        fail("catalogue drift before intent")
     # Intent and complete staged files precede immutable installation. No cleanup
     # or second execution after this boundary, even if the old catalogue survives.
     os.mkdir(job, 0o700)
     sync_dir(requests)
     write_new(job / "intent.json", encoded(intent))
+    write_new(job / "manifest.json", manifest)
     for role, raw in data.items():
         write_new(job / names[role], raw)
     write_new(job / "catalog.json", new_raw)
@@ -400,8 +538,6 @@ def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids):
             fail("immutable asset collision")
     write_new(record_path, encoded(record))
     write_new(catalog_tmp, new_raw, 0o644)
-    if read_bytes(catalog_path, MAX_CATALOG) != old_raw:
-        fail("catalogue drift before commit")
     check_registries()
     if [slot_identity(root, state, activity, n, page, entry.get("thumb"))
             for n, page in enumerate(pages, 1)] != old_ids:
@@ -410,6 +546,11 @@ def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids):
         fail("candidate media drift before commit")
     if read_bytes(catalog_tmp, MAX_CATALOG) != new_raw:
         fail("candidate catalogue drift")
+    if read_bytes(source_path) != source or present(archive / f"{activity}.json"):
+        fail("source or archive drift before commit")
+    check_lock()
+    if read_bytes(catalog_path, MAX_CATALOG) != old_raw:
+        fail("catalogue drift before commit")
     # Sole reference commit. Any exception here or later is possibly committed.
     try:
         os.replace(catalog_tmp, catalog_path)
