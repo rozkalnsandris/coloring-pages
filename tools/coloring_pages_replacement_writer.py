@@ -508,7 +508,14 @@ def replace_page(root, request_id, *, approved_manifest_sha256, eligible_ids):
         fail("invalid confirmation binding")
     existing_dir(root)
     with publication_lock(root) as check_lock:
-        return _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids, check_lock)
+        def isolated_check():
+            check_lock()
+            # This legacy isolated entry has no coordinator authority. Once the
+            # shared namespace exists, only the bound fixture worker may enter.
+            if present(root / "state/drive-ingest/.page-replacement-reservations"):
+                fail("coordinated reservation requires bound fixture dispatch")
+        isolated_check()
+        return _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids, isolated_check)
 
 
 def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids, check_lock):
