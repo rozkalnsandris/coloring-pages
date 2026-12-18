@@ -14,10 +14,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import coloring_pages_replacement_writer as writer
 
+# Byte-exact source fixtures from the reviewed RPi5_main counterpart.
+sys.path.insert(0, str(ROOT / "tests/fixtures/rpi5-replacement"))
+import coloring_pages_replacement_dispatch as dispatch
+import coloring_pages_replacement_reservation_v1 as reservation
+import coloring_pages_replacement_publication_v1 as publication
+
 
 class ReplacementWriterTests(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory()
+        self.temp = tempfile.TemporaryDirectory(prefix="cp-replacement-fixture-")
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.activity = "0123456"
@@ -522,6 +528,209 @@ class ReplacementWriterTests(unittest.TestCase):
             self.execute(next_request)
         self.assertEqual(self.catalog.read_bytes(), committed)
         self.assertFalse((self.state / "requests" / ("b"*32)).exists())
+
+
+    def coordinated_fixture(self, count, index, *, no_change=False):
+        self.setup_activity(count)
+        request, approved = self.stage(index)
+        token = request["request_id"]
+        inbox = self.root / "inbox" / f"replacement-{token}-{self.activity}-{index}.png"
+        prepared = inbox.read_bytes()
+        if no_change:
+            # Make the stable synthetic slot's original and derivatives exactly
+            # equal to the real writer's validated output, without preexisting
+            # replacement history (the coordinator currently allows one run).
+            data = writer.derivatives(prepared, include_thumb=index == 1)
+            (self.root / "originals" / self.activity / f"source-{index}.png").write_bytes(data["master"])
+            for role in ("print", "preview", "thumb"):
+                if role in data:
+                    url = self.entry["thumb"] if role == "thumb" else self.entry["pages"][index-1][role]
+                    (self.root / "public" / url[1:]).write_bytes(data[role])
+            slot = writer.slot_identity(self.root, self.state, self.activity, index,
+                                        self.entry["pages"][index-1], self.entry["thumb"])
+            request["old"] = {k: slot[k] for k in request["old"]}
+            request, approved = self.save_request(request)
+        self.state.chmod(0o700)
+        inbox.chmod(0o600)
+        (self.state / "staged" / f"{token}.json").chmod(0o600)
+        staging = self.root / "staging"
+        staging.mkdir(mode=0o700)
+        admin = self.root / "state/admin-publish/page-replacements" / token
+        admin.mkdir(parents=True, mode=0o700)
+        record = {k: request[k] for k in ("request_id", "activity_id", "page_index", "catalog_sha256")}
+        record.update(state="DISPATCHING", old_preview=self.entry["pages"][index-1]["preview"],
+                      manifest=request)
+        publication.write_once(admin / "request.json", writer.encoded(record))
+        publication.write_once(admin / "prepared.png", prepared)
+        source_pin = dispatch.source_identity()
+        inventory = {name: {"status": status, "evidence_sha256": "1"*64}
+                     for name, status in reservation.PARTICIPANTS.items()}
+        binding = {k: request[k] for k in ("request_id", "activity_id", "page_index", "catalog_sha256")}
+        binding.update(manifest_sha256=approved, prepared_sha256=request["prepared"]["sha256"],
+                       prepared_bytes=request["prepared"]["size_bytes"], executor_digest="sha256:" + "2"*64,
+                       inventory_sha256=reservation.digest_record(inventory))
+        slots = [writer.slot_identity(self.root, self.state, self.activity, n, page,
+                                      self.entry["thumb"], history={})
+                 for n, page in enumerate(self.entry["pages"], 1)]
+        confirmation = {"schema": "fixture-admin-confirmation-v1", "binding": binding, "record": record,
+                        "slots": slots, "history_sha256": writer.digest(publication.canonical([])),
+                        "writer_source_sha256": source_pin}
+        confirmation_raw = publication.canonical(confirmation)
+        old_media = {url: publication.fixture_identity((self.root / "public" / url[1:]).read_bytes())
+                     for url in publication.slot_paths(self.entry)}
+        prior = b"<prior/>"
+        candidate = b"<candidate/>"
+        generator = b"# fixture only: downstream verifies actual generated sitemap\n"
+        (self.root / "public/sitemap.xml").write_bytes(prior)
+        plan = {"request_id": token, "manifest_sha256": approved,
+                "confirmation_sha256": writer.digest(confirmation_raw), "old_media": old_media,
+                "prior_sitemap_sha256": writer.digest(prior), "candidate_sitemap_sha256": writer.digest(candidate),
+                "generator_sha256": writer.digest(generator), "sitemap_executor_sha256": "3"*64}
+        plan_raw = publication.canonical(plan)
+        with reservation.locked_store(self.lock, os.geteuid(), os.getegid()) as store:
+            store.reserve(binding, inventory)
+            for name, raw in (("manifest.json", writer.encoded(request)), ("old-catalog.json", self.catalog.read_bytes()),
+                              ("confirmation.json", confirmation_raw), ("plan.json", plan_raw),
+                              ("prior.xml", prior), ("candidate.xml", candidate), ("generator.py", generator)):
+                publication.write_once(staging / name, raw)
+            store.advance(binding, "RESERVED", "DISPATCH_INTENT", {"dispatch_sha256": writer.digest(plan_raw)})
+        return {"expected_binding": binding, "expected_plan_sha256": writer.digest(plan_raw),
+                "expected_writer_sha256": source_pin, "eligible_ids": frozenset({self.activity})}
+
+    def dispatch_process(self, args):
+        # The parent has already closed the coordinator lock. A new process
+        # imports pinned counterpart source and independently opens its inode.
+        code = ("import sys,json; sys.path[:0]=sys.argv[1:3]; "
+                "import coloring_pages_replacement_dispatch as d; "
+                "b=json.loads(sys.argv[4]); "
+                "print(json.dumps(d.execute_fixture(sys.argv[3],expected_binding=b,"
+                "expected_plan_sha256=sys.argv[5],expected_writer_sha256=sys.argv[6],"
+                "eligible_ids=frozenset({b['activity_id']}))))")
+        return subprocess.run([sys.executable, "-c", code, str(ROOT / "tools"),
+                               str(ROOT / "tests/fixtures/rpi5-replacement"), str(self.root),
+                               json.dumps(args["expected_binding"]), args["expected_plan_sha256"],
+                               args["expected_writer_sha256"]], capture_output=True, text=True, timeout=90)
+
+    def assert_coordinated_slot(self, count, index):
+        args = self.coordinated_fixture(count, index)
+        before = self.catalog.read_bytes()
+        old_media = {p: p.read_bytes() for directory in ("originals", "public/media")
+                     for p in (self.root / directory).rglob("*") if p.is_file()}
+        process = self.dispatch_process(args)
+        self.assertEqual(process.returncode, 0, process.stderr)
+        receipt = json.loads(process.stdout)
+        self.assertEqual(receipt["status"], "COMMITTED_LOCAL_ONLY")
+        self.assertEqual(receipt["catalog_sha256"], writer.digest(self.catalog.read_bytes()))
+        self.assertEqual(writer.decode((self.root / dispatch.RESULT).read_bytes()), receipt)
+        after = json.loads(self.catalog.read_bytes())
+        prior = json.loads(before)
+        self.assertEqual(after[1:], prior[1:])
+        self.assertEqual(after[0]["pages"][:index-1], prior[0]["pages"][:index-1])
+        self.assertEqual(after[0]["pages"][index:], prior[0]["pages"][index:])
+        self.assertEqual(after[0]["unknown"], prior[0]["unknown"])
+        if index == 1:
+            self.assertEqual(after[0]["print"], after[0]["pages"][0]["print"])
+            self.assertNotEqual(after[0]["thumb"], prior[0]["thumb"])
+        else:
+            self.assertEqual(after[0]["thumb"], prior[0]["thumb"])
+        printed = self.root / "public" / after[0]["pages"][index-1]["print"][1:]
+        self.assertEqual(writer.digest(printed.read_bytes()), printed.stem.split("-")[-1])
+        with Image.open(printed) as image:
+            self.assertEqual(image.size, (2480, 3508))
+            self.assertEqual(image.format, "PNG")
+        for path, data in old_media.items():
+            self.assertEqual(path.read_bytes(), data)
+        with reservation.locked_store(self.lock, os.geteuid(), os.getegid()) as store:
+            self.assertEqual(store.load()["phase"], "DISPATCH_INTENT")
+            self.assertEqual(store.load()["binding"], args["expected_binding"])
+        self.assertEqual(len(writer.scan_history(self.root, self.state, self.state / "requests")), 1)
+        with self.assertRaisesRegex(writer.ReplacementError, "already attempted"):
+            dispatch.execute_fixture(self.root, **args)
+
+    def test_coordinated_actual_first(self):
+        self.assert_coordinated_slot(2, 1)
+
+    def test_coordinated_actual_middle(self):
+        self.assert_coordinated_slot(3, 2)
+
+    def test_coordinated_actual_last(self):
+        self.assert_coordinated_slot(12, 12)
+
+    def test_coordinated_no_change_has_once_only_receipt(self):
+        args = self.coordinated_fixture(2, 1, no_change=True)
+        before = self.catalog.read_bytes()
+        process = self.dispatch_process(args)
+        self.assertEqual(process.returncode, 0, process.stderr)
+        self.assertEqual(json.loads(process.stdout), {"status": "NO_CHANGE"})
+        self.assertEqual(writer.decode((self.root / dispatch.RESULT).read_bytes()), {"status": "NO_CHANGE"})
+        self.assert_no_intent(before)
+        with self.assertRaisesRegex(writer.ReplacementError, "already attempted"):
+            dispatch.execute_fixture(self.root, **args)
+
+    def test_coordinated_existing_lock_and_no_unbound_entry(self):
+        args = self.coordinated_fixture(2, 2)
+        before = self.catalog.read_bytes()
+        with reservation.locked_store(self.lock, os.geteuid(), os.getegid()):
+            process = self.dispatch_process(args)
+            self.assertNotEqual(process.returncode, 0)
+            self.assertIn("BlockingIOError", process.stderr)
+        self.assertFalse((self.root / dispatch.START).exists())
+        with self.assertRaisesRegex(writer.ReplacementError, "bound fixture dispatch"):
+            writer.replace_page(self.root, "a"*32,
+                                approved_manifest_sha256=args["expected_binding"]["manifest_sha256"],
+                                eligible_ids={self.activity})
+        self.assert_no_intent(before)
+
+    def test_coordinated_tampered_bindings_and_partial_reservation(self):
+        args = self.coordinated_fixture(2, 2)
+        before = self.catalog.read_bytes()
+        for key in ("expected_writer_sha256", "expected_plan_sha256"):
+            with self.subTest(key=key):
+                with self.assertRaises(writer.ReplacementError):
+                    dispatch.execute_fixture(self.root, **dict(args, **{key: "0"*64}))
+        for relative in ("staging/plan.json", "staging/confirmation.json",
+                         f"state/admin-publish/page-replacements/{'a'*32}/prepared.png",
+                         f"inbox/replacement-{'a'*32}-{self.activity}-2.png",
+                         "state/drive-ingest/.page-replacement-reservations/active/1.json"):
+            with self.subTest(relative=relative):
+                path = self.root / relative
+                raw = path.read_bytes()
+                path.write_bytes(raw + b"drift")
+                with self.assertRaises((ValueError, reservation.Block)):
+                    dispatch.execute_fixture(self.root, **args)
+                self.assertFalse((self.root / dispatch.START).exists())
+                self.assert_no_intent(before)
+                path.write_bytes(raw)
+
+    def test_coordinated_failure_leaves_start_and_blocks_replay(self):
+        args = self.coordinated_fixture(2, 2)
+        before = self.catalog.read_bytes()
+        with mock.patch.object(writer, "derivatives", side_effect=writer.ReplacementError("injected")):
+            with self.assertRaisesRegex(writer.ReplacementError, "injected"):
+                dispatch.execute_fixture(self.root, **args)
+        self.assert_no_intent(before)
+        self.assertTrue((self.root / dispatch.START).is_file())
+        self.assertFalse((self.root / dispatch.RESULT).exists())
+        with self.assertRaisesRegex(writer.ReplacementError, "already attempted"):
+            dispatch.execute_fixture(self.root, **args)
+
+    def test_coordinated_plan_drift_before_commit(self):
+        args = self.coordinated_fixture(2, 2)
+        before = self.catalog.read_bytes()
+        real_write = writer.write_new
+
+        def drift(path, data, mode=0o600):
+            real_write(path, data, mode)
+            if path.name.startswith(".catalog.replacement-"):
+                plan = self.root / "staging/plan.json"
+                plan.write_bytes(plan.read_bytes() + b"drift")
+
+        with mock.patch.object(writer, "write_new", side_effect=drift):
+            with self.assertRaisesRegex(writer.ReplacementError, "bound evidence drift"):
+                dispatch.execute_fixture(self.root, **args)
+        self.assertEqual(self.catalog.read_bytes(), before)
+        self.assertTrue((self.state / "requests" / ("a"*32) / "intent.json").is_file())
+        self.assertFalse((self.root / dispatch.RESULT).exists())
 
 
 if __name__ == "__main__":

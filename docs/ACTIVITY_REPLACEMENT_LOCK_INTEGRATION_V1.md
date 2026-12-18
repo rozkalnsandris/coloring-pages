@@ -73,3 +73,80 @@ Before activation, require fresh deployed image/operator/guard/pin identities, a
 - [Linux flock(2)](https://man7.org/linux/man-pages/man2/flock.2.html), DESCRIPTION: advisory locks, independent open file descriptions and release semantics.
 - [Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/): host filesystem objects mounted into container; daemon-host and write-access considerations. [docker container run](https://docs.docker.com/reference/cli/docker/container/run/): client invocation, container lifecycle and mount/security options. These do not establish host descriptor transfer.
 - [Python subprocess](https://docs.python.org/3/library/subprocess.html#subprocess.run): direct-child timeout semantics; not evidence of termination of a daemon-created container.
+
+
+## #674 coordinated actual-image writer — source acceptance and remaining rollout
+
+This is the coloring-pages half of the single coordinated #663 integration. The
+new unshipped `tools/coloring_pages_replacement_dispatch.py` is an explicit
+fixture-only function, not an installed CLI or image input. It uses the actual
+RPi5 reservation/store and publication validation source from
+`RPi5_main@a39725bd3fec30ba2fa4ff97e39009956c6f0de2`, copied byte-for-byte into
+`tests/fixtures/rpi5-replacement/` for offline CI. These are source fixtures,
+not new production modules or a second barrier.
+
+| Exact counterpart module | Git blob | Raw SHA-256 |
+| --- | --- | --- |
+| `ops/lib/coloring_pages_replacement_reservation_v1.py` | `6cc4597f54ae387eaa1ad4eb87a2037f854dd3bc` | `8312d6917f4330a572ac7a1476d2478324d7b855dc1c102822feca83f1544955` |
+| `ops/lib/coloring_pages_replacement_publication_v1.py` | `1f9eb0771dd35b6dc3197e61d8315335e4cfd61a` | `97e79b7736b0c4a107b7e5bde4ecedb8f267bc53b01c3fa23f3eef99d944cb39` |
+
+Interface: `execute_fixture(root, expected_binding=..., expected_plan_sha256=...,
+expected_writer_sha256=..., eligible_ids=...)`. The caller must compute/pin the
+expected coordinator executor and complete writer source identity independently;
+`source_identity()` is the SHA-256 of the canonical compact ASCII JSON map
+(sorted keys, no trailing newline) of filenames to raw SHA-256 for the
+adapter, writer, importer, print-master, category/topic helpers and exact two
+counterpart protocol modules. Use the reviewed source identities, not an
+untrusted manifest-selected path or hash. Pillow/runtime identity remains a
+separate compatibility/rollout gate.
+
+The worker accepts only the existing private temporary fixture root, opens
+the same existing lock independently with the pinned reservation locked_store,
+and requires the full RESERVED -> DISPATCH_INTENT chain plus exact inventory,
+plan, confirmation, manifest, ADMIN staging, old catalogue/slots, all retained
+old media and prepared bytes. The coordinator must release its flock before
+starting the worker. The existing worker-start.json is created once with
+exclusive creation/fsync; it prevents replay even for NO_CHANGE or a failure
+before a writer job exists. It is not a second reservation. The core runs
+under that independently held flock and revalidates the bound evidence at
+its existing intent/commit checks. The old unbound isolated entry refuses
+the shared namespace. The worker preserves the existing receipt shapes
+COMMITTED_LOCAL_ONLY + catalogue digest or NO_CHANGE, writes the existing
+worker-result.json, never advances/release the reservation, and leaves
+failure evidence untouched. The frozen coordinator's single-execution/empty
+prior history limitation remains; standalone writer history regression tests
+continue to cover repeated versions.
+
+Local source tests use real PNG preparation/derivatives, first/middle/last of
+2/3/12 page sets, old immutable bytes, unchanged other slots and metadata,
+cover updates, independent processes, actual reservation transitions, no-change
+receipt/replay, contention, stale inputs and partial/commit-drift failures.
+They use synthetic participant attestations and publication-plan bytes;
+they do not prove installed participants, actual sitemap generation, browser
+QA, lifecycle or backup integration with the real writer.
+
+### Consolidated remaining acceptance / rollout checklist
+
+1. **One dependent RPi5_main source PR:** replace its fake fixture_derivatives
+   and child_commit worker with this actual pinned worker; compute/pin the
+   aggregate source identity (including actual dependency identities) in
+   confirmation, inventory and executor; remove the nested coordinator flock
+   around writer execution. Independently validate termination, actual writer
+   receipt/history and real PNG/WebP bytes in retained lifecycle verifier,
+   not a recomputation of fake derivative strings. Reconcile catalogue,
+   old/new URLs, public sitemap and media, archive/restore and consistent
+   synthetic backup/restore through actual writer evidence. Keep existing
+   fail-closed paths and legacy production pins. Cross-repository source
+   integration is not complete until both reviewed counterparts pass.
+2. **Grouped runtime/QA preflight:** actual constrained container and common
+   existing lock inode identity, complete installed participant exclusion or
+   guard participation, exact compatible operator/image/runtime pins and
+   Pillow output compatibility, real backup integration and independent
+   restore verification, desktop/mobile browser detail/print/gallery/ZIP
+   acceptance, unchanged ordinary publication/metadata edit. Synthetic
+   tests do not establish any of these runtime facts.
+3. **Owner-gated rollout:** separate reviewed activation and explicit LIVE
+   authorization only after all prerequisites pass; separate exact owner
+   authorization for any real existing-media replacement. No automatic
+   retry, cleanup, rollback, forced reservation release or production enablement
+   is authorized here.
