@@ -8,6 +8,13 @@ COPY tools/coloring_pages_topics.py /usr/local/bin/coloring_pages_topics.py
 COPY tools/coloring-pages-regenerate-derivatives /usr/local/bin/coloring-pages-regenerate-derivatives
 COPY tools/coloring-pages-print-master /usr/local/bin/coloring-pages-print-master
 COPY tools/coloring-pages-legacy-id-compat /usr/local/bin/coloring-pages-legacy-id-compat
+# Replacement is a separate, explicit one-shot entrypoint. The public nginx
+# container still receives only the read-only public mount; no replacement route.
+COPY tools/coloring-pages-replacement /usr/local/bin/coloring-pages-replacement
+COPY tools/coloring_pages_replacement_dispatch.py tools/coloring_pages_replacement_writer.py tools/coloring_pages_replacement_history_v2.py tools/coloring_pages_replacement_runtime.py /usr/local/bin/
+COPY tests/fixtures/rpi5-replacement/coloring_pages_replacement_reservation_v1.py tests/fixtures/rpi5-replacement/coloring_pages_replacement_publication_v1.py /usr/local/bin/
+RUN chmod 0555 /usr/local/bin/coloring-pages-replacement \
+    && PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/coloring-pages-replacement --identity
 COPY metadata/categories.json /usr/local/share/coloring-pages/categories.json
 COPY metadata/topics.json /usr/local/share/coloring-pages/topics.json
 COPY metadata/legacy-id-aliases.json /usr/local/share/coloring-pages/legacy-id-aliases.json

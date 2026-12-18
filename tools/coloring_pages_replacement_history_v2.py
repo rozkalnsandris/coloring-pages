@@ -58,20 +58,26 @@ def names(path, maximum, *, private=True):
     return result
 
 
-def verify_prefix(root, store, history, active_token, expected_writer_sha256):
+def verify_prefix(root, store, history, active_token, expected_writer_sha256, *, production=False):
     """Verify all previous receipts in order under the already-held lock.
 
     No comparison of old full snapshots with the current catalogue. The caller
     independently pins the returned prefix, including the no-change requests.
     The active worker's prospective files are excluded, never a prior request.
     """
+    if production:
+        import coloring_pages_replacement_runtime as runtime
+        require(root == runtime.ROOT, "production retained root")
+        admin_dir, confirmation_schema = runtime.ADMIN_EVIDENCE, runtime.CONFIRMATION_SCHEMA
+    else:
+        admin_dir, confirmation_schema = ADMIN, "fixture-admin-confirmation-v2"
     store.check()
     tokens = names(store.root, MAX_REQUESTS + 1) - {"active"}
     require(active_token not in tokens and len(tokens) < MAX_REQUESTS
             and all(writer.matches(writer.REQUEST, token) for token in tokens),
             "retained request inventory")
     require(names(root / "staging", MAX_REQUESTS + 1) == tokens | {active_token}
-            and names(root / ADMIN, MAX_REQUESTS + 1, private=False) == tokens | {active_token},
+            and names(root / admin_dir, MAX_REQUESTS + 1, private=False) == tokens | {active_token},
             "orphan or missing dispatch evidence")
     remaining = MAX_BYTES
 
@@ -106,7 +112,7 @@ def verify_prefix(root, store, history, active_token, expected_writer_sha256):
         stage = f"staging/{token}"
         require(names(root / stage, len(INPUTS) + len(OUTPUTS)) == set(INPUTS) | set(OUTPUTS),
                 "incomplete retained stage")
-        require(names(root / ADMIN / token, 2) == {"request.json", "prepared.png"},
+        require(names(root / admin_dir / token, 2) == {"request.json", "prepared.png"},
                 "retained ADMIN coverage")
         files = {name: read(f"{stage}/{name}", limit,
                             private=name not in {"candidate.xml", "generator.py"})
@@ -142,7 +148,7 @@ def verify_prefix(root, store, history, active_token, expected_writer_sha256):
                                              "size_bytes": binding["prepared_bytes"]},
                 "retained manifest binding")
         activity, index = binding["activity_id"], binding["page_index"]
-        prepared = read(f"{ADMIN}/{token}/prepared.png", writer.MAX_FILE)
+        prepared = read(f"{admin_dir}/{token}/prepared.png", writer.MAX_FILE)
         require(writer.identity(prepared) == manifest["prepared"]
                 and read(f"{LEDGER}/staged/{token}.json", writer.MAX_MANIFEST) == manifest_raw
                 and read(f"inbox/replacement-{token}-{activity}-{index}.png", writer.MAX_FILE) == prepared,
@@ -170,7 +176,7 @@ def verify_prefix(root, store, history, active_token, expected_writer_sha256):
         confirmation = writer.decode(files["confirmation.json"])
         require(type(confirmation) is dict, "retained confirmation schema")
         expected_confirmation = {
-            "schema": "fixture-admin-confirmation-v2", "binding": binding,
+            "schema": confirmation_schema, "binding": binding,
             "record": admin, "slots": old_slots, "history_sha256": history_identity(accepted),
             "prefix_sha256": checkpoint, "writer_source_sha256": expected_writer_sha256,
         }
@@ -179,7 +185,7 @@ def verify_prefix(root, store, history, active_token, expected_writer_sha256):
                 and plan["confirmation_sha256"] == writer.digest(files["confirmation.json"]),
                 "retained confirmation drift")
         terminal = "NO_CHANGE" if local["outcome"] == "NO_CHANGE" else "VERIFIED"
-        require(writer.decode(read(f"{ADMIN}/{token}/request.json", writer.MAX_MANIFEST))
+        require(writer.decode(read(f"{admin_dir}/{token}/request.json", writer.MAX_MANIFEST))
                 == dict(admin, state=terminal), "unresolved ADMIN receipt")
         require(files["worker-start.json"] == publication.canonical({
             "binding": binding, "plan_sha256": writer.digest(files["plan.json"]),
