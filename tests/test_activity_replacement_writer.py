@@ -532,8 +532,10 @@ class ReplacementWriterTests(unittest.TestCase):
 
 
     def coordinated_fixture(self, count, index, *, no_change=False,
-                            token="a"*32, offset=0, prefix=None):
+                            token="a"*32, offset=0, prefix=None, production=False):
         v2 = prefix is not None
+        if production:
+            self.assertTrue(v2)
         if count is not None:
             self.setup_activity(count)
         self.entry = next(e for e in json.loads(self.catalog.read_bytes()) if e["id"] == self.activity)
@@ -563,14 +565,27 @@ class ReplacementWriterTests(unittest.TestCase):
         if v2:
             staging = staging / token
             staging.mkdir(mode=0o700)
-        admin = self.root / "state/admin-publish/page-replacements" / token
+        admin = self.root / ("state/admin-publish/page-replacement-evidence" if production else "state/admin-publish/page-replacements") / token
         admin.mkdir(parents=True, mode=0o700)
         record = {k: request[k] for k in ("request_id", "activity_id", "page_index", "catalog_sha256")}
         record.update(state="DISPATCHING", old_preview=self.entry["pages"][index-1]["preview"],
                       manifest=request)
         publication.write_once(admin / "request.json", writer.encoded(record))
         publication.write_once(admin / "prepared.png", prepared)
-        source_pin = dispatch.source_identity(v2=v2)
+        if production:
+            # Hash the actual installed layout, not the fixture module path.
+            with tempfile.TemporaryDirectory() as shipping:
+                import shutil
+                ship = Path(shipping)
+                for name in (*dispatch.SOURCE_FILES, "coloring_pages_replacement_history_v2.py",
+                             "coloring_pages_replacement_runtime.py", "coloring-pages-replacement"):
+                    shutil.copyfile(ROOT / "tools" / name, ship / name)
+                for name in dispatch.COUNTERPART_PINS:
+                    shutil.copyfile(ROOT / "tests/fixtures/rpi5-replacement" / name, ship / name)
+                source_pin = json.loads(subprocess.check_output(
+                    [sys.executable, str(ship / "coloring-pages-replacement"), "--identity"]))["source_sha256"]
+        else:
+            source_pin = dispatch.source_identity(v2=v2)
         inventory = {name: {"status": status, "evidence_sha256": "1"*64}
                      for name, status in reservation.PARTICIPANTS.items()}
         binding = {k: request[k] for k in ("request_id", "activity_id", "page_index", "catalog_sha256")}
@@ -585,7 +600,7 @@ class ReplacementWriterTests(unittest.TestCase):
                         "slots": slots, "history_sha256": writer.digest(publication.canonical([])),
                         "writer_source_sha256": source_pin}
         if v2:
-            confirmation.update(schema="fixture-admin-confirmation-v2",
+            confirmation.update(schema="production-admin-confirmation-v2" if production else "fixture-admin-confirmation-v2",
                                 history_sha256=retained.history_identity(history),
                                 prefix_sha256=prefix)
         confirmation_raw = publication.canonical(confirmation)
@@ -849,6 +864,46 @@ class ReplacementWriterTests(unittest.TestCase):
         self.assertEqual(len(writer.scan_history(self.root, self.state, self.state / "requests")), 4)
         self.assertEqual(next(e for e in json.loads(self.catalog.read_bytes()) if e["id"] == "0123456")["title"],
                          "Edited title")
+
+    def test_production_worker_admission_and_once_only_dispatch(self):
+        if os.geteuid() == 0:
+            self.skipTest("production worker must run non-root")
+        args = self.coordinated_fixture(2, 2, prefix=retained.EMPTY_PREFIX, production=True)
+        import shutil
+        with tempfile.TemporaryDirectory() as shipping:
+            ship = Path(shipping)
+            for name in (*dispatch.SOURCE_FILES, "coloring_pages_replacement_history_v2.py",
+                         "coloring_pages_replacement_runtime.py", "coloring-pages-replacement"):
+                shutil.copyfile(ROOT / "tools" / name, ship / name)
+            for name in dispatch.COUNTERPART_PINS:
+                shutil.copyfile(ROOT / "tests/fixtures/rpi5-replacement" / name, ship / name)
+            lock = self.lock.stat()
+            envelope = {"binding":args["expected_binding"], "plan_sha256":args["expected_plan_sha256"],
+                        "writer_sha256":args["expected_writer_sha256"], "prefix_sha256":args["expected_prefix_sha256"],
+                        "lock":{"device":lock.st_dev,"inode":lock.st_ino,"uid":lock.st_uid,"gid":lock.st_gid}}
+            code = ("import sys, pathlib; sys.path.insert(0,sys.argv[1]); "
+                    "import coloring_pages_replacement_runtime as r; "
+                    "r.ROOT=pathlib.Path(sys.argv[2]); r.LOCK=r.ROOT/'state/drive-ingest/.lock'; "
+                    "import runpy; sys.argv=['worker','--execute']; "
+                    "runpy.run_path(sys.path[0]+'/coloring-pages-replacement',run_name='__main__')")
+            # Root override exists only in this isolated test process, not the CLI.
+            def invoke(value):
+                return subprocess.run([sys.executable, "-c", code, shipping, str(self.root)],
+                    input=publication.canonical(value), capture_output=True, timeout=60)
+            before = self.catalog.read_bytes()
+            wrong = dict(envelope, lock=dict(envelope["lock"], inode=lock.st_ino + 1))
+            self.assertNotEqual(invoke(wrong).returncode, 0)
+            self.assertEqual(self.catalog.read_bytes(), before)
+            with self.lock.open("rb") as held:
+                fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self.assertNotEqual(invoke(envelope).returncode, 0)
+            result = invoke(envelope)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)["status"], "COMMITTED_LOCAL_ONLY")
+            after = self.catalog.read_bytes()
+            self.assertNotEqual(after, before)
+            self.assertNotEqual(invoke(envelope).returncode, 0)
+            self.assertEqual(self.catalog.read_bytes(), after)
 
     def test_v2_retained_drift_and_stale_prefix_block_dispatch(self):
         args = self.coordinated_fixture(2, 2, prefix=retained.EMPTY_PREFIX)

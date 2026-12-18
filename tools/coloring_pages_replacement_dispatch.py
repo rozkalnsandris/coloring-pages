@@ -1,8 +1,7 @@
-"""Unshipped actual-image worker for the pinned RPi5 synthetic reservation protocol.
+"""Bound replacement worker with distinct fixture and fixed-root runtime admission.
 
-No CLI, installed operator, production root or runtime capability. The caller
-must independently pin the complete worker identity and coordinator binding.
-The exact counterpart modules are supplied by reviewed fixture source.
+Only the trusted coordinator may supply the exact source, plan and checkpoint.
+Both paths independently acquire the existing inode and consume dispatch once.
 """
 import os
 import stat
@@ -36,7 +35,7 @@ def require(condition, message):
         writer.fail(message)
 
 
-def source_identity(*, v2=False):
+def source_identity(*, v2=False, production=False):
     """SHA-256 of canonical name -> raw SHA-256 map of all local worker source."""
     tool_dir = Path(__file__).resolve().parent
     require(Path(writer.__file__).resolve().parent == tool_dir, "writer source location")
@@ -44,9 +43,16 @@ def source_identity(*, v2=False):
             and Path(writer.master.__file__).resolve() == tool_dir / "coloring-pages-print-master",
             "helper source location")
     sources = SOURCE_FILES + (("coloring_pages_replacement_history_v2.py",) if v2 else ())
+    if production:
+        require(v2, "production requires v2")
+        import coloring_pages_replacement_runtime as runtime
+        require(Path(runtime.__file__).resolve().parent == tool_dir,
+                "runtime source location")
+        sources += ("coloring_pages_replacement_runtime.py", "coloring-pages-replacement")
     result = {name: writer.digest((tool_dir / name).read_bytes()) for name in sources}
     for module in (reservation, publication):
         path = Path(module.__file__).resolve()
+        require(not production or path.parent == tool_dir, "installed shared module location")
         value = writer.digest(path.read_bytes())
         require(COUNTERPART_PINS.get(path.name) == value, "counterpart source pin drift")
         result[path.name] = value
@@ -89,8 +95,28 @@ def execute_fixture_v2(root, *, expected_binding, expected_plan_sha256,
                             expected_prefix_sha256=expected_prefix_sha256)
 
 
-def _execute_fixture(root, *, expected_binding, expected_plan_sha256,
-                     expected_writer_sha256, eligible_ids, expected_prefix_sha256=None):
+def execute_production_v2(*, expected_binding, expected_plan_sha256,
+                          expected_writer_sha256, eligible_ids, expected_prefix_sha256,
+                          expected_lock):
+    """Fixed root and independently acquired lock; no unbound runtime entry."""
+    import coloring_pages_replacement_runtime as runtime
+    require(writer.matches(writer.HASH, expected_prefix_sha256), "invalid retained prefix pin")
+    runtime.validate_expected(expected_lock)
+    return _execute_bound(runtime.ROOT, expected_binding=expected_binding,
+                          expected_plan_sha256=expected_plan_sha256,
+                          expected_writer_sha256=expected_writer_sha256,
+                          eligible_ids=eligible_ids, expected_prefix_sha256=expected_prefix_sha256,
+                          production_lock=expected_lock)
+
+
+def _execute_fixture(root, **kwargs):
+    # No production parameter is accepted by the public fixture entry points.
+    return _execute_bound(root, **kwargs)
+
+
+def _execute_bound(root, *, expected_binding, expected_plan_sha256,
+                   expected_writer_sha256, eligible_ids, expected_prefix_sha256=None,
+                   production_lock=None):
     v2 = expected_prefix_sha256 is not None
     if v2:
         import coloring_pages_replacement_history_v2 as retained
@@ -98,11 +124,24 @@ def _execute_fixture(root, *, expected_binding, expected_plan_sha256,
             "coloring_pages_replacement_history_v2.py"), "retained verifier source location")
     root = Path(root).absolute()
     lock = root / "state/drive-ingest/.lock"
-    require(publication.fixture_root_for_lock(lock) == root, "fixture root mismatch")
+    production = production_lock is not None
+    if production:
+        import coloring_pages_replacement_runtime as runtime
+        require(v2 and root == runtime.ROOT and lock == runtime.LOCK,
+                "production root mismatch")
+        runtime.validate_expected(production_lock)
+        lock_context = runtime.locked_production_store(production_lock)
+        admin_dir = runtime.ADMIN_EVIDENCE
+        confirmation_schema = runtime.CONFIRMATION_SCHEMA
+    else:
+        require(publication.fixture_root_for_lock(lock) == root, "fixture root mismatch")
+        lock_context = reservation.locked_store(lock, os.geteuid(), os.getegid())
+        admin_dir = ADMIN
+        confirmation_schema = "fixture-admin-confirmation-v2" if v2 else "fixture-admin-confirmation-v1"
     reservation.validate_binding(expected_binding)
     require(writer.matches(writer.HASH, expected_plan_sha256)
             and writer.matches(writer.HASH, expected_writer_sha256)
-            and source_identity(v2=v2) == expected_writer_sha256, "worker source or plan pin")
+            and source_identity(v2=v2, production=production) == expected_writer_sha256, "worker source or plan pin")
     binding = expected_binding
     token, activity, index = (binding[k] for k in ("request_id", "activity_id", "page_index"))
     require(type(eligible_ids) is frozenset and eligible_ids == frozenset({activity}),
@@ -112,11 +151,11 @@ def _execute_fixture(root, *, expected_binding, expected_plan_sha256,
     stage = f"staging/{token}" if v2 else "staging"
     _private_directory(root, stage)
     start, result_path = f"{stage}/worker-start.json", f"{stage}/worker-result.json"
-    _private_directory(root, f"{ADMIN}/{token}")
+    _private_directory(root, f"{admin_dir}/{token}")
     for alternate in ("reservations", reservation.ROOT_NAME, "reservation"):
         require(not writer.present(root / LEDGER / alternate), "alternate reservation location")
 
-    with reservation.locked_store(lock, os.geteuid(), os.getegid()) as store:
+    with lock_context as store:
         require(store.root == root / "state/drive-ingest" / reservation.ROOT_NAME,
                 "reservation layout mismatch")
         records = store.history()
@@ -173,7 +212,7 @@ def _execute_fixture(root, *, expected_binding, expected_plan_sha256,
         require(remember(staged, writer.MAX_MANIFEST) == manifest_raw, "staged manifest mismatch")
         prepared = remember(inbox, writer.MAX_FILE)
         require(writer.identity(prepared) == manifest["prepared"]
-                and remember(f"{ADMIN}/{token}/prepared.png", writer.MAX_FILE) == prepared,
+                and remember(f"{admin_dir}/{token}/prepared.png", writer.MAX_FILE) == prepared,
                 "prepared identity mismatch")
         old_raw = remember(f"{stage}/old-catalog.json", writer.MAX_CATALOG)
         require(writer.digest(old_raw) == binding["catalog_sha256"]
@@ -189,9 +228,9 @@ def _execute_fixture(root, *, expected_binding, expected_plan_sha256,
         history = writer.scan_history(root, state, writer.existing_dir(state / "requests"))
         if v2:
             require(retained.names(root / stage, len(retained.INPUTS)) == set(retained.INPUTS)
-                    and retained.names(root / ADMIN / token, 2) == {"request.json", "prepared.png"},
+                    and retained.names(root / admin_dir / token, 2) == {"request.json", "prepared.png"},
                     "current stage inventory mismatch")
-            require(retained.verify_prefix(root, store, history, token, expected_writer_sha256) == expected_prefix_sha256,
+            require(retained.verify_prefix(root, store, history, token, expected_writer_sha256, production=production) == expected_prefix_sha256,
                     "retained prefix mismatch")
             writer.verify_current_tips(publication.parse_catalog(old_raw), history, require_all=True)
         else:
@@ -208,12 +247,12 @@ def _execute_fixture(root, *, expected_binding, expected_plan_sha256,
             if v2:
                 require(remember(f"{stage}/{name}.json", writer.MAX_MANIFEST) == raw,
                         "registry snapshot mismatch")
-        admin_raw = remember(f"{ADMIN}/{token}/request.json", writer.MAX_MANIFEST)
+        admin_raw = remember(f"{admin_dir}/{token}/request.json", writer.MAX_MANIFEST)
         record = {k: manifest[k] for k in ("request_id", "activity_id", "page_index", "catalog_sha256")}
         record.update(state="DISPATCHING", old_preview=entry["pages"][index - 1]["preview"],
                       manifest=manifest)
         require(writer.decode(admin_raw) == record, "ADMIN confirmation mismatch")
-        confirmation = {"schema": "fixture-admin-confirmation-v2" if v2 else "fixture-admin-confirmation-v1", "binding": binding,
+        confirmation = {"schema": confirmation_schema, "binding": binding,
                         "record": record, "slots": slots,
                         "history_sha256": writer.digest(publication.canonical([])),
                         "writer_source_sha256": expected_writer_sha256}
@@ -255,12 +294,12 @@ def _execute_fixture(root, *, expected_binding, expected_plan_sha256,
                 if not result_absent:
                     expected_files.add("worker-result.json")
                 require(retained.names(root / stage, len(expected_files)) == expected_files
-                        and retained.names(root / ADMIN / token, 2) == {"request.json", "prepared.png"},
+                        and retained.names(root / admin_dir / token, 2) == {"request.json", "prepared.png"},
                         "current stage inventory drift")
-                require(retained.verify_prefix(root, store, history, token, expected_writer_sha256) == expected_prefix_sha256,
+                require(retained.verify_prefix(root, store, history, token, expected_writer_sha256, production=production) == expected_prefix_sha256,
                         "retained prefix drift")
             store.check()
-            require(store.history() == records and source_identity(v2=v2) == expected_writer_sha256,
+            require(store.history() == records and source_identity(v2=v2, production=production) == expected_writer_sha256,
                     "reservation or source drift")
             require(not writer.present(store.root / token), "retained request collision")
             require(not result_absent or not writer.present(root / result_path), "result already exists")
