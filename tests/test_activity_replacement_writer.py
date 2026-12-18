@@ -17,6 +17,7 @@ import coloring_pages_replacement_writer as writer
 # Byte-exact source fixtures from the reviewed RPi5_main counterpart.
 sys.path.insert(0, str(ROOT / "tests/fixtures/rpi5-replacement"))
 import coloring_pages_replacement_dispatch as dispatch
+import coloring_pages_replacement_history_v2 as retained
 import coloring_pages_replacement_reservation_v1 as reservation
 import coloring_pages_replacement_publication_v1 as publication
 
@@ -58,7 +59,7 @@ class ReplacementWriterTests(unittest.TestCase):
         self.catalog.write_bytes(writer.encoded([self.entry, {"id": "other", "unknown": True}]))
 
     def stage(self, index, token="a"*32, offset=0):
-        current = json.loads(self.catalog.read_bytes())[0]
+        current = next(e for e in json.loads(self.catalog.read_bytes()) if e["id"] == self.activity)
         old = writer.slot_identity(self.root, self.state, self.activity, index,
                                    current["pages"][index-1], current["thumb"])
         path = self.root / "inbox" / f"replacement-{token}-{self.activity}-{index}.png"
@@ -530,9 +531,13 @@ class ReplacementWriterTests(unittest.TestCase):
         self.assertFalse((self.state / "requests" / ("b"*32)).exists())
 
 
-    def coordinated_fixture(self, count, index, *, no_change=False):
-        self.setup_activity(count)
-        request, approved = self.stage(index)
+    def coordinated_fixture(self, count, index, *, no_change=False,
+                            token="a"*32, offset=0, prefix=None):
+        v2 = prefix is not None
+        if count is not None:
+            self.setup_activity(count)
+        self.entry = next(e for e in json.loads(self.catalog.read_bytes()) if e["id"] == self.activity)
+        request, approved = self.stage(index, token, offset)
         token = request["request_id"]
         inbox = self.root / "inbox" / f"replacement-{token}-{self.activity}-{index}.png"
         prepared = inbox.read_bytes()
@@ -554,7 +559,10 @@ class ReplacementWriterTests(unittest.TestCase):
         inbox.chmod(0o600)
         (self.state / "staged" / f"{token}.json").chmod(0o600)
         staging = self.root / "staging"
-        staging.mkdir(mode=0o700)
+        staging.mkdir(mode=0o700, exist_ok=v2)
+        if v2:
+            staging = staging / token
+            staging.mkdir(mode=0o700)
         admin = self.root / "state/admin-publish/page-replacements" / token
         admin.mkdir(parents=True, mode=0o700)
         record = {k: request[k] for k in ("request_id", "activity_id", "page_index", "catalog_sha256")}
@@ -562,19 +570,24 @@ class ReplacementWriterTests(unittest.TestCase):
                       manifest=request)
         publication.write_once(admin / "request.json", writer.encoded(record))
         publication.write_once(admin / "prepared.png", prepared)
-        source_pin = dispatch.source_identity()
+        source_pin = dispatch.source_identity(v2=v2)
         inventory = {name: {"status": status, "evidence_sha256": "1"*64}
                      for name, status in reservation.PARTICIPANTS.items()}
         binding = {k: request[k] for k in ("request_id", "activity_id", "page_index", "catalog_sha256")}
         binding.update(manifest_sha256=approved, prepared_sha256=request["prepared"]["sha256"],
                        prepared_bytes=request["prepared"]["size_bytes"], executor_digest="sha256:" + "2"*64,
                        inventory_sha256=reservation.digest_record(inventory))
+        history = writer.scan_history(self.root, self.state, self.state / "requests") if v2 else {}
         slots = [writer.slot_identity(self.root, self.state, self.activity, n, page,
-                                      self.entry["thumb"], history={})
+                                      self.entry["thumb"], history=history)
                  for n, page in enumerate(self.entry["pages"], 1)]
         confirmation = {"schema": "fixture-admin-confirmation-v1", "binding": binding, "record": record,
                         "slots": slots, "history_sha256": writer.digest(publication.canonical([])),
                         "writer_source_sha256": source_pin}
+        if v2:
+            confirmation.update(schema="fixture-admin-confirmation-v2",
+                                history_sha256=retained.history_identity(history),
+                                prefix_sha256=prefix)
         confirmation_raw = publication.canonical(confirmation)
         old_media = {url: publication.fixture_identity((self.root / "public" / url[1:]).read_bytes())
                      for url in publication.slot_paths(self.entry)}
@@ -586,6 +599,8 @@ class ReplacementWriterTests(unittest.TestCase):
                 "confirmation_sha256": writer.digest(confirmation_raw), "old_media": old_media,
                 "prior_sitemap_sha256": writer.digest(prior), "candidate_sitemap_sha256": writer.digest(candidate),
                 "generator_sha256": writer.digest(generator), "sitemap_executor_sha256": "3"*64}
+        if v2:
+            plan["prefix_sha256"] = prefix
         plan_raw = publication.canonical(plan)
         with reservation.locked_store(self.lock, os.geteuid(), os.getegid()) as store:
             store.reserve(binding, inventory)
@@ -593,9 +608,16 @@ class ReplacementWriterTests(unittest.TestCase):
                               ("confirmation.json", confirmation_raw), ("plan.json", plan_raw),
                               ("prior.xml", prior), ("candidate.xml", candidate), ("generator.py", generator)):
                 publication.write_once(staging / name, raw)
+            if v2:
+                for name in ("categories", "topics"):
+                    publication.write_once(staging / f"{name}.json",
+                                           (self.root / f"public/{name}.json").read_bytes())
             store.advance(binding, "RESERVED", "DISPATCH_INTENT", {"dispatch_sha256": writer.digest(plan_raw)})
-        return {"expected_binding": binding, "expected_plan_sha256": writer.digest(plan_raw),
+        args = {"expected_binding": binding, "expected_plan_sha256": writer.digest(plan_raw),
                 "expected_writer_sha256": source_pin, "eligible_ids": frozenset({self.activity})}
+        if v2:
+            args["expected_prefix_sha256"] = prefix
+        return args
 
     def dispatch_process(self, args):
         # The parent has already closed the coordinator lock. A new process
@@ -603,13 +625,17 @@ class ReplacementWriterTests(unittest.TestCase):
         code = ("import sys,json; sys.path[:0]=sys.argv[1:3]; "
                 "import coloring_pages_replacement_dispatch as d; "
                 "b=json.loads(sys.argv[4]); "
-                "print(json.dumps(d.execute_fixture(sys.argv[3],expected_binding=b,"
+                "v2=len(sys.argv)>7; f=d.execute_fixture_v2 if v2 else d.execute_fixture; "
+                "kw={'expected_prefix_sha256':sys.argv[7]} if v2 else {}; "
+                "print(json.dumps(f(sys.argv[3],expected_binding=b,"
                 "expected_plan_sha256=sys.argv[5],expected_writer_sha256=sys.argv[6],"
-                "eligible_ids=frozenset({b['activity_id']}))))")
+                "eligible_ids=frozenset({b['activity_id']}),**kw)))")
         return subprocess.run([sys.executable, "-c", code, str(ROOT / "tools"),
                                str(ROOT / "tests/fixtures/rpi5-replacement"), str(self.root),
                                json.dumps(args["expected_binding"]), args["expected_plan_sha256"],
-                               args["expected_writer_sha256"]], capture_output=True, text=True, timeout=90)
+                               args["expected_writer_sha256"]] + ([args["expected_prefix_sha256"]]
+                               if "expected_prefix_sha256" in args else []),
+                              capture_output=True, text=True, timeout=120)
 
     def assert_coordinated_slot(self, count, index):
         args = self.coordinated_fixture(count, index)
@@ -731,6 +757,156 @@ class ReplacementWriterTests(unittest.TestCase):
         self.assertEqual(self.catalog.read_bytes(), before)
         self.assertTrue((self.state / "requests" / ("a"*32) / "intent.json").is_file())
         self.assertFalse((self.root / dispatch.RESULT).exists())
+
+
+    def release_v2_fixture(self, args):
+        """Synthetic retained evidence, not the independent public-consumer gate."""
+        binding = args["expected_binding"]
+        token, activity = binding["request_id"], binding["activity_id"]
+        stage = self.root / "staging" / token
+        plan = writer.decode((stage / "plan.json").read_bytes())
+        result_raw = (stage / "worker-result.json").read_bytes()
+        outcome = "NO_CHANGE" if writer.decode(result_raw)["status"] == "NO_CHANGE" else "COMMITTED"
+        raw = self.catalog.read_bytes()
+        termination = publication.canonical({"request_id": token, "pid": 1, "exitcode": 0,
+                        "plan_sha256": writer.digest((stage / "plan.json").read_bytes()),
+                        "receipt_sha256": writer.digest(result_raw)})
+        local = {"outcome": outcome, "catalog_sha256": writer.digest(raw),
+                 "writer_receipt_sha256": writer.digest(result_raw),
+                 "termination_sha256": writer.digest(termination)}
+        old_paths, new_paths, entry = publication.catalog_delta(
+            (stage / "old-catalog.json").read_bytes(), raw, binding, local)
+        xml = (stage / "candidate.xml").read_bytes()
+        media = {url: publication.fixture_identity((self.root / "public" / url[1:]).read_bytes())
+                 for url in old_paths | new_paths}
+        evidence = {"request_id": token, "catalog_sha256": writer.digest(raw),
+                    "sitemap_sha256": writer.digest(xml),
+                    "responses": {"/catalog.json": publication.fixture_identity(raw),
+                                  "/sitemap.xml": publication.fixture_identity(xml), **media},
+                    "orders": {"detail": [p["preview"] for p in entry["pages"]],
+                               "print": [p["print"] for p in entry["pages"]],
+                               "zip": [p["print"] for p in entry["pages"]]}}
+        public = {"catalog_sha256": evidence["catalog_sha256"], "sitemap_sha256": evidence["sitemap_sha256"],
+                  "public_evidence_sha256": writer.digest(publication.canonical(evidence))}
+        with reservation.locked_store(self.lock, os.geteuid(), os.getegid()) as store:
+            for name, data in (("termination.json", termination), ("result-catalog.json", raw),
+                               ("sitemap-apply-intent.json", publication.sitemap_intent(binding, plan)),
+                               ("sitemap-apply-receipt.json", publication.sitemap_receipt(binding, plan))):
+                publication.write_once(stage / name, data)
+            request = self.root / retained.ADMIN / token / "request.json"
+            record = writer.decode(request.read_bytes())
+            record["state"] = "NO_CHANGE" if outcome == "NO_CHANGE" else "VERIFIED"
+            request.write_bytes(writer.encoded(record))
+            store.advance(binding, "DISPATCH_INTENT", "LOCAL_VERIFIED", local)
+            store.advance(binding, "LOCAL_VERIFIED", "SITEMAP_READY", publication.sitemap_evidence(plan, local))
+            store.advance(binding, "SITEMAP_READY", "PUBLIC_VERIFIED", public)
+            (self.root / "public/sitemap.xml").write_bytes(xml)
+            store.release(binding, {"terminal_evidence_sha256": writer.digest(publication.canonical(public))})
+        history = writer.scan_history(self.root, self.state, self.state / "requests")
+        terminal = reservation.decode((self.root / "state/drive-ingest" / reservation.ROOT_NAME
+                                       / token / "5.json").read_bytes())
+        prefix = retained.next_prefix(args["expected_prefix_sha256"], token, {
+            "terminal_sha256": reservation.digest_record(terminal),
+            "files": {p.name: writer.digest(p.read_bytes()) for p in stage.iterdir()},
+            "history_sha256": retained.history_identity(history)})
+        return prefix
+
+    def execute_v2_fixture(self, args):
+        process = self.dispatch_process(args)
+        self.assertEqual(process.returncode, 0, process.stderr)
+        return writer.decode(process.stdout.encode())
+
+    def test_v2_composes_actual_replacements_and_no_change(self):
+        args = self.coordinated_fixture(2, 1, prefix=retained.EMPTY_PREFIX)
+        self.assertEqual(self.execute_v2_fixture(args)["status"], "COMMITTED_LOCAL_ONLY")
+        prefix = self.release_v2_fixture(args)
+        old = {p: p.read_bytes() for directory in ("originals", "public/media")
+               for p in (self.root / directory).rglob("*") if p.is_file()}
+        # Ordinary new-ID import and metadata-only edit in between commits.
+        writer.importer.import_activity([self.root / "inbox" / "old-0.png",
+                                         self.root / "inbox" / "old-1.png"], self.root,
+                                        {"id": "1234567", "title": "New activity", "character": "",
+                                         "category": "tiere", "age": "3-6", "difficulty": "easy", "language": "de"})
+        entries = json.loads(self.catalog.read_bytes())
+        next(e for e in entries if e["id"] == self.activity)["title"] = "Edited title"
+        self.catalog.write_bytes(writer.encoded(entries))
+        args = self.coordinated_fixture(None, 1, token="b"*32, offset=80, prefix=prefix)
+        self.assertEqual(self.execute_v2_fixture(args)["status"], "COMMITTED_LOCAL_ONLY")
+        prefix = self.release_v2_fixture(args)
+        args = self.coordinated_fixture(None, 1, token="c"*32, offset=80, prefix=prefix)
+        self.assertEqual(self.execute_v2_fixture(args), {"status": "NO_CHANGE"})
+        with self.assertRaisesRegex(writer.ReplacementError, "already attempted"):
+            dispatch.execute_fixture_v2(self.root, **args)
+        prefix = self.release_v2_fixture(args)
+        args = self.coordinated_fixture(None, 2, token="e"*32, offset=120, prefix=prefix)
+        self.assertEqual(self.execute_v2_fixture(args)["status"], "COMMITTED_LOCAL_ONLY")
+        prefix = self.release_v2_fixture(args)
+        self.activity = "1234567"
+        args = self.coordinated_fixture(None, 2, token="d"*32, offset=100, prefix=prefix)
+        self.assertEqual(self.execute_v2_fixture(args)["status"], "COMMITTED_LOCAL_ONLY")
+        for path, data in old.items():
+            self.assertEqual(path.read_bytes(), data)
+        self.assertEqual(len(writer.scan_history(self.root, self.state, self.state / "requests")), 4)
+        self.assertEqual(next(e for e in json.loads(self.catalog.read_bytes()) if e["id"] == "0123456")["title"],
+                         "Edited title")
+
+    def test_v2_retained_drift_and_stale_prefix_block_dispatch(self):
+        args = self.coordinated_fixture(2, 2, prefix=retained.EMPTY_PREFIX)
+        self.assertEqual(self.execute_v2_fixture(args)["status"], "COMMITTED_LOCAL_ONLY")
+        prefix = self.release_v2_fixture(args)
+        args = self.coordinated_fixture(None, 1, token="b"*32, prefix=prefix)
+        before = self.catalog.read_bytes()
+        for relative in ("staging/" + "a"*32 + "/worker-result.json",
+                         "staging/" + "a"*32 + "/categories.json",
+                         "staging/" + "a"*32 + "/result-catalog.json"):
+            with self.subTest(relative=relative):
+                path = self.root / relative
+                raw = path.read_bytes()
+                path.write_bytes(raw + b"drift")
+                with self.assertRaises((ValueError, reservation.Block)):
+                    dispatch.execute_fixture_v2(self.root, **args)
+                self.assertEqual(self.catalog.read_bytes(), before)
+                self.assertFalse((self.root / "staging" / ("b"*32) / "worker-start.json").exists())
+                path.write_bytes(raw)
+        orphan = self.root / "staging" / ("f"*32)
+        orphan.mkdir(mode=0o700)
+        with self.assertRaisesRegex(writer.ReplacementError, "orphan"):
+            dispatch.execute_fixture_v2(self.root, **args)
+        orphan.rmdir()
+        lost = self.root / "staging" / ("a"*32) / "termination.json"
+        saved = lost.read_bytes()
+        lost.unlink()
+        with self.assertRaisesRegex(writer.ReplacementError, "incomplete retained stage"):
+            dispatch.execute_fixture_v2(self.root, **args)
+        publication.write_once(lost, saved)
+        with self.assertRaisesRegex(writer.ReplacementError, "prefix"):
+            dispatch.execute_fixture_v2(self.root, **dict(args, expected_prefix_sha256=retained.EMPTY_PREFIX))
+        self.assertFalse((self.root / "staging" / ("b"*32) / "worker-start.json").exists())
+
+    def test_current_pointer_rollback_and_fork_fail_closed(self):
+        self.setup_activity(2)
+        stable = self.catalog.read_bytes()
+        self.execute(self.stage(2))
+        first = self.catalog.read_bytes()
+        self.execute(self.stage(2, "b"*32, offset=60))
+        current = self.catalog.read_bytes()
+        for old in (stable, first):
+            self.catalog.write_bytes(old)
+            request = self.stage(1, "c"*32, offset=70)
+            with self.assertRaisesRegex(writer.ReplacementError, "committed tip"):
+                self.execute(request)
+        self.catalog.write_bytes(current)
+        # Simulate independently valid fork records to exercise chain topology.
+        history = writer.scan_history(self.root, self.state, self.state / "requests")
+        items = list(history.items())
+        root_key, root_evidence = next((k, v) for k, v in items if v[0]["request_id"] == "a"*32)
+        other_key, other_evidence = next((k, v) for k, v in items if v[0]["request_id"] == "b"*32)
+        fork = dict(other_evidence[0], prior_pointers=root_evidence[0]["prior_pointers"])
+        with mock.patch.object(writer, "validate_prior_job", side_effect=lambda r, s, p, read:
+                               (root_key, root_evidence) if p.name == "a"*32 else
+                               (other_key, (fork, other_evidence[1], other_evidence[2]))):
+            with self.assertRaisesRegex(writer.ReplacementError, "forked"):
+                writer.scan_history(self.root, self.state, self.state / "requests")
 
 
 if __name__ == "__main__":

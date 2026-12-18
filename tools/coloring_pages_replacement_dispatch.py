@@ -36,20 +36,21 @@ def require(condition, message):
         writer.fail(message)
 
 
-def source_identity():
+def source_identity(*, v2=False):
     """SHA-256 of canonical name -> raw SHA-256 map of all local worker source."""
     tool_dir = Path(__file__).resolve().parent
     require(Path(writer.__file__).resolve().parent == tool_dir, "writer source location")
     require(Path(writer.importer.__file__).resolve() == tool_dir / "coloring-pages-import"
             and Path(writer.master.__file__).resolve() == tool_dir / "coloring-pages-print-master",
             "helper source location")
-    result = {name: writer.digest((tool_dir / name).read_bytes()) for name in SOURCE_FILES}
+    sources = SOURCE_FILES + (("coloring_pages_replacement_history_v2.py",) if v2 else ())
+    result = {name: writer.digest((tool_dir / name).read_bytes()) for name in sources}
     for module in (reservation, publication):
         path = Path(module.__file__).resolve()
         value = writer.digest(path.read_bytes())
         require(COUNTERPART_PINS.get(path.name) == value, "counterpart source pin drift")
         result[path.name] = value
-    require(set(result) == set(SOURCE_FILES) | set(COUNTERPART_PINS), "source coverage")
+    require(set(result) == set(sources) | set(COUNTERPART_PINS), "source coverage")
     return writer.digest(publication.canonical(result))
 
 
@@ -71,19 +72,46 @@ def execute_fixture(root, *, expected_binding, expected_plan_sha256,
     A worker-start record is the existing durable once-only dispatch evidence,
     not another reservation or a replacement for the kernel flock.
     """
+    return _execute_fixture(root, expected_binding=expected_binding,
+                            expected_plan_sha256=expected_plan_sha256,
+                            expected_writer_sha256=expected_writer_sha256,
+                            eligible_ids=eligible_ids)
+
+
+def execute_fixture_v2(root, *, expected_binding, expected_plan_sha256,
+                       expected_writer_sha256, eligible_ids, expected_prefix_sha256):
+    """Explicit synthetic v2 admission; no legacy stage or implicit migration."""
+    require(writer.matches(writer.HASH, expected_prefix_sha256), "invalid retained prefix pin")
+    return _execute_fixture(root, expected_binding=expected_binding,
+                            expected_plan_sha256=expected_plan_sha256,
+                            expected_writer_sha256=expected_writer_sha256,
+                            eligible_ids=eligible_ids,
+                            expected_prefix_sha256=expected_prefix_sha256)
+
+
+def _execute_fixture(root, *, expected_binding, expected_plan_sha256,
+                     expected_writer_sha256, eligible_ids, expected_prefix_sha256=None):
+    v2 = expected_prefix_sha256 is not None
+    if v2:
+        import coloring_pages_replacement_history_v2 as retained
+        require(Path(retained.__file__).resolve() == Path(__file__).resolve().with_name(
+            "coloring_pages_replacement_history_v2.py"), "retained verifier source location")
     root = Path(root).absolute()
     lock = root / "state/drive-ingest/.lock"
     require(publication.fixture_root_for_lock(lock) == root, "fixture root mismatch")
     reservation.validate_binding(expected_binding)
     require(writer.matches(writer.HASH, expected_plan_sha256)
             and writer.matches(writer.HASH, expected_writer_sha256)
-            and source_identity() == expected_writer_sha256, "worker source or plan pin")
+            and source_identity(v2=v2) == expected_writer_sha256, "worker source or plan pin")
     binding = expected_binding
     token, activity, index = (binding[k] for k in ("request_id", "activity_id", "page_index"))
     require(type(eligible_ids) is frozenset and eligible_ids == frozenset({activity}),
             "fixture eligibility")
     _private_directory(root, LEDGER)
     _private_directory(root, "staging")
+    stage = f"staging/{token}" if v2 else "staging"
+    _private_directory(root, stage)
+    start, result_path = f"{stage}/worker-start.json", f"{stage}/worker-result.json"
     _private_directory(root, f"{ADMIN}/{token}")
     for alternate in ("reservations", reservation.ROOT_NAME, "reservation"):
         require(not writer.present(root / LEDGER / alternate), "alternate reservation location")
@@ -96,13 +124,13 @@ def execute_fixture(root, *, expected_binding, expected_plan_sha256,
         require(current["binding"] == binding and current["phase"] == "DISPATCH_INTENT"
                 and current["evidence"]["dispatch_sha256"] == expected_plan_sha256,
                 "dispatch intent mismatch")
-        require(not writer.present(root / START) and not writer.present(root / RESULT),
+        require(not writer.present(root / start) and not writer.present(root / result_path),
                 "dispatch already attempted")
         require(not writer.present(store.root / token), "retained request collision")
         state = root / LEDGER
         require(not writer.present(state / "requests" / token), "writer request already attempted")
-        require(not writer.present(root / "staging/termination.json")
-                and not writer.present(root / "staging/result-catalog.json"),
+        require(not writer.present(root / f"{stage}/termination.json")
+                and not writer.present(root / f"{stage}/result-catalog.json"),
                 "prior termination or result evidence")
 
         # Keep a bounded snapshot of every fixed input that the coordinator
@@ -120,15 +148,17 @@ def execute_fixture(root, *, expected_binding, expected_plan_sha256,
                                    info.st_mode, info.st_uid, info.st_gid)
             return raw
 
-        plan_raw = remember("staging/plan.json", publication.MAX_PLAN)
+        plan_raw = remember(f"{stage}/plan.json", publication.MAX_PLAN)
         plan = writer.decode(plan_raw)
-        require(type(plan) is dict and set(plan) == publication.PLAN_KEYS | {"confirmation_sha256"}
+        require(type(plan) is dict and set(plan) == publication.PLAN_KEYS | {"confirmation_sha256"} | ({"prefix_sha256"} if v2 else set())
                 and plan["request_id"] == token and plan["manifest_sha256"] == binding["manifest_sha256"]
                 and all(writer.matches(writer.HASH, plan[k])
                         for k in set(plan) - {"request_id", "old_media"})
                 and plan_raw == publication.canonical(plan)
                 and writer.digest(plan_raw) == expected_plan_sha256, "dispatch plan mismatch")
-        manifest_raw = remember("staging/manifest.json", writer.MAX_MANIFEST)
+        if v2:
+            require(plan["prefix_sha256"] == expected_prefix_sha256, "plan prefix binding")
+        manifest_raw = remember(f"{stage}/manifest.json", writer.MAX_MANIFEST)
         manifest = writer.decode(manifest_raw)
         writer.validate_request(manifest, token)
         require(manifest_raw == writer.encoded(manifest)
@@ -145,7 +175,7 @@ def execute_fixture(root, *, expected_binding, expected_plan_sha256,
         require(writer.identity(prepared) == manifest["prepared"]
                 and remember(f"{ADMIN}/{token}/prepared.png", writer.MAX_FILE) == prepared,
                 "prepared identity mismatch")
-        old_raw = remember("staging/old-catalog.json", writer.MAX_CATALOG)
+        old_raw = remember(f"{stage}/old-catalog.json", writer.MAX_CATALOG)
         require(writer.digest(old_raw) == binding["catalog_sha256"]
                 and publication.read_fixed(root, "public/catalog.json", writer.MAX_CATALOG) == old_raw,
                 "stale catalogue")
@@ -157,8 +187,15 @@ def execute_fixture(root, *, expected_binding, expected_plan_sha256,
                 and not writer.present(root / "state/admin-publish/archive" / f"{activity}.json"),
                 "target ineligible")
         history = writer.scan_history(root, state, writer.existing_dir(state / "requests"))
-        # The frozen coordinator accepts a single synthetic execution only.
-        require(not history, "single coordinated execution fixture requires empty prior history")
+        if v2:
+            require(retained.names(root / stage, len(retained.INPUTS)) == set(retained.INPUTS)
+                    and retained.names(root / ADMIN / token, 2) == {"request.json", "prepared.png"},
+                    "current stage inventory mismatch")
+            require(retained.verify_prefix(root, store, history, token, expected_writer_sha256) == expected_prefix_sha256,
+                    "retained prefix mismatch")
+            writer.verify_current_tips(publication.parse_catalog(old_raw), history, require_all=True)
+        else:
+            require(not history, "single coordinated execution fixture requires empty prior history")
         slots = [writer.slot_identity(root, state, activity, n, page, entry["thumb"], history=history)
                  for n, page in enumerate(entry["pages"], 1)]
         require(sum(v["size_bytes"] for slot in slots for v in slot.values())
@@ -168,16 +205,22 @@ def execute_fixture(root, *, expected_binding, expected_plan_sha256,
         for name in ("categories", "topics"):
             raw = remember(f"public/{name}.json", writer.MAX_MANIFEST, private=False)
             require(writer.digest(raw) == manifest[f"{name}_sha256"], "registry identity mismatch")
+            if v2:
+                require(remember(f"{stage}/{name}.json", writer.MAX_MANIFEST) == raw,
+                        "registry snapshot mismatch")
         admin_raw = remember(f"{ADMIN}/{token}/request.json", writer.MAX_MANIFEST)
         record = {k: manifest[k] for k in ("request_id", "activity_id", "page_index", "catalog_sha256")}
         record.update(state="DISPATCHING", old_preview=entry["pages"][index - 1]["preview"],
                       manifest=manifest)
         require(writer.decode(admin_raw) == record, "ADMIN confirmation mismatch")
-        confirmation = {"schema": "fixture-admin-confirmation-v1", "binding": binding,
+        confirmation = {"schema": "fixture-admin-confirmation-v2" if v2 else "fixture-admin-confirmation-v1", "binding": binding,
                         "record": record, "slots": slots,
                         "history_sha256": writer.digest(publication.canonical([])),
                         "writer_source_sha256": expected_writer_sha256}
-        confirmation_raw = remember("staging/confirmation.json", publication.MAX_PLAN)
+        if v2:
+            confirmation["history_sha256"] = retained.history_identity(history)
+            confirmation["prefix_sha256"] = expected_prefix_sha256
+        confirmation_raw = remember(f"{stage}/confirmation.json", publication.MAX_PLAN)
         require(confirmation_raw == publication.canonical(confirmation)
                 and writer.digest(confirmation_raw) == plan["confirmation_sha256"],
                 "confirmation binding mismatch")
@@ -192,22 +235,35 @@ def execute_fixture(root, *, expected_binding, expected_plan_sha256,
                     and (content_hash is None or content_hash == writer.digest(raw)),
                     "retained media identity mismatch")
         for relative, key, limit in (
-            ("staging/prior.xml", "prior_sitemap_sha256", publication.MAX_BYTES),
-            ("staging/candidate.xml", "candidate_sitemap_sha256", publication.MAX_BYTES),
-            ("staging/generator.py", "generator_sha256", 100_000),
+            (f"{stage}/prior.xml", "prior_sitemap_sha256", publication.MAX_BYTES),
+            (f"{stage}/candidate.xml", "candidate_sitemap_sha256", publication.MAX_BYTES),
+            (f"{stage}/generator.py", "generator_sha256", 100_000),
         ):
-            raw = remember(relative, limit, private=relative == "staging/prior.xml")
+            raw = remember(relative, limit, private=relative == f"{stage}/prior.xml")
             require(writer.digest(raw) == plan[key], "publication input binding mismatch")
-            if relative == "staging/prior.xml":
+            if relative == f"{stage}/prior.xml":
                 require(remember("public/sitemap.xml", limit, private=False) == raw,
                         "prior sitemap mismatch")
 
         def check(*, result_absent=True):
+            # Prior history is immutable throughout this request. Exclude only
+            # this request's prospective job, not any unrelated evidence.
+            if v2:
+                expected_files = set(retained.INPUTS)
+                if writer.present(root / start):
+                    expected_files.add("worker-start.json")
+                if not result_absent:
+                    expected_files.add("worker-result.json")
+                require(retained.names(root / stage, len(expected_files)) == expected_files
+                        and retained.names(root / ADMIN / token, 2) == {"request.json", "prepared.png"},
+                        "current stage inventory drift")
+                require(retained.verify_prefix(root, store, history, token, expected_writer_sha256) == expected_prefix_sha256,
+                        "retained prefix drift")
             store.check()
-            require(store.history() == records and source_identity() == expected_writer_sha256,
+            require(store.history() == records and source_identity(v2=v2) == expected_writer_sha256,
                     "reservation or source drift")
             require(not writer.present(store.root / token), "retained request collision")
-            require(not result_absent or not writer.present(root / RESULT), "result already exists")
+            require(not result_absent or not writer.present(root / result_path), "result already exists")
             for relative, previous in snapshots.items():
                 limit = previous[0]
                 raw = publication.read_fixed(root, relative, limit)
@@ -220,9 +276,12 @@ def execute_fixture(root, *, expected_binding, expected_plan_sha256,
         check()
         # O_EXCL and fsync under the actual flock; a failed/ambiguous worker
         # leaves its start evidence even if it did not create a writer job.
-        start_raw = publication.canonical({"binding": binding, "plan_sha256": expected_plan_sha256})
-        publication.write_once(root / START, start_raw)
-        require(remember(START, publication.MAX_PLAN) == start_raw, "worker start drift")
+        start_record = {"binding": binding, "plan_sha256": expected_plan_sha256}
+        if v2:
+            start_record["prefix_sha256"] = expected_prefix_sha256
+        start_raw = publication.canonical(start_record)
+        publication.write_once(root / start, start_raw)
+        require(remember(start, publication.MAX_PLAN) == start_raw, "worker start drift")
         result = writer._replace_locked(root, token, binding["manifest_sha256"], eligible_ids, check)
         check()
         if result == {"status": "NO_CHANGE"}:
@@ -236,8 +295,8 @@ def execute_fixture(root, *, expected_binding, expected_plan_sha256,
                                                writer.MAX_MANIFEST) == writer.encoded(result),
                     "commit receipt mismatch")
         result_raw = writer.encoded(result)
-        publication.write_once(root / RESULT, result_raw)
+        publication.write_once(root / result_path, result_raw)
         check(result_absent=False)
-        require(publication.read_fixed(root, RESULT, writer.MAX_MANIFEST) == result_raw,
+        require(publication.read_fixed(root, result_path, writer.MAX_MANIFEST) == result_raw,
                 "worker result drift")
         return result
