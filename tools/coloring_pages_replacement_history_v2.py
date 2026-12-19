@@ -159,7 +159,7 @@ def verify_prefix(root, store, history, active_token, expected_writer_sha256, *,
         old, new = files["old-catalog.json"], files["result-catalog.json"]
         old_paths, new_paths, entry = publication.catalog_delta(old, new, binding, local)
         old_entries = publication.parse_catalog(old)
-        writer.verify_current_tips(old_entries, accepted)
+        writer.verify_current_tips(old_entries, accepted, root=root)
         before = next(e for e in old_entries if e["id"] == activity)
         def slot_read(path, limit=writer.MAX_FILE):
             relative = str(path.relative_to(root))
@@ -225,7 +225,7 @@ def verify_prefix(root, store, history, active_token, expected_writer_sha256, *,
                     and read(f"{job}/committed.json", writer.MAX_MANIFEST) == writer.encoded(result),
                     "retained commit snapshot drift")
             accepted[key] = history[key]
-        writer.verify_current_tips(publication.parse_catalog(new), accepted)
+        writer.verify_current_tips(publication.parse_catalog(new), accepted, root=root)
         receipt = files["worker-result.json"]
         termination = writer.decode(files["termination.json"])
         require(type(termination) is dict, "retained termination schema")

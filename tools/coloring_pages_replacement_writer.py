@@ -452,7 +452,20 @@ def history_tips(history):
     return result
 
 
-def verify_current_tips(catalog, history, *, require_all=False):
+def legacy_safe_print(root, activity, index, url):
+    """Historical print-only migration; never admit it as a replacement target."""
+    if not isinstance(url, str) or "-a4-safe-" not in url:
+        return False
+    stem = "print" if index is None else f"print-{index}"
+    match = re.fullmatch(rf"/media/{re.escape(activity)}/{stem}-a4-safe-({HASH})\.png", url)
+    if (not matches(r"[a-z0-9]+(?:-[a-z0-9]+)*", activity) or not match
+            or (index is not None and not 1 <= index <= 12) or root is None
+            or digest(read_bytes(root / "public" / url[1:])) != match[1]):
+        fail("historical A4-safe print identity mismatch")
+    return True
+
+
+def verify_current_tips(catalog, history, *, require_all=False, root=None):
     """Check current pointer identity, not equality with old catalogue snapshots.
 
     Historic slot_identity remains usable for old receipts. Absent archived
@@ -465,13 +478,15 @@ def verify_current_tips(catalog, history, *, require_all=False):
         if not isinstance(pages, list):
             if any(a == activity for a, _ in tips):
                 fail("current activity lost replacement slots")
+            legacy = legacy_safe_print(root, activity, None, entry.get("print"))
             if any(isinstance(entry.get(k), str) and re.search(rf"-{HASH}\.(?:png|webp)$", entry[k])
-                   for k in ("print", "preview", "thumb")):
+                   for k in ("print", "preview", "thumb") if k != "print" or not legacy):
                 fail("current version lacks committed tip")
             continue
         if not pages or not isinstance(pages[0], dict) or any(
                 entry.get(k) != pages[0].get(k) for k in ("print", "preview")):
             fail("first-page aliases mismatch")
+        has_history = any(a == activity for a, _ in tips)
         for index, page in enumerate(pages, 1):
             if not isinstance(page, dict):
                 fail("invalid current page")
@@ -482,9 +497,14 @@ def verify_current_tips(catalog, history, *, require_all=False):
             if tip is not None:
                 if pointers != tip:
                     fail("current slot is not the committed tip")
-            elif any(isinstance(v, str) and re.search(rf"-{HASH}\.(?:png|webp)$", v)
-                     for v in pointers.values()):
-                fail("current version lacks committed tip")
+            else:
+                legacy = legacy_safe_print(root, activity, index, pointers["print"])
+                if legacy and (has_history or pointers["preview"] != f"/media/{activity}/preview-{index}.webp"
+                               or (index == 1 and pointers["thumb"] != f"/media/{activity}/thumb.webp")):
+                    fail("historical A4-safe print is not an unversioned slot")
+                if any(isinstance(v, str) and re.search(rf"-{HASH}\.(?:png|webp)$", v)
+                       for k, v in pointers.items() if k != "print" or not legacy):
+                    fail("current version lacks committed tip")
     if require_all and tips:
         fail("history without current activity; lifecycle verification required")
     if any(a in {e["id"] for e in catalog} for a, _ in tips):
@@ -658,7 +678,7 @@ def _replace_locked(root, request_id, approved_manifest_sha256, eligible_ids, ch
     ids = [e["id"] for e in catalog]
     if len(set(ids)) != len(ids) or activity not in ids:
         fail("missing or duplicate activity")
-    verify_current_tips(catalog, history, require_all=True)
+    verify_current_tips(catalog, history, require_all=True, root=root)
     position = ids.index(activity)
     entry = catalog[position]
     importer.validate_metadata(entry, frozenset(v["id"] for v in categories["categories"]),

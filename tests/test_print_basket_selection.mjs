@@ -239,6 +239,23 @@ test("indexed slot validation rejects wrong ID, role, count, spelling or hash", 
   assert.equal(indexedMedia(valid.replace(entry.id, legacy), legacy, 2, "print", 3), null);
 });
 
+test("historical A4-safe print URLs retain exact ordered public slots", () => {
+  const entry = correctedActivity(3, 0);
+  entry.pages[0].print = entry.print = `/media/${entry.id}/print-1-a4-safe-${"a".repeat(64)}.png`;
+  entry.pages[2].print = `/media/${entry.id}/print-3-a4-safe-${"b".repeat(64)}.png`;
+  assert.deepEqual(indexedPages(entry), entry.pages);
+  assert.deepEqual(reconcileBasket([entry.id], [entry]).pages.map(p => p.printUrl), entry.pages.map(p => p.print));
+  const single = one("legacy-id");
+  single.print = `/media/${single.id}/print-a4-safe-${"c".repeat(64)}.png`;
+  assert.equal(reconcileBasket([single.id], [single]).pages[0].printUrl, single.print);
+  for (const bad of [entry.pages[2].print.replace("print-3-", "print-2-"),
+    entry.pages[2].print.replace(entry.id, "9876543"), entry.pages[2].print.slice(0, -5) + ".png",
+    entry.pages[2].print + "?x=1", entry.pages[2].print.slice(1), entry.pages[2].print.replace("print-3-", "preview-3-")]) {
+    assert.equal(indexedMedia(bad, entry.id, 3, "print", 3), null);
+  }
+  assert.equal(indexedMedia(single.print, single.id, 1, "print", 2), null);
+});
+
 test("fresh selection uses new immutable references; stale print plan rejects", () => {
   const old = correctedActivity(3, 0), fresh = correctedActivity(3, 2);
   const previous = reconcileBasket([old.id], [old]);

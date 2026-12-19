@@ -116,6 +116,8 @@ Each activity ID is allocated independently as exactly seven decimal digits (`00
 Before the first content mutation, the candidate must be absent from the fresh LIVE catalogue and distinct from any other candidate in the same local publish batch. A pre-mutation collision is handled by generating another random candidate. Exhaustion is a STOP.
 
 Existing legacy IDs stay accepted and immutable. They are never renamed and do not participate in new-ID allocation.
+Previously published print-only A4-safe migration URLs (`print-a4-safe-<sha256>.png` and `print-N-a4-safe-<sha256>.png`) stay readable at their exact immutable paths. They are not replacement revisions: the catalogue-wide replacement verifier checks the historical print's byte SHA-256 without requiring a replacement receipt, and still rejects a migrated activity as a replacement target. Indexed previews and first-page aliases are unchanged; ordinary full-SHA replacement media still require committed history. No new migration or media rewrite is introduced.
+
 
 Once published, every ID is immutable in V1. Duplicate IDs fail closed. Replacing existing artwork is outside this workflow and requires a separate reviewed contract.
 

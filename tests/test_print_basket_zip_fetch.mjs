@@ -205,6 +205,16 @@ test("early stream failure prevents unsafe ZIP and other fetches", async () => {
   assert.equal(calls, 1);
 });
 
+test("historical A4-safe single and indexed PNGs retain bytes and order", async () => {
+  const pages = [sheet("legacy-id"), sheet("0123456", 1, 2), sheet("0123456", 2, 2)];
+  pages[0].printUrl = "/media/legacy-id/print-a4-safe-" + "a".repeat(64) + ".png";
+  pages[2].printUrl = "/media/0123456/print-2-a4-safe-" + "b".repeat(64) + ".png";
+  const images = [png(), png(), png(3508,2480)], calls = [];
+  const zip = await prepareBasketPngZip(pages, {origin:SITE, fetcher:fakeFetch(pages,images,calls)});
+  assert.deepEqual(calls.map(c=>c.url), pages.map(p=>SITE+p.printUrl));
+  zipLocalEntries(zip).forEach((file,i)=>assert.deepEqual(Buffer.from(file.data),images[i]));
+});
+
 test("versioned indexed PNG is fetched at the exact immutable URL; wrong slot fails before network", async () => {
   const pages = [sheet("0123456", 1, 2), sheet("0123456", 2, 2)];
   pages[1].printUrl = "/media/0123456/print-2-" + "a".repeat(64) + ".png";

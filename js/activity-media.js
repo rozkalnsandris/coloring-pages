@@ -5,6 +5,8 @@
   const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
   const OPAQUE = /^[0-9]{7}$/;
   const INDEXED = /^\/?media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(print|preview)-([1-9]|1[0-2])(?:-([a-f0-9]{64}))?\.(png|webp)$/;
+  const SAFE_INDEXED = /^\/media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/print-([1-9]|1[0-2])-a4-safe-[a-f0-9]{64}\.png$/;
+  const SAFE_SINGLE = /^\/media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/print-a4-safe-[a-f0-9]{64}\.png$/;
   const LEGACY_PRINT = /^\/?media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/print(?:-([a-z0-9]+)|\.[a-f0-9]{64})?\.png$/;
   const FULL_HASH = /^[a-f0-9]{64}$/;
   function exact(pattern, value) {
@@ -22,6 +24,9 @@
   }
   function indexedMedia(value, id, index, role, count) {
     if (!validSlot(id, index, count) || !["print", "preview"].includes(role)) return null;
+    // Historical A4-safe migration changed only the indexed print URL.
+    const safe = role === "print" && exact(SAFE_INDEXED, value);
+    if (safe && safe[1] === id && Number(safe[2]) === index) return rooted(value);
     const match = exact(INDEXED, value);
     if (!match || match[1] !== id || match[2] !== role ||
         Number(match[3]) !== index || match[5] !== (role === "print" ? "png" : "webp")) return null;
@@ -34,6 +39,8 @@
     if (!validSlot(id, index, count)) return null;
     const indexed = indexedMedia(value, id, index, "print", count);
     if (indexed) return indexed;
+    const safe = exact(SAFE_SINGLE, value);
+    if (safe && safe[1] === id && count === 1 && index === 1) return rooted(value);
     const match = exact(LEGACY_PRINT, value);
     if (!match || match[1] !== id) return null;
     // Do not reinterpret a wrong numeric slot as a legacy arbitrary suffix.

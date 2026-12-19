@@ -85,6 +85,42 @@ class ReplacementWriterTests(unittest.TestCase):
         return writer.replace_page(self.root, request["request_id"],
                                    approved_manifest_sha256=approved, eligible_ids={self.activity})
 
+    def test_historical_safe_print_is_read_only_compatibility(self):
+        self.setup_activity(2)
+        old = self.entry["pages"][1]["print"]
+        data = (self.root / "public" / old[1:]).read_bytes()
+        activity = "7654321"
+        media = self.root / "public/media" / activity
+        media.mkdir()
+        safe = f"/media/{activity}/print-2-a4-safe-{writer.digest(data)}.png"
+        (media / Path(safe).name).write_bytes(data)
+        entry = {"id": activity, "print": f"/media/{activity}/print-1.png",
+                 "preview": f"/media/{activity}/preview-1.webp", "thumb": f"/media/{activity}/thumb.webp",
+                 "pages": [{"print": f"/media/{activity}/print-1.png", "preview": f"/media/{activity}/preview-1.webp"},
+                           {"print": safe, "preview": f"/media/{activity}/preview-2.webp"}]}
+        # A retired migration is not replacement history and must not stop an
+        # unrelated legitimate replacement. The migrated activity stays ineligible.
+        writer.verify_current_tips([entry], {}, root=self.root, require_all=True)
+        with self.assertRaises(writer.ReplacementError):
+            writer.slot_identity(self.root, self.state, activity, 2, entry["pages"][1], entry["thumb"])
+        with self.assertRaises(reservation.Block):
+            publication.slot_paths(entry)
+        self.catalog.write_bytes(writer.encoded([self.entry, entry]))
+        self.assertEqual(self.execute(self.stage(2))["status"], "COMMITTED_LOCAL_ONLY")
+        self.assertEqual(writer.decode(self.catalog.read_bytes())[1], entry)
+        for invalid in (safe.replace("print-2-", "print-1-"), safe.replace("a4-safe-", ""),
+                        safe.replace(activity, "8765432"), safe + "?x=1"):
+            broken = dict(entry, pages=[entry["pages"][0], dict(entry["pages"][1], print=invalid)])
+            with self.assertRaises(writer.ReplacementError):
+                writer.verify_current_tips([broken], {}, root=self.root, require_all=True)
+        (media / Path(safe).name).write_bytes(b"corrupt")
+        with self.assertRaisesRegex(writer.ReplacementError, "identity mismatch"):
+            writer.verify_current_tips([entry], {}, root=self.root, require_all=True)
+        # Single legacy print migrations used the same content-addressed spelling.
+        single = f"/media/{activity}/print-a4-safe-{writer.digest(data)}.png"
+        (media / Path(single).name).write_bytes(data)
+        writer.verify_current_tips([{"id": activity, "print": single}], {}, root=self.root, require_all=True)
+
     def test_middle_and_repeated_version(self):
         self.setup_activity(3)
         before = self.catalog.read_bytes()

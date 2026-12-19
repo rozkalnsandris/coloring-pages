@@ -232,7 +232,7 @@ def _execute_bound(root, *, expected_binding, expected_plan_sha256,
                     "current stage inventory mismatch")
             require(retained.verify_prefix(root, store, history, token, expected_writer_sha256, production=production) == expected_prefix_sha256,
                     "retained prefix mismatch")
-            writer.verify_current_tips(publication.parse_catalog(old_raw), history, require_all=True)
+            writer.verify_current_tips(publication.parse_catalog(old_raw), history, require_all=True, root=root)
         else:
             require(not history, "single coordinated execution fixture requires empty prior history")
         slots = [writer.slot_identity(root, state, activity, n, page, entry["thumb"], history=history)
