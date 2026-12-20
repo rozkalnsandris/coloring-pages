@@ -119,10 +119,10 @@ Both exact-head source reviews and CI are required; neither this PR nor a local
 fixture pass grants counterpart source write, merge, LIVE or runtime enablement.
 
 Candidate raw source pins for this initial v2 protocol:
-`coloring_pages_replacement_writer.py` = `efd7fa3fb3f48b26af48394c906c176b8d6dbb864862ef8b3f6d049b799927e4`;
-`coloring_pages_replacement_dispatch.py` = `de9c885a4c9cabb548a4dc1dc3191e3f0decf99eace900ac0b631ae25029c771`;
-`coloring_pages_replacement_history_v2.py` = `c8a62ddcca9d0c599b948c35b8a16c632d25f3a8029393c911cb45b0c65272c0`.
+`coloring_pages_replacement_writer.py` = `6b9cebce5b88311be1708424d72608a5d59414e7faf866838581d30739ff3384`;
+`coloring_pages_replacement_dispatch.py` = `cc4c73d18a1d5d25fb6eefabdac2cc5cfc77db3c3636b77962863cad69c119e1`;
+`coloring_pages_replacement_history_v2.py` = `bb21c2b297e0a057cf452c1d3d202bd550752a2e7e36aa1f20486a238c225cc9`.
 Candidate aggregate `source_identity(v2=True)` =
-`d4ebd642f291e415db3193fff573736e758995b9ab4ca77162ec5d5281997731`.
+`b0e00440d091d3f49a56f0c90ac4b6c57c56da3a7a38f7337f8f4205dbe8f7d4`.
 Recompute against the final reviewed commit; these are not an installed-runtime
 pin and must not overwrite v1 or production pins.

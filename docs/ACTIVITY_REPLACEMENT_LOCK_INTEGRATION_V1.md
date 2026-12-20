@@ -88,7 +88,7 @@ not new production modules or a second barrier.
 | Exact counterpart module | Git blob | Raw SHA-256 |
 | --- | --- | --- |
 | `ops/lib/coloring_pages_replacement_reservation_v1.py` | `6cc4597f54ae387eaa1ad4eb87a2037f854dd3bc` | `8312d6917f4330a572ac7a1476d2478324d7b855dc1c102822feca83f1544955` |
-| `ops/lib/coloring_pages_replacement_publication_v1.py` | `1f9eb0771dd35b6dc3197e61d8315335e4cfd61a` | `97e79b7736b0c4a107b7e5bde4ecedb8f267bc53b01c3fa23f3eef99d944cb39` |
+| `ops/lib/coloring_pages_replacement_publication_v1.py` | `9597fa741b314a8deb214615ec4b528afc0aaa06` | `e350e9ace130d722a7938c917edb29ca5365d5117f20db4940a37e4f5a91fe44` |
 
 Interface: `execute_fixture(root, expected_binding=..., expected_plan_sha256=...,
 expected_writer_sha256=..., eligible_ids=...)`. The caller must compute/pin the
