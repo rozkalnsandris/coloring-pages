@@ -121,6 +121,39 @@ class ReplacementWriterTests(unittest.TestCase):
         (media / Path(single).name).write_bytes(data)
         writer.verify_current_tips([{"id": activity, "print": single}], {}, root=self.root, require_all=True)
 
+    def test_historical_single_media_readonly_compatibility(self):
+        self.setup_activity(2)
+        singles = []
+        for activity, role, stem, suffix in (("7654321", "print", "print-a4", "png"),
+                                              ("8765432", "preview", "preview", "webp")):
+            data = (self.root / "public" / self.entry["pages"][0][role][1:]).read_bytes()
+            media = self.root / "public/media" / activity
+            media.mkdir()
+            url = f"/media/{activity}/{stem}-{writer.digest(data)}.{suffix}"
+            path = media / Path(url).name
+            path.write_bytes(data)
+            entry = {"id": activity, "print": f"/media/{activity}/print.png",
+                     "preview": f"/media/{activity}/preview.webp", "thumb": f"/media/{activity}/thumb.webp"}
+            entry[role] = url
+            writer.verify_current_tips([entry], {}, root=self.root, require_all=True)
+            for invalid in (url.replace(activity, "1234567"), url + "?x=1",
+                            url.replace(stem + "-", "unrecognized-"),
+                            url.replace(writer.digest(data), "0"*64)):
+                with self.assertRaises((writer.ReplacementError, FileNotFoundError)):
+                    writer.verify_current_tips([dict(entry, **{role: invalid})], {},
+                                               root=self.root, require_all=True)
+            with self.assertRaises(writer.ReplacementError):
+                writer.verify_current_tips([dict(entry, thumb=f"/media/{activity}/thumb-{'0'*64}.webp")],
+                                           {}, root=self.root, require_all=True)
+            path.write_bytes(b"corrupt")
+            with self.assertRaises(writer.ReplacementError):
+                writer.verify_current_tips([entry], {}, root=self.root, require_all=True)
+            path.write_bytes(data)
+            singles.append(entry)
+        self.catalog.write_bytes(writer.encoded([self.entry, *singles]))
+        self.assertEqual(self.execute(self.stage(2))["status"], "COMMITTED_LOCAL_ONLY")
+        self.assertEqual(writer.decode(self.catalog.read_bytes())[1:], singles)
+
     def test_middle_and_repeated_version(self):
         self.setup_activity(3)
         before = self.catalog.read_bytes()
