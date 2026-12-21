@@ -84,6 +84,8 @@ function syncMetadataFilterUrl() {
   const api = globalThis.AusmalCategoryMetadataFilters;
   if (!api) return;
   const url = api.applyToUrl(new URL(location.href), metadataFilters());
+  if (activeCategoryTopic) url.searchParams.set("topic", activeCategoryTopic);
+  else url.searchParams.delete("topic");
   const next = url.pathname + url.search + url.hash;
   const current = location.pathname + location.search + location.hash;
   if (next !== current) history.pushState(null, "", next);
@@ -123,6 +125,7 @@ function ensureCategoryMetadataFilters() {
   });
   filterPanel.topic.addEventListener("change", () => {
     activeCategoryTopic = filterPanel.topic.value;
+    syncMetadataFilterUrl();
     renderCategoryEntries(categoryEntries, { resetLimit: true });
   });
   metadataReset.addEventListener("click", () => {
@@ -160,11 +163,19 @@ function categoryTopicCandidates(entries) {
 
 function ensureCategoryTopicFilter(entries) {
   const topics = categoryTopicCandidates(entries);
-  const show = categoryTopics.size ? topics.length > 0 : topics.length > 1;
-  const choices = show ? topics : [];
-  if (!choices.some((item) => item.id === activeCategoryTopic)) {
-    activeCategoryTopic = "";
+  const requested = new URLSearchParams(location.search).get("topic");
+  // A translated catalogue can have fewer results or a different top eight.
+  // Keep the requested topic so switching language never shows unrelated cards.
+  const selected = topicRegistry.find((topic) => topic.id === requested);
+  const kind = category === "jahreszeiten" ? "seasonal" : "evergreen";
+  const allowed = categoryTopics.size ? categoryTopics.has(requested) : selected?.kind === kind;
+  activeCategoryTopic = selected && allowed ? selected.id : "";
+  if (activeCategoryTopic && !topics.some((topic) => topic.id === activeCategoryTopic)) {
+    if (!categoryTopics.size && topics.length === MAX_CATEGORY_TOPICS) topics.pop();
+    topics.push(selected);
   }
+  const show = topics.length > 1 || (topics.length === 1 && (categoryTopics.size > 0 || !!activeCategoryTopic));
+  const choices = show ? topics : [];
   // Topic choices and metadata controls are always in one renderer.
   filterPanel?.setTopics(choices, activeCategoryTopic, !show);
   updateMetadataFilterUi();
@@ -325,6 +336,7 @@ loadMoreButton?.addEventListener("click", (event) => {
 
 window.addEventListener("popstate", () => {
   readMetadataFiltersFromUrl();
+  ensureCategoryTopicFilter(categoryEntries);
   renderCategoryEntries(categoryEntries, { resetLimit: true });
 });
 

@@ -614,6 +614,62 @@ def run_case(browser, origin: str, width: int):
         page.close()
 
 
+def check_language_switch(browser, origin):
+    """Serve the generated pages, including their localized JS, without a live catalogue."""
+    import shutil
+    import subprocess
+    import sys
+    import tempfile
+    from urllib.parse import urlsplit
+
+    with tempfile.TemporaryDirectory() as tmp:
+        stage = Path(tmp)
+        for template in ROOT.glob("*.html"):
+            shutil.copyfile(template, stage / template.name)
+        shutil.copytree(ROOT / "js", stage / "js")
+        subprocess.run([sys.executable, ROOT / "tools/build_english.py", stage], check=True)
+
+        def serve(route):
+            path = urlsplit(route.request.url).path
+            if path in ("/tiere", "/en/tiere"):
+                path += ".html"
+            file = (stage / path.lstrip("/")).resolve()
+            if stage in file.parents and file.is_file():
+                route.fulfill(path=file)
+            else:
+                route.continue_()
+
+        catalog = []
+        for entry in CATALOG_FIXTURE[:4]:
+            media = "/media/" + entry["id"] + "/"
+            catalog.append(dict(entry, thumb=media + "thumb.webp", preview=media + "preview.webp",
+                                translations={"en": {"title": "Animal " + entry["id"], "artwork": "shared"}}))
+        page = browser.new_page()
+        try:
+            page.route(origin + "/**", serve)
+            page.route("**/catalog.json", lambda route: route.fulfill(json=catalog))
+            page.route("**/topics.json", lambda route: route.fulfill(json=TOPICS_FIXTURE))
+            page.route("**/media/**", lambda route: route.fulfill(path=ROOT / "assets/favicon.svg"))
+            page.goto(origin + "/tiere?age=3-6#main")
+            topic = page.locator("[data-filter-topic]")
+            topic.select_option("obst")
+            for locale in ("en", "de"):
+                page.locator("[data-language-link]").click()
+                page.wait_for_selector('[data-filter-topic]:enabled option[value="obst"]', state="attached")
+                assert page.locator("html").get_attribute("lang") == locale
+                assert topic.input_value() == "obst" and page.locator("[data-filter-age]").input_value() == "3-6"
+                assert urlsplit(page.url).fragment == "main"
+                assert page.locator("[data-category-gallery] .coloring-card").count() == 2
+                page.wait_for_selector("[data-basket-summary]:enabled")
+                page.evaluate("document.fonts.ready")
+                for width in (320, 390, 768, 1280):
+                    page.set_viewport_size({"width": width, "height": 800})
+                    assert_inside_viewport(page, ".brand, [data-language-link], .basket-summary, .menu-button", width)
+            print("PASS German/English category round trip with topic, age and fragment")
+        finally:
+            page.close()
+
+
 def main():
     from playwright.sync_api import sync_playwright
 
@@ -621,6 +677,7 @@ def main():
         browser = driver.chromium.launch()
         try:
             origin = f"http://127.0.0.1:{port}"
+            check_language_switch(browser, origin)
             for width in WIDTHS:
                 run_case(browser, origin, width)
         finally:

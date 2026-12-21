@@ -46,11 +46,15 @@ export function resolveKitaPackage(definition, catalog) {
           .map((entry) => [entry.id, entry])
       : []
   );
-  const activities = reconciled.ids.map((id, index) => Object.freeze({
-    entry: byId.get(id),
-    instruction: definition.instructions[index],
-    position: index + 1,
-  }));
+  // Missing translations must not shift later instructions onto the wrong activity.
+  const activities = reconciled.ids.map((id) => {
+    const index = definition.activityIds.indexOf(id);
+    return Object.freeze({
+      entry: byId.get(id),
+      instruction: definition.instructions[index],
+      position: index + 1,
+    });
+  });
   const complete =
     reconciled.droppedIds.length === 0 &&
     reconciled.ids.length === definition.activityIds.length &&

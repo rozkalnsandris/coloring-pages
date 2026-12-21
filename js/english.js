@@ -2,6 +2,7 @@
 // unchanged. Every fresh read (including print and ZIP) uses the same view.
 (() => {
   const labels = {
+    "essen-natur": "Food & nature", rettungshunde: "Rescue dogs", seasonal: "Seasons",
     natur: "Nature", alltag: "Everyday life", ausschneiden: "Cut and paste", autos: "Cars",
     babys: "Babies", baufahrzeuge: "Construction vehicles", berufe: "Jobs", blockwelt: "Block world",
     buchstaben: "Letters", deutschland: "Germany", drachen: "Dragons",
@@ -97,5 +98,9 @@
     throw new Error("Unexpected resource");
   }
 
-  globalThis.AusmalEnglish = Object.freeze({ read, localize });
+  function categoryLabel(id) {
+    return Object.hasOwn(labels, id) ? labels[id] : "Coloring pages";
+  }
+
+  globalThis.AusmalEnglish = Object.freeze({ read, localize, categoryLabel });
 })();

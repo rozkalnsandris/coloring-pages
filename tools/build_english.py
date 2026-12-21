@@ -101,7 +101,7 @@ def english_js(name, source):
         source = source.replace('`detail.html?', '`/en/detail.html?')
     if name == "detail.js":
         source = source.replace('DETAIL_CATEGORY_LABELS[entry.category] || entry.category',
-                                'DETAIL_CATEGORY_LABELS[entry.category] || (entry.category === "natur" ? "Nature" : "Coloring pages")')
+                                'AusmalEnglish.categoryLabel(entry.category)')
     if name == "print-basket-storage.mjs":
         source = source.replace('"ausmalwiese-print-basket-v1"', '"ausmalwiese-print-basket-en-v1"')
     if name == "print.js":

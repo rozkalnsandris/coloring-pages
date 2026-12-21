@@ -13,7 +13,7 @@ const pages = suffix => [1, 2].map(n => ({
   print: base + "print-" + n + suffix + ".png",
 }));
 const en = { title: "Count the apples", thumb: base + "thumb-" + hash + ".webp", pages: pages("-" + hash) };
-const source = { id, title: "Äpfel zählen", thumb: base + "thumb.webp", pages: pages(""), translations: { en } };
+const source = { id, category: "essen-natur", title: "Äpfel zählen", thumb: base + "thumb.webp", pages: pages(""), translations: { en } };
 const early = JSON.stringify(source);
 const single = { id, title: "Apfel", thumb: base + "thumb.webp", preview: base + "preview.webp", print: base + "print.png" };
 const origin = "https://ausmalwiese.de";
@@ -75,6 +75,7 @@ async function run(path, rows) {
 }
 const detail = await run("detail", [source]);
 assert.equal(detail.element("[data-detail-title]").textContent, en.title);
+assert.equal(detail.element("[data-detail-category]").textContent, "Food & nature");
 assert.equal(detail.element("[data-detail-preview]").src, en.pages[1].preview);
 assert.equal(detail.element("[data-action-png]").href, en.pages[1].print);
 assert.equal(detail.element("[data-action-print]").href, "print.html?id=" + id);
@@ -100,3 +101,28 @@ for (const prefix of ["", "/en"]) {
   link.click();
   assert.equal(link.href, origin + prefix + "/detail.html?id=1234567&page=2&topic=herbst&age=3-6#neu");
 }
+
+// Translating only part of a pack must not renumber the remaining worksheets.
+const { getKitaPackage, resolveKitaPackage } = await import(pathToFileURL(resolve("en/js/kita-packages.mjs")));
+const autumn = getKitaPackage("herbst");
+const acornId = autumn.activityIds[4];
+const partial = resolveKitaPackage(autumn, [{
+  id: acornId, title: "Acorn", print: "/media/" + acornId + "/print.png",
+}]);
+assert.equal(partial.complete, false);
+assert.equal(partial.activities[0].position, 5);
+assert.match(partial.activities[0].instruction, /assemble the acorn/);
+
+const categories = await read({
+  url: origin + "/categories.json",
+  json: async () => ({ categories: [{ id: "essen-natur", label: "Essen & Natur" }] }),
+});
+assert.equal(categories.categories[0].label, "Food & nature");
+
+// Only a matching, complete translation may replace an initial title.
+const shared = { ...single, id: "0254850", thumb: "/media/0254850/thumb.webp",
+  preview: "/media/0254850/preview.webp", print: "/media/0254850/print.png" };
+assert.equal(localize(shared).title, "Dachshund");
+assert.equal(localize({ ...shared, translations: { en: null } }), null);
+assert.equal(localize({ ...shared, category: "lernen" }), null);
+assert.equal(localize({ ...shared, topics: ["zahlen-lernen"] }), null);
