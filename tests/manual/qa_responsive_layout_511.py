@@ -653,11 +653,13 @@ def check_language_switch(browser, origin):
             page.goto(origin + "/tiere?age=3-6#main")
             topic = page.locator("[data-filter-topic]")
             topic.select_option("obst")
+            assert urlsplit(page.url).query == "age=3-6"
             for locale in ("en", "de"):
                 page.locator("[data-language-link]").click()
                 page.wait_for_selector('[data-filter-topic]:enabled option[value="obst"]', state="attached")
                 assert page.locator("html").get_attribute("lang") == locale
                 assert topic.input_value() == "obst" and page.locator("[data-filter-age]").input_value() == "3-6"
+                assert urlsplit(page.url).query == "age=3-6"
                 assert urlsplit(page.url).fragment == "main"
                 assert page.locator("[data-category-gallery] .coloring-card").count() == 2
                 page.wait_for_selector("[data-basket-summary]:enabled")
@@ -665,6 +667,10 @@ def check_language_switch(browser, origin):
                 for width in (320, 390, 768, 1280):
                     page.set_viewport_size({"width": width, "height": 800})
                     assert_inside_viewport(page, ".brand, [data-language-link], .basket-summary, .menu-button", width)
+            page.reload()
+            page.wait_for_selector('[data-filter-topic]:enabled option[value="obst"]', state="attached")
+            assert topic.input_value() == ""
+            assert page.locator("[data-filter-age]").input_value() == "3-6"
             print("PASS German/English category round trip with topic, age and fragment")
         finally:
             page.close()
