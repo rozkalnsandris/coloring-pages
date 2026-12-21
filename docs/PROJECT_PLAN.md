@@ -21,11 +21,19 @@ opening a partial English catalogue cannot prune a German collection.
 ### Content before release
 
 The public catalogue observed on 2026-12-21 had 646 German entries and no
-English variants. The initial 495 English titles in `js/english-titles.js`
-are candidates for sharing the original artwork, selected from IDs and metadata.
-Verify the artwork for embedded German text before release. Remove any doubtful
-ID. The remaining 151 entries include worksheets, letters, counting, calendar
-pages and sets. Review each and provide separate English images where needed.
+English variants. The public preview review identified 589 activities suitable
+for English, including 94 additional titles in `js/english-titles.js`. For those
+94 the category, counting topic status, sheet count and unversioned preview
+paths must match the review. The three complete sets are `9876845` (2 sheets),
+`2554983` (5) and `kuerbis-gesicht-001` (2). Recheck changed artwork before reuse.
+
+Keep 56 activities out until English artwork is available. The Y worksheet
+(`6338788`) also needs a spelling review. The autumn pack lacks an English H
+worksheet (`1481910`). Keep the original positions of the other four activities.
+Preview review does not certify print files. The legacy `lapsa-003` print path
+uses `print-a4-<hash>.png`, outside the accepted media grammar. Keep it
+unavailable until its print source is resolved. No production files were changed.
+
 The optional runtime catalogue field takes precedence over that initial list.
 New translations belong to the runtime record and require no application rebuild.
 

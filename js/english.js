@@ -24,6 +24,25 @@
   // The runtime catalogue can override any initial title or withdraw it with null.
   const pictures = globalThis.AusmalEnglishTitles;
 
+  function sharedTitle(entry, hasPages, count) {
+    if (!Object.hasOwn(pictures, entry.id)) return null;
+    const item = pictures[entry.id];
+    const counting = Array.isArray(entry.topics) && entry.topics.includes("zahlen-lernen");
+    if (typeof item === "string") {
+      if (hasPages || counting || ["alphabet", "lernen"].includes(entry.category)) return null;
+      return item;
+    }
+    if (entry.category !== item.category || counting !== Boolean(item.counting) ||
+        hasPages !== Boolean(item.pages) || count !== (item.pages ?? 1)) return null;
+
+    // These sheets were reviewed at their unversioned preview paths. Replacements
+    // need a new review or an explicit catalogue translation.
+    const sheets = hasPages ? entry.pages : [entry];
+    const base = "/media/" + entry.id + "/preview";
+    return sheets.every((sheet, i) =>
+      sheet?.preview === base + (hasPages ? "-" + (i + 1) : "") + ".webp") ? item.title : null;
+  }
+
   function localize(entry) {
     const id = entry?.id;
     if (typeof id !== "string" || id.length > 80 || /[\r\n]/.test(id) || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) return null;
@@ -31,9 +50,8 @@
     const count = hasPages ? entry.pages?.length : 1;
     if (hasPages && (!Array.isArray(entry.pages) || !count || count > 12)) return null;
     let en = entry.translations?.en;
-    if (!Object.hasOwn(entry.translations ?? {}, "en") && Object.hasOwn(pictures, id) && !hasPages &&
-        !["alphabet", "lernen"].includes(entry.category) && !(Array.isArray(entry.topics) && entry.topics.includes("zahlen-lernen"))) {
-      en = { title: pictures[id], artwork: "shared" };
+    if (!Object.hasOwn(entry.translations ?? {}, "en")) {
+      en = { title: sharedTitle(entry, hasPages, count), artwork: "shared" };
     }
     if (typeof en?.title !== "string" || !en.title.trim()) return null;
 

@@ -48,13 +48,13 @@ function node() {
     getContext() { return { clearRect() {}, drawImage() {} }; },
   };
 }
-async function run(path, rows) {
+async function run(path, rows, activityId = id) {
   const elements = new Map();
   const element = key => {
     if (!elements.has(key)) elements.set(key, node());
     return elements.get(key);
   };
-  const location = new URL("/en/" + path + ".html?id=" + id + "&page=2", origin);
+  const location = new URL("/en/" + path + ".html?id=" + activityId + "&page=2", origin);
   const loaded = [];
   const context = {
     ...ctx, location, window: { location }, document: {
@@ -91,15 +91,16 @@ assert.equal((await run("print", [single])).loaded.length, 0);
 for (const prefix of ["", "/en"]) {
   const link = node();
   link.href = origin + prefix + "/detail.html";
-  const location = new URL(origin + "/detail.html?id=1234567&page=1&topic=herbst#neu");
+  const from = prefix ? "" : "/en";
+  const location = new URL(origin + from + "/detail.html?id=2554983&page=1&topic=blockwelt#neu");
   runInNewContext(file("js/language.js"), {
     URL, location, window: node(), document: { ...node(),
-      querySelector: key => key === "[data-language-link]" ? link : { dataset: { pageIndex: "1" } },
+      querySelector: key => key === "[data-language-link]" ? link : { dataset: { pageIndex: "4" } },
     },
   });
   location.searchParams.set("age", "3-6");
   link.click();
-  assert.equal(link.href, origin + prefix + "/detail.html?id=1234567&page=2&topic=herbst&age=3-6#neu");
+  assert.equal(link.href, origin + prefix + "/detail.html?id=2554983&page=5&topic=blockwelt&age=3-6#neu");
 }
 
 // Translating only part of a pack must not renumber the remaining worksheets.
@@ -126,3 +127,63 @@ assert.equal(localize(shared).title, "Dachshund");
 assert.equal(localize({ ...shared, translations: { en: null } }), null);
 assert.equal(localize({ ...shared, category: "lernen" }), null);
 assert.equal(localize({ ...shared, topics: ["zahlen-lernen"] }), null);
+
+// Use public path shapes without fetching images. Only reviewed activities may
+// reuse the German worksheet or the complete set of pages.
+function fixture(id, category, count = 1, topics = []) {
+  const dir = "/media/" + id + "/";
+  const sheets = Array.from({ length: count }, (_, i) => {
+    const suffix = count === 1 ? "" : "-" + (i + 1);
+    return {
+      preview: dir + "preview" + suffix + ".webp",
+      print: dir + "print" + suffix + "-a4-safe-" + hash + ".png",
+    };
+  });
+  const row = { id, title: "Test", category, topics, thumb: dir + "thumb.webp", ...sheets[0] };
+  return count === 1 ? row : { ...row, pages: sheets };
+}
+
+const leaves = fixture("8611574", "jahreszeiten", 1, ["zahlen-lernen"]);
+assert.equal(localize(leaves).title, "Count the leaves");
+assert.equal(localize({ ...leaves, topics: [] }), null);
+assert.equal(localize({ ...leaves, category: "alphabet" }), null);
+assert.equal(localize({ ...leaves, preview: leaves.preview.replace(".webp", "-" + hash + ".webp") }), null);
+assert.equal(localize({ ...leaves, translations: { en: null } }), null);
+assert.equal(localize({ ...leaves, translations: { en: { title: "Leaves", artwork: "shared" } } }).title, "Leaves");
+assert.equal(localize(fixture("9372381", "alphabet")).title, "C is for clown and computer");
+assert.equal(localize(fixture("6338788", "alphabet")), null);
+assert.equal(localize(fixture("6828876", "lernen", 3, ["zahlen-lernen"])), null);
+assert.equal(localize(fixture("cp-000008", "alphabet")), null);
+
+for (const [activityId, category, size, title] of [
+  ["9876845", "tiere", 2, "Cut and paste an owl"],
+  ["2554983", "figuren", 5, "Block world adventures – 5 coloring pages"],
+  ["kuerbis-gesicht-001", "lernen", 2, "Cut and paste a pumpkin face"],
+]) {
+  const row = fixture(activityId, category, size);
+  const collection = await read(response([row]));
+  assert.equal(collection[0].title, title);
+  const urls = row.pages.map(p => p.print);
+  assert.deepEqual(basket.expandBasketForExport([activityId], collection).map(p => p.printUrl), urls);
+  const page = await run("detail", [row], activityId);
+  assert.equal(page.element("[data-detail-preview]").src, row.pages[1].preview);
+  assert.equal(page.element("[data-detail-preview]").alt, "Preview of " + title + ", page 2");
+  assert.equal(page.element("[data-action-png]").href, urls[1]);
+  const printed = await run("print", [row], activityId);
+  assert.deepEqual(printed.loaded.filter(url => url.endsWith(".png")), urls);
+  assert.equal(localize(fixture(activityId, category)), null);
+  assert.equal(localize(fixture(activityId, category, size + 1)), null);
+  assert.equal(localize({ ...row, pages: row.pages.slice(1) }), null);
+  assert.equal(localize({ ...row, pages: [...row.pages].reverse() }), null);
+  assert.equal(localize({ ...row, translations: { en: { title } } }), null);
+  assert.equal(localize({ ...row, translations: { en: null } }), null);
+}
+
+const autumnRows = await read(response([
+  fixture("7297970", "jahreszeiten"), leaves, fixture("4089571", "lernen"),
+  fixture("1481910", "alphabet"), fixture("2472924", "lernen"),
+]));
+const pack = resolveKitaPackage(autumn, autumnRows);
+assert.equal(pack.complete, false);
+assert.deepEqual(pack.activities.map(a => a.position), [1, 2, 3, 5]);
+assert.deepEqual(pack.missingIds, ["1481910"]);
