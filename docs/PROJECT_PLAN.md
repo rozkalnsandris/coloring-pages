@@ -8,6 +8,55 @@ Build a simple, fast, mobile-first coloring-page website whose primary journey i
 
 Canonical hostname in application source: `https://ausmalwiese.de/`. The legacy `coloring.rozkalns.net` redirect is separately owner-gated; actual routing and availability require fresh LIVE verification.
 
+## English alongside German
+
+Keep the German routes stable. English uses the same routes under `/en/`.
+One image builds both sets of public pages from the German templates and
+`tools/en.json`. Update the matching full strings when changing visible copy.
+The language link targets the corresponding page, including detail ID, selected
+sheet, current filters and fragment. There is no automatic browser-language
+redirect. The print collection has separate per-tab storage per language so
+opening a partial English catalogue cannot prune a German collection.
+
+### Content before release
+
+The public catalogue observed on 2026-12-21 had 646 German entries and no
+English variants. The initial 495 English titles in `js/english-titles.js`
+are candidates for sharing the original artwork, selected from IDs and metadata.
+Verify the artwork for embedded German text before release. Remove any doubtful
+ID. The remaining 151 entries include worksheets, letters, counting, calendar
+pages and sets. Review each and provide separate English images where needed.
+The optional runtime catalogue field takes precedence over that initial list.
+New translations belong to the runtime record and require no application rebuild.
+
+- For an approved language-independent image use
+  `"translations": {"en": {"title": "Dachshund", "artwork": "shared"}}`.
+- For artwork containing words supply `translations.en.title`, a distinct
+  `thumb` and distinct `preview` and `print` paths under the same media ID.
+  For a set supply a distinct thumbnail and ordered `pages` with one complete
+  preview/print pair per original sheet. Use published, versioned media paths
+  and full A4 originals. Review letter associations and instructions in English.
+  A partial set is unavailable. An explicit `en: null` withdraws a translation.
+- Before enabling publication, coordinate the importer, ADMIN and replacement
+  writers to preserve variants, invalidate stale pairs when art changes and
+  publish the English files before their catalogue entry. This consumer change
+  does not alter those writers, upload artwork or change the live catalogue.
+  Check mobile and desktop switching, print and ZIP against the staged files.
+  Review the translated legal copy and verify indexable routes before launch.
+
+### Later, separate English domain
+
+Keep a single publication source and the same activity IDs on both hosts.
+After explicit domain approval, configure the English origin, use absolute
+cross-host switch links and reciprocal alternate URLs, update canonicals,
+sitemap and print QR destinations, then permanently redirect each old English
+URL to its equivalent with the same query. Check both directions before
+cutover. No domain, DNS, Cloudflare or redirect changes between hosts now.
+
+References: [Google localized pages](https://developers.google.com/search/docs/specialty/international/localized-versions),
+[W3C language links](https://www.w3.org/International/questions/qa-site-conneg)
+and [Hugo community discussion about remaining on the same page](https://discourse.gohugo.io/t/changing-languages-and-remaining-on-the-same-page/44031).
+
 ## Technology
 
 V1 remains intentionally small:

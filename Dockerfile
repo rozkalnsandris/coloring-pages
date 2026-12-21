@@ -26,7 +26,6 @@ RUN chmod 0555 /usr/local/bin/coloring-pages-import /usr/local/bin/coloring-page
     && python3 -c 'from PIL import ImageFont; ImageFont.load_default(size=24)' \
     && python3 -c 'import importlib.machinery, importlib.util; p="/usr/local/bin/coloring-pages-print-master"; l=importlib.machinery.SourceFileLoader("cp_print_master", p); s=importlib.util.spec_from_loader(l.name, l); m=importlib.util.module_from_spec(s); l.exec_module(m); assert m.TARGET_SIZE == (2480, 3508); assert m.OUTER_WHITE_BORDER == 1; assert m.PRINT_SAFE_MARGIN_PX == 177; assert m.PNG_COMPRESS_LEVEL == 6' \
     && /usr/local/bin/coloring-pages-legacy-id-compat --aliases /usr/local/share/coloring-pages/legacy-id-aliases.json --render-nginx > /etc/nginx/legacy-id-aliases.conf
-USER 101
 
 COPY deploy/nginx.conf /etc/nginx/nginx.conf
 COPY index.html detail.html print.html /usr/share/nginx/html/
@@ -39,5 +38,10 @@ COPY css /usr/share/nginx/html/css
 COPY js /usr/share/nginx/html/js
 COPY metadata/legacy-id-aliases.json /usr/share/nginx/html/legacy-id-aliases.json
 COPY assets /usr/share/nginx/html/assets
+
+# Render both locales from the same public templates, without runtime writes.
+COPY tools/build_english.py tools/en.json /usr/local/share/coloring-pages/
+RUN python3 /usr/local/share/coloring-pages/build_english.py /usr/share/nginx/html
+USER 101
 
 EXPOSE 8080
