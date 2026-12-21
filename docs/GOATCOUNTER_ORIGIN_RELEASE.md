@@ -16,14 +16,15 @@ recipe revision. The ARM64 proof checks the selected index against the current
 `:production` tag and verifies the platform manifest
 and image labels. Pointer drift stops the proof.
 
-PR #682 refreshes the baseline from the successful
-[SIMPLE-DEPLOY run 50493636113](https://github.com/rozkalnsandris/coloring-pages/actions/runs/50493636113).
-Its [build and promotion log](https://github.com/rozkalnsandris/coloring-pages/actions/runs/50493636113/job/155801616364)
+PR #682 uses the [production package](https://github.com/rozkalnsandris/coloring-pages/pkgs/container/coloring-pages/1807506436?tag=production)
+published by a manual `workflow_dispatch` in
+[SIMPLE-DEPLOY run 50640230390](https://github.com/rozkalnsandris/coloring-pages/actions/runs/50640230390).
+Its [build and promotion log](https://github.com/rozkalnsandris/coloring-pages/actions/runs/50640230390/job/156258591825)
 records the following values together.
 
-- Application source `12319c6333bd68ec77e261b69f7bcb22fa0d345a`
-- OCI index promoted to `:production` `sha256:0ed8e536366995236652b99324e4d78cb6962b8eb5f5c941af1565eac34fcaaf`
-- Exported `linux/arm64` manifest `sha256:d4569a7d5cceb1d64e037a4c5eaa583d7edabec7587c561d1df492b14a6ce3b2`
+- Application source `56cd48f15f10a67864ce911d7f05fe23cad1fe22`
+- OCI index promoted to `:production` `sha256:79df6bbaaadbd9cb8d0db5d08432569675d4139f0b6ece5bb86aebf268c04ef4`
+- Exported `linux/arm64` manifest `sha256:0bddd55efa0f46770168ddb5fccdac6d9d4d50114a33d2d2540c872f1a0cf566`
 
 This refresh changes only the candidate selection and its documentation.
 The origin recipe remains at `bca36e1ef516e370e880c44b3c27785e82f0d9e0`.
