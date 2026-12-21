@@ -99,6 +99,13 @@ def english_js(name, source):
         source = source.replace("/detail.html?id=", "/en/detail.html?id=")
         # Cards rendered on a nested preschool page also need a rooted link.
         source = source.replace('`detail.html?', '`/en/detail.html?')
+    if name in ("app.js", "category.js", "calendar.js"):
+        # Keep the original topic membership even when the displayed title changes.
+        topic_text = ('String(entry.title || "") + " " + String(entry.character || "")'
+                      if name == "calendar.js" else '`${entry?.title || ""} ${entry?.character || ""}`')
+        if source.count(topic_text) != 1:
+            raise ValueError(f"Check legacy topic matching in {name}")
+        source = source.replace(topic_text, "entry.legacyTopicText")
     if name == "detail.js":
         source = source.replace('DETAIL_CATEGORY_LABELS[entry.category] || entry.category',
                                 'AusmalEnglish.categoryLabel(entry.category)')

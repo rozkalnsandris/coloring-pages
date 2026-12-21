@@ -616,6 +616,7 @@ def run_case(browser, origin: str, width: int):
 
 def check_language_switch(browser, origin):
     """Serve the generated pages, including their localized JS, without a live catalogue."""
+    import copy
     import shutil
     import subprocess
     import sys
@@ -640,15 +641,22 @@ def check_language_switch(browser, origin):
                 route.continue_()
 
         catalog = []
-        for entry in CATALOG_FIXTURE[:4]:
+        for entry in CATALOG_FIXTURE:
             media = "/media/" + entry["id"] + "/"
             catalog.append(dict(entry, thumb=media + "thumb.webp", preview=media + "preview.webp",
                                 translations={"en": {"title": "Animal " + entry["id"], "artwork": "shared"}}))
+        # Only the last record relies on German keywords. Explicit topics win.
+        catalog[0]["title"] = "Apfel aus Deutschland"
+        catalog[-1].pop("topics")
+        catalog[-1]["title"] = "Igel mit Apfel"
+        catalog[-1]["translations"]["en"]["title"] = "Hedgehog with an apple"
+        topics = copy.deepcopy(TOPICS_FIXTURE)
+        topics["topics"][1]["legacy_terms"] = ["apfel"]
         page = browser.new_page()
         try:
             page.route(origin + "/**", serve)
             page.route("**/catalog.json", lambda route: route.fulfill(json=catalog))
-            page.route("**/topics.json", lambda route: route.fulfill(json=TOPICS_FIXTURE))
+            page.route("**/topics.json", lambda route: route.fulfill(json=topics))
             page.route("**/media/**", lambda route: route.fulfill(path=ROOT / "assets/favicon.svg"))
             page.goto(origin + "/tiere?age=3-6#main")
             topic = page.locator("[data-filter-topic]")
@@ -661,7 +669,9 @@ def check_language_switch(browser, origin):
                 assert topic.input_value() == "obst" and page.locator("[data-filter-age]").input_value() == "3-6"
                 assert urlsplit(page.url).query == "age=3-6"
                 assert urlsplit(page.url).fragment == "main"
-                assert page.locator("[data-category-gallery] .coloring-card").count() == 2
+                titles = page.locator("[data-category-gallery] .coloring-card h3").all_text_contents()
+                assert len(titles) == 3
+                assert ("Hedgehog with an apple" if locale == "en" else "Igel mit Apfel") in titles
                 page.wait_for_selector("[data-basket-summary]:enabled")
                 page.evaluate("document.fonts.ready")
                 for width in (320, 390, 768, 1280):

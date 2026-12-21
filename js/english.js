@@ -51,6 +51,10 @@
       ...entry, language: "en", title: en.title.trim(), character: en.character || "",
       thumb: root(source.thumb), preview: source.preview, print: source.print,
     };
+    // Older entries use German registry terms to infer topics before display.
+    if (!Array.isArray(entry.topics)) {
+      record.legacyTopicText = `${entry.title || ""} ${entry.character || ""}`;
+    }
     if (hasPages) {
       const pages = media.indexedPages({ id, pages: source.pages });
       if (pages.length !== count) return null;
