@@ -111,16 +111,22 @@ class KitaTests(unittest.TestCase):
         self.assertIn('Ohne JavaScript bleibt diese Beispielauswahl sichtbar.', html)
         self.assertIn('data-action-print', (ROOT / 'detail.html').read_text(encoding='utf-8'))
 
-    def test_kita_trailing_slash_redirect_is_relative_and_query_preserving(self):
+    def test_slash_redirects_are_relative_and_query_preserving(self):
         nginx = (ROOT / 'deploy/nginx.conf').read_text()
-        redirect = nginx.split('location = /kita/ {', 1)[1].split('}', 1)[0]
-        self.assertIn('absolute_redirect off;', redirect)
-        self.assertIn('return 308 /kita$is_args$args;', redirect)
-        package_redirect = nginx.split('location = /kita/herbst/ {', 1)[1].split('}', 1)[0]
-        self.assertIn('absolute_redirect off;', package_redirect)
-        self.assertIn('return 308 /kita/herbst$is_args$args;', package_redirect)
-        # Keep this setting local to the two Kita slash routes.
-        self.assertEqual(nginx.count('absolute_redirect off;'), 2)
+        redirects = {
+            '/kita/': '/kita',
+            '/kita/herbst/': '/kita/herbst',
+            '/en': '/en/',
+        }
+        for path, target in redirects.items():
+            with self.subTest(path=path):
+                marker = f'location = {path} {{'
+                self.assertEqual(nginx.count(marker), 1)
+                block = nginx.split(marker, 1)[1].split('}', 1)[0]
+                self.assertIn('absolute_redirect off;', block)
+                self.assertIn(f'return 308 {target}$is_args$args;', block)
+        # Relative redirects must remain local to the routes checked above.
+        self.assertEqual(nginx.count('absolute_redirect off;'), len(redirects))
 
     def run_controller(self, catalog, campaign='dortmund-01', ok=True):
         if not shutil.which('node'):
