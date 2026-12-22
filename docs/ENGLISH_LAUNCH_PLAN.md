@@ -11,6 +11,11 @@ kept out, hero illustration kept as is (owner decision 2026-12-22).
 
 ## Gate 0 — Owner decisions before any LIVE step
 
+ACCEPTED by the owner on 2026-12-22: the interim replacement rule (item 1),
+the launch order host-gates-first (item 2), and the owner performs the
+physical QR scan (item 3). Gate 0 is closed; steps 1–4 still each need
+their own owner go-ahead before any LIVE or host mutation.
+
 1. Accept the interim replacement rule: until preview-bound invalidation
    exists for the 495 shared-title activities, every artwork replacement in
    ADMIN is checked manually against the English list before publication
