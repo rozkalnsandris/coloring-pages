@@ -134,11 +134,16 @@
   if (choice) hideDecision();
   else showDecision();
 
-  const KITA_PATHS = new Set(["/kita", "/kita/herbst"]);
+  const KITA_PATHS = new Set(["/kita", "/kita/herbst", "/en/kita", "/en/kita/herbst"]);
+  const HOME_PATHS = new Map([
+    ["/", "/"], ["/index.html", "/"],
+    ["/en/", "/en/"], ["/en/index.html", "/en/"],
+  ]);
 
   window.GoatCounterSimple = {
-    home() {
-      track("/");
+    home(path = "/") {
+      if (!HOME_PATHS.has(path)) return;
+      track(HOME_PATHS.get(path));
     },
     detail(id) {
       if (typeof id !== "string" || !/^[0-9]{7}$/.test(id)) return;
@@ -150,8 +155,8 @@
     },
   };
 
-  if (location.pathname === "/" || location.pathname === "/index.html") {
-    window.GoatCounterSimple.home();
+  if (HOME_PATHS.has(location.pathname)) {
+    window.GoatCounterSimple.home(location.pathname);
   } else if (KITA_PATHS.has(location.pathname)) {
     window.GoatCounterSimple.kita(location.pathname);
   }

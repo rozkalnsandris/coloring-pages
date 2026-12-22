@@ -126,6 +126,7 @@ def english_js(name, source):
         source = source.replace('"ausmalwiese-print-basket-v1"', '"ausmalwiese-print-basket-en-v1"')
     if name == "print.js":
         source = source.replace('"assets/', '"/assets/').replace(">Noch mehr Ausmalbilder?<", ">More coloring pages?<")
+        source = source.replace(">ausmalwiese.de<", ">ausmalwiese.de/en/<")
     return source
 
 

@@ -15,7 +15,8 @@ HELPER = ROOT / "tools" / "coloring-pages-sitemap"
 ORIGIN = "https://ausmalwiese.de"
 CATEGORY_ROUTES = ("tiere", "fahrzeuge", "alphabet", "lernen", "figuren", "jahreszeiten", "essen-natur")
 PILOT_TOPIC_ROUTES = ("herbst",)
-STATIC_URLS = [f"{ORIGIN}/", f"{ORIGIN}/kita", *(f"{ORIGIN}/{route}" for route in CATEGORY_ROUTES), *(f"{ORIGIN}/{route}" for route in PILOT_TOPIC_ROUTES), f"{ORIGIN}/kalender.html"]
+STATIC_PATHS = ["/", "/kita", *(f"/{route}" for route in CATEGORY_ROUTES), *(f"/{route}" for route in PILOT_TOPIC_ROUTES), "/kalender.html"]
+STATIC_URLS = [f"{ORIGIN}{prefix}{path}" for prefix in ("", "/en") for path in STATIC_PATHS]
 
 
 def entry(activity_id):
@@ -92,6 +93,24 @@ class SitemapGeneratorTests(unittest.TestCase):
             ],
         )
         self.assertNotIn("<lastmod>", result.stdout)
+
+    def test_english_detail_url_only_with_published_translation(self):
+        translated = entry("9912254")
+        translated["translations"] = {"en": {"title": "Fox", "artwork": "shared"}}
+        withdrawn = entry("1234567")
+        withdrawn["translations"] = {"en": None}
+        result = self.invoke([translated, withdrawn, entry("abc-123")])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            sitemap_urls(result.stdout),
+            [
+                *STATIC_URLS,
+                f"{ORIGIN}/detail.html?id=1234567",
+                f"{ORIGIN}/detail.html?id=9912254",
+                f"{ORIGIN}/en/detail.html?id=9912254",
+                f"{ORIGIN}/detail.html?id=abc-123",
+            ],
+        )
 
     def test_exact_catalogue_snapshot_hash_accepts_current_bytes(self):
         catalog = [entry("9912254"), entry("1234567")]

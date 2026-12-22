@@ -50,6 +50,17 @@ class CanonicalDomainSourceTests(unittest.TestCase):
                 f"{NEW}/essen-natur",
                 f"{NEW}/herbst",
                 f"{NEW}/kalender.html",
+                f"{NEW}/en/",
+                f"{NEW}/en/kita",
+                f"{NEW}/en/tiere",
+                f"{NEW}/en/fahrzeuge",
+                f"{NEW}/en/alphabet",
+                f"{NEW}/en/lernen",
+                f"{NEW}/en/figuren",
+                f"{NEW}/en/jahreszeiten",
+                f"{NEW}/en/essen-natur",
+                f"{NEW}/en/herbst",
+                f"{NEW}/en/kalender.html",
             ],
         )
         generator = read("tools/coloring-pages-sitemap")

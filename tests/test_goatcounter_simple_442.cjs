@@ -115,7 +115,7 @@ function mount({choice="", pathname="/", search="", hostname="ausmalwiese.de", p
   const x=mount({choice:"granted",search:"?utm_source=instagram&utm_medium=social&utm_campaign=story&utm_campaign=private&token=secret"});
   assert.deepEqual(x.sent(),{p:"/"});
 }
-for (const pathname of ["/kita","/kita/herbst"]) {
+for (const pathname of ["/kita","/kita/herbst","/en/kita","/en/kita/herbst"]) {
   const x=mount({pathname,search:"?private=redacted"});
   assert.equal(x.requests.length,0);
   x.allow.click();
@@ -199,5 +199,9 @@ for (const options of [{frame:true},{prerender:true},{hostname:"preview.ausmalwi
   x.allow.click();
   assert.equal(x.cookieWrites.at(-1),"__Host-aw-analytics-optout=; Path=/; Secure; SameSite=Lax; Max-Age=0");
   assert.equal(x.requests.length,0);
+}
+for (const [pathname, tracked] of [["/en/","/en/"],["/en/index.html","/en/"]]) {
+  const x=mount({choice:"granted",pathname,search:"?private=redacted"});
+  assert.deepEqual(x.sent(),{p:tracked});
 }
 console.log("goatcounter-simple #442 page-only consent and opt-out bridge: PASS");

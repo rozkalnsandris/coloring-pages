@@ -18,6 +18,7 @@ const CAMPAIGN_EVENTS = new Set(["landing", "catalog", "detail", "print"]);
 // One shared QR URL for all printed sheets. No page/user identifiers or open redirects.
 const PRINT_QR_HOST = "ausmalwiese.de";
 const PRINT_QR_DESTINATION = "https://ausmalwiese.de/";
+const PRINT_QR_DESTINATION_EN = "https://ausmalwiese.de/en/";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -29,11 +30,11 @@ function json(data, status = 200) {
     },
   });
 }
-function printQrRedirect() {
+function printQrRedirect(destination = PRINT_QR_DESTINATION) {
   return new Response(null, {
     status: 302,
     headers: {
-      "location": PRINT_QR_DESTINATION,
+      "location": destination,
       "cache-control": "no-store, max-age=0",
       "referrer-policy": "no-referrer",
       "x-robots-tag": "noindex, nofollow",
@@ -48,7 +49,7 @@ function qrPrefetchOrVerifiedBot(request) {
   return /\bprefetch\b/i.test(purpose) || request.cf?.botManagement?.verifiedBot === true;
 }
 
-async function printQrVisit(env, request) {
+async function printQrVisit(env, request, destination) {
   // Let a person reach home even if analytics is temporarily unavailable.
   if (!qrPrefetchOrVerifiedBot(request)) {
     try {
@@ -61,7 +62,7 @@ async function printQrVisit(env, request) {
       // Count unavailable; don't block the QR link or leak database details.
     }
   }
-  return printQrRedirect();
+  return printQrRedirect(destination);
 }
 
 const LEGACY_PERSONALIZED_RETIRED_ERROR = "legacy_personalized_api_retired";
@@ -704,9 +705,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
-    if (path === "/q" && url.hostname === PRINT_QR_HOST) {
-      if (request.method === "GET") return printQrVisit(env, request);
-      if (request.method === "HEAD") return printQrRedirect();
+    if ((path === "/q" || path === "/en/q") && url.hostname === PRINT_QR_HOST) {
+      const destination = path === "/en/q" ? PRINT_QR_DESTINATION_EN : PRINT_QR_DESTINATION;
+      if (request.method === "GET") return printQrVisit(env, request, destination);
+      if (request.method === "HEAD") return printQrRedirect(destination);
       return new Response(null, {status:405, headers:{"allow":"GET, HEAD","cache-control":"no-store"}});
     }
     if (request.method==="POST" && path==="/api/stats/like-aggregate") return recordAggregateLike(env,request);

@@ -607,6 +607,8 @@
   "Als ZIP speichern": "Save ZIP",
   "← Zur Malvorlage": "← Back to coloring page",
   "Einfach scannen!": "Scan here!",
+  "assets/ausmalwiese-qr-dots.svg?v=75b511627ba4d760": "/assets/ausmalwiese-qr-dots-en.svg?v=236002ea7219757a",
+  "QR-Code: https://ausmalwiese.de/q": "QR code: https://ausmalwiese.de/en/q",
   "A4-Druckseite ${index + 1} von ${images.length}": "A4 page ${index + 1} of ${images.length}",
   "Keine Malvorlage ausgewählt.": "No coloring page selected.",
   "Wähle zuerst eine Malvorlage aus der Übersicht aus.": "Choose a coloring page from the gallery first.",
