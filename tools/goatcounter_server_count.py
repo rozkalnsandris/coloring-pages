@@ -26,6 +26,13 @@ ROUTES = {
     **{"/" + name: "/" + name for name in (
         "tiere", "fahrzeuge", "alphabet", "lernen", "figuren",
         "jahreszeiten", "essen-natur", "herbst")},
+    "/en/": "/en/",
+    "/en/index.html": "/en/",
+    "/en/kita": "/en/kita",
+    "/en/kita/herbst": "/en/kita/herbst",
+    **{"/en/" + name: "/en/" + name for name in (
+        "tiere", "fahrzeuge", "alphabet", "lernen", "figuren",
+        "jahreszeiten", "essen-natur", "herbst")},
 }
 # Coarse, trusted acquisition labels only. No raw referring URL/domain.
 SOURCES = {
