@@ -65,14 +65,27 @@ def controls(source, path, english):
     head = ['<link rel="stylesheet" href="/css/language.css">',
             '<script src="/js/language.js" defer></script>']
     if english or path == "/detail.html":
-        if "js/activity-media.js" not in source:
-            head.append('<script src="/js/activity-media.js" defer></script>')
+        # A reader can call AusmalEnglish.read as soon as its catalogue fetch
+        # resolves, which may beat a later deferred script on a slow phone.
+        # Keep activity-media ahead of english.js, moving the page's own copy
+        # (detail/print) instead of loading it twice.
+        source = re.sub(r'\s*<script src="[^"]*js/activity-media\.js[^"]*" defer></script>',
+                        "", source)
+        head.append('<script src="/js/activity-media.js" defer></script>')
         head.append('<script src="/js/english-titles.js" defer></script>')
         head.append('<script src="/js/english.js" defer></script>')
     if path not in ("/detail.html", "/print.html"):
         head.extend([f'<link rel="alternate" hreflang="de" href="{ORIGIN}{path}">',
                      f'<link rel="alternate" hreflang="en" href="{ORIGIN}/en{path}">'])
-    source = source.replace("</head>", "  " + "\n  ".join(head) + "\n</head>")
+    # Deferred scripts run in document order. The calendar loads its reader
+    # from the head, so the language scripts must precede any head script,
+    # not just sit before </head> after it.
+    first_head_script = re.search(r"<script\b", source[:source.index("</head>")])
+    if first_head_script:
+        block = "\n  ".join(head) + "\n  "
+        source = source[:first_head_script.start()] + block + source[first_head_script.start():]
+    else:
+        source = source.replace("</head>", "  " + "\n  ".join(head) + "\n</head>", 1)
     return source.replace(marker, marker + "\n        " + anchor)
 
 

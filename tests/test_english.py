@@ -45,6 +45,20 @@ class EnglishSiteTests(unittest.TestCase):
                         self.assertTrue(urljoin('/en' + path, href[1]).startswith('/en/'), anchor)
                 for script in re.findall(r'<script[^>]+src="([^"?]+)', en):
                     self.assertTrue((self.root / script.lstrip('/')).is_file(), script)
+                # Deferred scripts run in document order, and a reader may
+                # call AusmalEnglish.read the moment its fetch resolves.
+                # Its dependencies must come first on every page, including
+                # the calendar, whose reader is loaded from the head.
+                scripts = re.findall(r'<script[^>]+src="([^"?]+)', en)
+                self.assertEqual(scripts.count('/js/activity-media.js'), 1, scripts)
+                self.assertLess(scripts.index('/js/activity-media.js'),
+                                scripts.index('/js/english-titles.js'))
+                self.assertLess(scripts.index('/js/english-titles.js'),
+                                scripts.index('/js/english.js'))
+                for script in scripts:
+                    if script.startswith('/en/js/') and script.rsplit('/', 1)[1] in READERS:
+                        self.assertLess(scripts.index('/js/english.js'),
+                                        scripts.index(script), script)
 
     def test_english_clients_use_localized_catalogue(self):
         for name in READERS:
