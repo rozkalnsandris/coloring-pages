@@ -9,3 +9,9 @@ The existing Stats Worker `/api/stats/*` remains intact. After owner authorizati
 Activation order: separately owner-authorized D1 schema and Worker `/q` routing were accepted LIVE before QR print activation. Acceptance evidence included HTTPS, HTTP 302, one GET incrementing the aggregate D1 count (1 → 2), and successful physical A4 phone scanning confirmed by the owner on 2026-10-11. This scoped source activation changes only print QR gating, cache fingerprint, regression tests and docs; no Cloudflare, DNS, Drive, RPi5, production PNG or catalogue mutations are included. QR image-load failures still produce a text-only footer; the print master is not watermarked. This source change requires separate exact owner MERGE; only then may the existing bounded application auto-LIVE flow apply. Preserve existing multi-page A4 printing.
 
 Primary references: https://developers.cloudflare.com/workers/examples/redirect/ and https://developers.cloudflare.com/d1/worker-api/prepared-statements/.
+
+English print sheets use `assets/ausmalwiese-qr-dots-en.svg`, decoded payload
+`https://ausmalwiese.de/en/q`, redirecting to `https://ausmalwiese.de/en/`
+with the same aggregate count. The Worker route is source-only here; it must
+be deployed and proven LIVE before English print sheets rely on it, and a
+physical scan remains the acceptance gate.

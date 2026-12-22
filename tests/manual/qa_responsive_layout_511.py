@@ -614,6 +614,78 @@ def run_case(browser, origin: str, width: int):
         page.close()
 
 
+def check_language_switch(browser, origin):
+    """Serve the generated pages, including their localized JS, without a live catalogue."""
+    import copy
+    import shutil
+    import subprocess
+    import sys
+    import tempfile
+    from urllib.parse import urlsplit
+
+    with tempfile.TemporaryDirectory() as tmp:
+        stage = Path(tmp)
+        for template in ROOT.glob("*.html"):
+            shutil.copyfile(template, stage / template.name)
+        shutil.copytree(ROOT / "js", stage / "js")
+        subprocess.run([sys.executable, ROOT / "tools/build_english.py", stage], check=True)
+
+        def serve(route):
+            path = urlsplit(route.request.url).path
+            if path in ("/tiere", "/en/tiere"):
+                path += ".html"
+            file = (stage / path.lstrip("/")).resolve()
+            if stage in file.parents and file.is_file():
+                route.fulfill(path=file)
+            else:
+                route.continue_()
+
+        catalog = []
+        for entry in CATALOG_FIXTURE:
+            media = "/media/" + entry["id"] + "/"
+            catalog.append(dict(entry, thumb=media + "thumb.webp", preview=media + "preview.webp",
+                                translations={"en": {"title": "Animal " + entry["id"], "artwork": "shared"}}))
+        # Only the last record relies on German keywords. Explicit topics win.
+        catalog[0]["title"] = "Apfel aus Deutschland"
+        catalog[-1].pop("topics")
+        catalog[-1]["title"] = "Igel mit Apfel"
+        catalog[-1]["translations"]["en"]["title"] = "Hedgehog with an apple"
+        topics = copy.deepcopy(TOPICS_FIXTURE)
+        topics["topics"][1]["legacy_terms"] = ["apfel"]
+        page = browser.new_page()
+        try:
+            page.route(origin + "/**", serve)
+            page.route("**/catalog.json", lambda route: route.fulfill(json=catalog))
+            page.route("**/topics.json", lambda route: route.fulfill(json=topics))
+            page.route("**/media/**", lambda route: route.fulfill(path=ROOT / "assets/favicon.svg"))
+            page.goto(origin + "/tiere?age=3-6#main")
+            topic = page.locator("[data-filter-topic]")
+            topic.select_option("obst")
+            assert urlsplit(page.url).query == "age=3-6"
+            for locale in ("en", "de"):
+                page.locator("[data-language-link]").click()
+                page.wait_for_selector('[data-filter-topic]:enabled option[value="obst"]', state="attached")
+                assert page.locator("html").get_attribute("lang") == locale
+                assert topic.input_value() == "obst" and page.locator("[data-filter-age]").input_value() == "3-6"
+                assert urlsplit(page.url).query == "age=3-6"
+                assert urlsplit(page.url).fragment == "main"
+                titles = page.locator("[data-category-gallery] .coloring-card h3").all_text_contents()
+                assert len(titles) == 3
+                assert ("Hedgehog with an apple" if locale == "en" else "Igel mit Apfel") in titles
+                page.wait_for_selector("[data-basket-summary]:enabled")
+                page.evaluate("document.fonts.ready")
+                for width in (320, 390, 768, 1280):
+                    page.set_viewport_size({"width": width, "height": 800})
+                    assert_inside_viewport(page, ".brand, [data-language-link], .basket-summary, .menu-button", width)
+            page.reload()
+            page.wait_for_selector('[data-filter-topic]:enabled option[value="obst"]', state="attached")
+            assert topic.input_value() == ""
+            assert page.locator("[data-filter-age]").input_value() == "3-6"
+            print("PASS German/English category round trip with topic, age and fragment")
+        finally:
+            page.close()
+
+
 def main():
     from playwright.sync_api import sync_playwright
 
@@ -621,6 +693,7 @@ def main():
         browser = driver.chromium.launch()
         try:
             origin = f"http://127.0.0.1:{port}"
+            check_language_switch(browser, origin)
             for width in WIDTHS:
                 run_case(browser, origin, width)
         finally:

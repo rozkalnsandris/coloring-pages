@@ -26,6 +26,10 @@ class PrintQrStatsTests(unittest.TestCase):
             f'const PRINT_QR_ASSET = "assets/ausmalwiese-qr-dots.svg?v={version}"', js
         )
         self.assertIn("buildPrintBrandFooter(qrReady)", js)
+        en_svg = ET.fromstring((ROOT / "assets/ausmalwiese-qr-dots-en.svg").read_text())
+        self.assertIn("https://ausmalwiese.de/en/q", en_svg.findtext("s:title", namespaces=ns))
+        self.assertEqual((en_svg.get("width"), en_svg.get("height")), ("20mm", "20mm"))
+        self.assertEqual(en_svg.get("viewBox"), "0 0 37 37")
         self.assertNotIn("ausmalwiese-qr-dots", (ROOT / "tools/coloring-pages-import").read_text())
         self.assertNotIn("assets/ausmalwiese-qr-dots.svg", (ROOT / "js/detail.js").read_text())
 
@@ -82,6 +86,12 @@ async function check(){
   if(r.status!==404||writes!==1)throw Error('hostname confusion');
   r=await context.worker.fetch(req('https://ausmalwiese.de/q?next=https://evil.example/'),env);
   if(r.headers.location!=='https://ausmalwiese.de/'||writes!==2)throw Error('open redirect');
+  r=await context.worker.fetch(req('https://ausmalwiese.de/en/q'),env);
+  if(r.status!==302||r.headers.location!=='https://ausmalwiese.de/en/'||writes!==3)throw Error('english GET');
+  r=await context.worker.fetch(req('https://ausmalwiese.de/en/q','HEAD'),env);
+  if(r.status!==302||r.headers.location!=='https://ausmalwiese.de/en/'||writes!==3)throw Error('english HEAD counted');
+  r=await context.worker.fetch(req('https://coloring.rozkalns.net/en/q'),env);
+  if(r.status!==404||writes!==3)throw Error('english hostname confusion');
   env.DB.prepare=()=>({run:async()=>{throw Error('D1 unavailable')}});
   r=await context.worker.fetch(req('https://ausmalwiese.de/q'),env);
   if(r.status!==302)throw Error('failure blocked visitor');

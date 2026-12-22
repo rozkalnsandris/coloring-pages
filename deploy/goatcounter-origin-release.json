@@ -1,9 +1,9 @@
 {
   "schema": "rozkalns.origin-release-candidate.v1",
-  "application_source_sha": "047314f5b1c26e64a282914a4aecd5c2659c698e",
+  "application_source_sha": "56cd48f15f10a67864ce911d7f05fe23cad1fe22",
   "recipe_source_sha": "bca36e1ef516e370e880c44b3c27785e82f0d9e0",
   "rpi_source_sha": "ccd468de5ae6ea76cdc3dd009bd06812c20e6874",
   "shared_workflow_sha": "94187cc447fc80757db10ac25d49717d00dc8430",
-  "base_digest": "sha256:cd338138e37d9caf10b54c31d0c0a6006d77b8a106f22fe9ce05d15094ad96aa",
-  "base_platform_digest": "sha256:a35cfb06b5b50328b038d131e62c47b0eef41688c2c54e03b09f83bee731e32b"
+  "base_digest": "sha256:79df6bbaaadbd9cb8d0db5d08432569675d4139f0b6ece5bb86aebf268c04ef4",
+  "base_platform_digest": "sha256:0bddd55efa0f46770168ddb5fccdac6d9d4d50114a33d2d2540c872f1a0cf566"
 }

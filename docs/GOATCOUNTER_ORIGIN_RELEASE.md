@@ -2,8 +2,8 @@
 
 This implements the application source portion of
 [RPi5_main #1348](https://github.com/rozkalnsandris/RPi5_main/issues/1348).
-The default application Dockerfile, SIMPLE-DEPLOY workflow and production pointer
-are unchanged. A source merge runs validation only. No RPi5 connection, profile
+The origin release workflow leaves the ordinary production pointer unchanged.
+On a push to main, this workflow runs validation only. No RPi5 connection, profile
 installation, public counting or legal clearance is part of this workflow.
 
 ## Selected candidate
@@ -12,24 +12,23 @@ installation, public counting or legal clearance is part of this workflow.
 publication receipt. It distinguishes the ordinary application source, the base
 OCI index, its ARM64 image manifest, the immutable origin recipe, shared publisher
 and the accepted RPi5 evidence validator. The ordinary source can precede the
-recipe revision. The selected base was verified against public registry metadata
-and its successful ordinary publication run in #1348; it is refreshed during proof
-and immediately before/after publication. Pointer drift refuses the operation.
+recipe revision. The ARM64 proof checks the selected index against the current
+`:production` tag and verifies the platform manifest
+and image labels. Pointer drift stops the proof.
 
-Baseline refresh for the PR #541 release gate binds the ordinary application to
-the current published Ausmalwiese application from source
-`047314f5b1c26e64a282914a4aecd5c2659c698e`:
-index `sha256:cd338138e37d9caf10b54c31d0c0a6006d77b8a106f22fe9ce05d15094ad96aa`
-and its exact `linux/arm64` manifest
-`sha256:a35cfb06b5b50328b038d131e62c47b0eef41688c2c54e03b09f83bee731e32b`.
-GitHub SIMPLE-DEPLOY run `43470669146` on 2026-11-13 built that exact source,
-published the immutable index, and advanced the ordinary `:production` pointer
-to the same digest. The build was explicitly `linux/arm64`; the exported image
-manifest above is the accepted ARM64 child. No runtime state was changed by this
-baseline refresh; credentials and mutable registry actions are not part of it.
+PR #682 uses the [production package](https://github.com/rozkalnsandris/coloring-pages/pkgs/container/coloring-pages/1807506436?tag=production)
+published by a manual `workflow_dispatch` in
+[SIMPLE-DEPLOY run 50640230390](https://github.com/rozkalnsandris/coloring-pages/actions/runs/50640230390).
+Its [build and promotion log](https://github.com/rozkalnsandris/coloring-pages/actions/runs/50640230390/job/156258591825)
+records the following values together.
 
-The recipe remains at `bca36e1ef516e370e880c44b3c27785e82f0d9e0`; this PR extends
-the proof tooling, not the recipe or Nginx renderer. The RPi5 parser is checked out
+- Application source `56cd48f15f10a67864ce911d7f05fe23cad1fe22`
+- OCI index promoted to `:production` `sha256:79df6bbaaadbd9cb8d0db5d08432569675d4139f0b6ece5bb86aebf268c04ef4`
+- Exported `linux/arm64` manifest `sha256:0bddd55efa0f46770168ddb5fccdac6d9d4d50114a33d2d2540c872f1a0cf566`
+
+This refresh changes only the candidate selection and its documentation.
+The origin recipe remains at `bca36e1ef516e370e880c44b3c27785e82f0d9e0`.
+The RPi5 parser is checked out
 at `ccd468de5ae6ea76cdc3dd009bd06812c20e6874`. Its original validation functions
 check the real unmodified in-toto statement and derivative configuration. A changed
 recipe/parser requires coordinated source review, not relaxed validation.

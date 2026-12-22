@@ -55,6 +55,17 @@ class SitemapPublisherHandoffTests(unittest.TestCase):
                 "https://ausmalwiese.de/essen-natur",
                 "https://ausmalwiese.de/herbst",
                 "https://ausmalwiese.de/kalender.html",
+                "https://ausmalwiese.de/en/",
+                "https://ausmalwiese.de/en/kita",
+                "https://ausmalwiese.de/en/tiere",
+                "https://ausmalwiese.de/en/fahrzeuge",
+                "https://ausmalwiese.de/en/alphabet",
+                "https://ausmalwiese.de/en/lernen",
+                "https://ausmalwiese.de/en/figuren",
+                "https://ausmalwiese.de/en/jahreszeiten",
+                "https://ausmalwiese.de/en/essen-natur",
+                "https://ausmalwiese.de/en/herbst",
+                "https://ausmalwiese.de/en/kalender.html",
             ],
         )
 
