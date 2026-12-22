@@ -25,6 +25,9 @@ class CalendarTests(unittest.TestCase):
         self.assertEqual(html.count('data-calendar-topic='), 20)
         self.assertEqual(html.count('data-calendar-select='), 12)
         self.assertIn('data-calendar-results', html)
+        self.assertIn('data-calendar-now-events', html)
+        self.assertIn('data-calendar-now-season', html)
+        self.assertIn('data-calendar-today', html)
         self.assertIn('href="index.html?topic=halloween#neu"', html)
         self.assertIn("Alle Halloween-Ausmalbilder", html)
         self.assertIn("<noscript>", html)
@@ -51,7 +54,11 @@ class CalendarTests(unittest.TestCase):
                        'fetch("/topics.json", { cache: "no-store" })',
                        "function matchingEntries(entries, topic, registryTopic)",
                        "return entries.filter((entry) =>", "entry.topics.includes(topic)",
-                       'STRICT_EXPLICIT_TOPICS', '"nikolaus"', "matches.map(createPreviewCard)"]:
+                       'STRICT_EXPLICIT_TOPICS', '"nikolaus"',
+                       "matches.slice(0, PREVIEW_LIMIT).map(createPreviewCard)",
+                       "function occasionsForYear(year)", "function renderNow()",
+                       "function renderMonth(month)", "PREVIEW_LIMIT = 6",
+                       "data-calendar-today"]:
             self.assertIn(needle, js)
         self.assertNotIn("entries.find(", js)
         for forbidden in ["localStorage", "document.cookie", "window.print()", "sendBeacon"]:
@@ -63,6 +70,9 @@ class CalendarTests(unittest.TestCase):
         self.assertIn("overflow-x: auto", css)
         self.assertIn("scroll-snap-type: x proximity", css)
         self.assertIn(".calendar-month.is-selected", css)
+        self.assertIn("position: sticky", css)
+        self.assertIn(".calendar-now-card", css)
+        self.assertIn(".calendar-topic.is-repeat", css)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js unavailable")
     def test_javascript_syntax(self):

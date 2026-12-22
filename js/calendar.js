@@ -12,6 +12,18 @@ const MONTH_NAMES = [
   "", "Januar", "Februar", "März", "April", "Mai", "Juni",
   "Juli", "August", "September", "Oktober", "November", "Dezember"
 ];
+const PREVIEW_LIMIT = 6;
+const REPEATED_TOPICS = new Set(["winter", "fruehling", "sommer", "herbst", "meerestiere"]);
+const SEASONS = [
+  { months: [12, 1, 2], name: "Winter", topic: "winter" },
+  { months: [3, 4, 5], name: "Frühling", topic: "fruehling" },
+  { months: [6, 7, 8], name: "Sommer", topic: "sommer" },
+  { months: [9, 10, 11], name: "Herbst", topic: "herbst" }
+];
+
+function reducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 function berlinYearMonth(instant = new Date()) {
   const parts = new Intl.DateTimeFormat("en-GB", {
@@ -21,6 +33,14 @@ function berlinYearMonth(instant = new Date()) {
     year: Number(parts.find((part) => part.type === "year").value),
     month: Number(parts.find((part) => part.type === "month").value)
   };
+}
+
+function berlinToday(instant = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin", year: "numeric", month: "numeric", day: "numeric"
+  }).formatToParts(instant);
+  const value = (type) => Number(parts.find((part) => part.type === type).value);
+  return { year: value("year"), month: value("month"), day: value("day") };
 }
 
 function easterUtc(year) {
@@ -40,6 +60,103 @@ function movableMonth(year, daysBeforeEaster) {
   const date = easterUtc(year);
   date.setUTCDate(date.getUTCDate() - daysBeforeEaster);
   return date.getUTCMonth() + 1;
+}
+
+function utcMidnight(year, month, day) {
+  return new Date(Date.UTC(year, month - 1, day));
+}
+
+function addUtcDays(date, days) {
+  const next = new Date(date);
+  next.setUTCDate(next.getUTCDate() + days);
+  return next;
+}
+
+function nthSundayOfMonth(year, month, n) {
+  const first = utcMidnight(year, month, 1);
+  const offset = (7 - first.getUTCDay()) % 7;
+  return addUtcDays(first, offset + (n - 1) * 7);
+}
+
+function firstAdvent(year) {
+  const start = utcMidnight(year, 11, 27);
+  return addUtcDays(start, (7 - start.getUTCDay()) % 7);
+}
+
+const ADVENT_NAMES = ["1. Advent", "2. Advent", "3. Advent", "4. Advent"];
+
+function occasionsForYear(year) {
+  const easter = easterUtc(year);
+  const advent = firstAdvent(year);
+  const list = [
+    { name: "Neujahr", topic: "winter", date: utcMidnight(year, 1, 1) },
+    { name: "Valentinstag", topic: "blumen", date: utcMidnight(year, 2, 14) },
+    { name: "Rosenmontag", topic: "fasching", date: addUtcDays(easter, -48) },
+    { name: "Karfreitag", topic: "ostern", date: addUtcDays(easter, -2) },
+    { name: "Ostern", topic: "ostern", date: easter },
+    { name: "Ostermontag", topic: "ostern", date: addUtcDays(easter, 1) },
+    { name: "Muttertag", topic: "muttertag", date: nthSundayOfMonth(year, 5, 2) },
+    { name: "Christi Himmelfahrt", topic: "fruehling", date: addUtcDays(easter, 39) },
+    { name: "Pfingsten", topic: "fruehling", date: addUtcDays(easter, 49) },
+    { name: "Kindertag", topic: "sommer", date: utcMidnight(year, 6, 1) },
+    { name: "Erntedankfest", topic: "herbst", date: nthSundayOfMonth(year, 10, 1) },
+    { name: "Halloween", topic: "halloween", date: utcMidnight(year, 10, 31) },
+    { name: "St. Martin", topic: "sankt-martin", date: utcMidnight(year, 11, 11) },
+    { name: "Nikolaus", topic: "nikolaus", date: utcMidnight(year, 12, 6) },
+    { name: "Weihnachten", topic: "weihnachten", date: utcMidnight(year, 12, 24) },
+    { name: "Silvester", topic: "winter", date: utcMidnight(year, 12, 31) }
+  ];
+  for (let i = 0; i < 4; i += 1) {
+    list.push({ name: ADVENT_NAMES[i], topic: "advent", date: addUtcDays(advent, i * 7) });
+  }
+  return list;
+}
+
+function relativeLabel(diffDays) {
+  if (diffDays === 0) return "heute";
+  if (diffDays === 1) return "morgen";
+  return "in " + diffDays + " Tagen";
+}
+
+function renderNow() {
+  const list = document.querySelector("[data-calendar-now-events]");
+  if (!list) return;
+  const now = berlinToday();
+  const todayUtc = utcMidnight(now.year, now.month, now.day);
+  const season = SEASONS.find((item) => item.months.includes(now.month));
+  const seasonLink = document.querySelector("[data-calendar-now-season]");
+  if (seasonLink && season) {
+    seasonLink.textContent = season.name;
+    seasonLink.href = "index.html?topic=" + encodeURIComponent(season.topic) + "#neu";
+  }
+  const locale = document.documentElement.lang === "en" ? "en-GB" : "de-DE";
+  const format = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" });
+  const upcoming = [...occasionsForYear(now.year), ...occasionsForYear(now.year + 1)]
+    .map((item) => ({ ...item, diff: Math.round((item.date - todayUtc) / 86400000) }))
+    .filter((item) => item.diff >= 0)
+    .sort((a, b) => a.diff - b.diff)
+    .slice(0, 3);
+  list.replaceChildren(...upcoming.map((item) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "calendar-now-card";
+    const name = document.createElement("span");
+    name.className = "calendar-now-name";
+    name.textContent = item.name;
+    const date = document.createElement("span");
+    date.className = "calendar-now-date";
+    date.textContent = format.format(item.date);
+    const rel = document.createElement("span");
+    rel.className = "calendar-now-rel";
+    rel.textContent = relativeLabel(item.diff);
+    card.append(name, date, rel);
+    card.addEventListener("click", () => {
+      selectMonth(item.date.getUTCMonth() + 1);
+      document.querySelector(".calendar-browser")
+        ?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+    });
+    return card;
+  }));
 }
 
 function createTopicSection(title, topic) {
@@ -90,6 +207,18 @@ function addMovableTheme(month, title, topic) {
   const panel = panels.find((item) => Number(item.dataset.calendarMonth) === month);
   if (!panel || panel.querySelector('[data-calendar-topic="' + topic + '"]')) return;
   panel.querySelector(".calendar-topic-list")?.append(createTopicSection(title, topic));
+}
+
+function markRepeatedTopics() {
+  const seen = new Set();
+  panels.forEach((panel) => {
+    panel.querySelectorAll("[data-calendar-topic]").forEach((row) => {
+      const topic = row.dataset.calendarTopic;
+      if (!REPEATED_TOPICS.has(topic)) return;
+      if (seen.has(topic)) row.classList.add("is-repeat");
+      else seen.add(topic);
+    });
+  });
 }
 
 function normalize(text) {
@@ -157,7 +286,10 @@ function renderTopic(row, entries, topics) {
 
   if (icon) icon.textContent = registryTopic?.icon || "✦";
   if (count) count.textContent = matches.length + (matches.length === 1 ? " Malvorlage" : " Malvorlagen");
-  if (results) results.replaceChildren(...matches.map(createPreviewCard));
+  if (results) {
+    if (row.classList.contains("is-repeat")) results.replaceChildren();
+    else results.replaceChildren(...matches.slice(0, PREVIEW_LIMIT).map(createPreviewCard));
+  }
   if (empty) empty.hidden = matches.length !== 0;
   if (all) all.hidden = matches.length === 0;
   row.classList.remove("is-unavailable");
@@ -173,6 +305,21 @@ function renderUnavailable(row) {
   if (empty) empty.hidden = true;
   if (all) all.hidden = true;
   row.classList.add("is-unavailable");
+}
+
+let catalogState = null;
+let selectedMonth = null;
+const renderedMonths = new Set();
+
+function renderMonth(month) {
+  if (!catalogState || renderedMonths.has(month)) return;
+  const panel = panels.find((item) => Number(item.dataset.calendarMonth) === month);
+  if (!panel) return;
+  renderedMonths.add(month);
+  panel.querySelectorAll("[data-calendar-topic]").forEach((row) => {
+    if (catalogState.failed) renderUnavailable(row);
+    else renderTopic(row, catalogState.entries, catalogState.topics);
+  });
 }
 
 async function populateCalendar() {
@@ -197,13 +344,15 @@ async function populateCalendar() {
       }
     }
 
-    document.querySelectorAll("[data-calendar-topic]").forEach((row) => renderTopic(row, entries, topics));
+    catalogState = { entries, topics };
   } catch {
-    document.querySelectorAll("[data-calendar-topic]").forEach(renderUnavailable);
+    catalogState = { failed: true };
   }
+  if (selectedMonth !== null) renderMonth(selectedMonth);
 }
 
 function selectMonth(month, { focus = false } = {}) {
+  selectedMonth = month;
   panels.forEach((panel) => {
     const selected = Number(panel.dataset.calendarMonth) === month;
     panel.classList.toggle("is-selected", selected);
@@ -216,12 +365,19 @@ function selectMonth(month, { focus = false } = {}) {
     button.tabIndex = selected ? 0 : -1;
     if (selected && focus) button.focus();
   });
+  renderMonth(month);
+}
+
+function scrollTabIntoView(month) {
+  monthButtons.find((button) => Number(button.dataset.calendarSelect) === month)
+    ?.scrollIntoView({ inline: "center", block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
 }
 
 function initMonthNavigation(currentMonth) {
   monthButtons.forEach((button) => {
     const month = Number(button.dataset.calendarSelect);
     button.classList.toggle("is-current", month === currentMonth);
+    if (month === currentMonth) button.setAttribute("aria-current", "date");
     button.addEventListener("click", () => selectMonth(month));
     button.addEventListener("keydown", (event) => {
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
@@ -236,8 +392,16 @@ function initMonthNavigation(currentMonth) {
     });
   });
   selectMonth(currentMonth);
-  monthButtons.find((button) => Number(button.dataset.calendarSelect) === currentMonth)
-    ?.scrollIntoView({ inline: "center", block: "nearest" });
+  scrollTabIntoView(currentMonth);
+}
+
+function initTodayButton(currentMonth) {
+  const button = document.querySelector("[data-calendar-today]");
+  if (!button) return;
+  button.addEventListener("click", () => {
+    selectMonth(currentMonth);
+    scrollTabIntoView(currentMonth);
+  });
 }
 
 function initMenu() {
@@ -268,6 +432,9 @@ if (currentLabel) currentLabel.textContent = "Aktuell: " + MONTH_NAMES[today.mon
 
 addMovableTheme(movableMonth(today.year, 48), "Fasching", "fasching");
 addMovableTheme(movableMonth(today.year, 0), "Ostern", "ostern");
+markRepeatedTopics();
+renderNow();
 initMonthNavigation(today.month);
+initTodayButton(today.month);
 initMenu();
 populateCalendar();
