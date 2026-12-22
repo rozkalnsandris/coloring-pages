@@ -9,8 +9,8 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=c5d8c26a8a8349b2">
   <link rel="stylesheet" href="css/fonts.css?v=e8c09f4e07f0c140">
   <link rel="stylesheet" href="css/app.css?v=72f48e921888fb5b">
-  <link rel="stylesheet" href="css/calendar.css?v=calendar-196-v2">
-  <script src="js/calendar.js?v=calendar-196-v2" defer></script>
+  <link rel="stylesheet" href="css/calendar.css?v=calendar-220-v1">
+  <script src="js/calendar.js?v=calendar-220-v1" defer></script>
   <link rel="stylesheet" href="css/social-footer.css?v=3670ffdbfe96bb37">
 </head>
 <body>
@@ -54,6 +54,15 @@
       <p class="calendar-caveat">Die Themen sind Anregungen; Ferien und Schulbeginn unterscheiden sich je nach Bundesland.</p>
     </section>
 
+    <section class="calendar-now container" aria-labelledby="calendar-now-title">
+      <div class="calendar-now-heading">
+        <p class="calendar-eyebrow">Jetzt</p>
+        <h2 id="calendar-now-title">Aktuell &amp; als Nächstes</h2>
+      </div>
+      <p class="calendar-now-season">Aktuelle Jahreszeit: <a data-calendar-now-season href="index.html?topic=winter#neu">Winter</a></p>
+      <div class="calendar-now-list" data-calendar-now-events></div>
+    </section>
+
     <section class="calendar-browser container" aria-labelledby="calendar-browser-title">
       <div class="calendar-browser-heading">
         <div>
@@ -63,6 +72,7 @@
         <a class="outline-link" href="index.html#neu">Alle Malvorlagen <span aria-hidden="true">→</span></a>
       </div>
 
+      <div class="calendar-controls">
       <div class="calendar-month-tabs" role="tablist" aria-label="Monat auswählen">
         <button type="button" role="tab" data-calendar-select="1" aria-controls="januar">Jan</button>
         <button type="button" role="tab" data-calendar-select="2" aria-controls="februar">Feb</button>
@@ -76,6 +86,8 @@
         <button type="button" role="tab" data-calendar-select="10" aria-controls="oktober">Okt</button>
         <button type="button" role="tab" data-calendar-select="11" aria-controls="november">Nov</button>
         <button type="button" role="tab" data-calendar-select="12" aria-controls="dezember">Dez</button>
+      </div>
+        <button type="button" class="calendar-today-button" data-calendar-today>Heute</button>
       </div>
 
       <div class="calendar-panels" data-calendar-panels aria-live="polite">
