@@ -1,8 +1,10 @@
 // #206 detached branding for already staged native-A4 print canvases.
 // Reuse print.js / app.css brand classes. When the session layer has already
 // preloaded the shared print QR asset, footers carry the same QR as print.js;
-// otherwise they stay text-only. This module itself makes no image/network
-// request: QR readiness and the resolved QR URL are caller-supplied state.
+// otherwise they stay text-only. The asset-load decision stays in the session
+// layer: this module only builds the footer nodes and, via
+// settleStagedBasketPrintQr, waits for those nodes' own images to report
+// loaded before the synchronous print host may run.
 // No DOM attachment to the document, printing or source change.
 const MAX_SHEETS = 5;
 
@@ -134,4 +136,88 @@ export function stageBasketPrintTextFooters(
     try { staged?.dispose?.(); } catch { /* best effort */ }
     throw error;
   }
+}
+
+const QR_SETTLE_TIMEOUT_MS = 3000;
+
+function childWithClass(node, className) {
+  return Array.from(node?.children ?? []).find(
+    child => child?.className === className,
+  );
+}
+
+function footerOf(section) {
+  return Array.from(section?.children ?? []).find(
+    child => typeof child?.className === "string" &&
+      child.className.startsWith("print-branding"),
+  );
+}
+
+// One staged QR image counts as ready when it reports loaded (mirrors the
+// print.js loadImage onload semantics). A bounded wait keeps a stalled asset
+// from ever blocking the print job.
+function qrImageReady(image) {
+  if (!image || image.complete === undefined) {
+    // Non-DOM test double: there is no load lifecycle to wait for.
+    return Promise.resolve(true);
+  }
+  if (image.complete) return Promise.resolve(image.naturalWidth > 0);
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (ready) => {
+      if (done) return;
+      done = true;
+      image.removeEventListener?.("load", onLoad);
+      image.removeEventListener?.("error", onError);
+      resolve(ready);
+    };
+    const onLoad = () => finish(image.naturalWidth > 0);
+    const onError = () => finish(false);
+    image.addEventListener?.("load", onLoad);
+    image.addEventListener?.("error", onError);
+    if (typeof image.decode === "function") {
+      image.decode().then(
+        () => finish(image.naturalWidth > 0),
+        () => { /* the load/error/timeout paths still decide */ },
+      );
+    }
+    setTimeout(
+      () => finish(image.complete === true && image.naturalWidth > 0),
+      QR_SETTLE_TIMEOUT_MS,
+    );
+  });
+}
+
+function downgradeQrFooter(section, footer) {
+  try { childWithClass(footer, "print-brand-qr")?.remove?.(); } catch { /* best effort */ }
+  const prompt = childWithClass(footer, "print-brand-prompt");
+  const strong = Array.from(prompt?.children ?? []).find(
+    child => child?.tag === "strong" || child?.tagName === "STRONG",
+  );
+  if (strong) strong.textContent = "auf ausmalwiese.de";
+  footer.className = "print-branding text-only";
+  section.className = section.className.replace(" has-brand-qr", " has-text-footer");
+}
+
+// The footer QR <img> nodes are created during staging, after the session
+// preload: even with a warm cache the browser needs an async turn before
+// they report loaded, and the print host prints synchronously after staging.
+// Await every QR image here; if any fails, downgrade the WHOLE job to the
+// text-only branding in place, so the print lifecycle still sees exactly one
+// consistent footer variant and printing is never blocked by the QR.
+export async function settleStagedBasketPrintQr(staged, { signal } = {}) {
+  if (signal?.aborted) throw new Error("Print footer QR settle aborted");
+  const jobs = [];
+  for (const sheet of staged?.sheets ?? []) {
+    const section = sheet?.element;
+    const footer = footerOf(section);
+    if (!footer || footer.className !== "print-branding has-qr") continue;
+    jobs.push({ section, footer, image: childWithClass(footer, "print-brand-qr") });
+  }
+  if (!jobs.length) return staged;
+  const ready = await Promise.all(jobs.map(job => qrImageReady(job.image)));
+  if (signal?.aborted) throw new Error("Print footer QR settle aborted");
+  if (ready.every(Boolean)) return staged;
+  for (const job of jobs) downgradeQrFooter(job.section, job.footer);
+  return staged;
 }

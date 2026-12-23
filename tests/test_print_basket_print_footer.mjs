@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { stageBasketPrintTextFooters } from "../js/print-basket-print-footer.mjs";
+import {
+  settleStagedBasketPrintQr,
+  stageBasketPrintTextFooters,
+} from "../js/print-basket-print-footer.mjs";
 
 function fakeDocument({ failAttachAt = 0, abortOnAttach } = {}) {
   let attachments = 0;
@@ -193,6 +196,56 @@ test("QR state without readiness or URL keeps the text-only footer", () => {
     assert.deepEqual(descendants(footer, "strong").map(x => x.textContent), ["auf ausmalwiese.de"]);
     result.dispose();
   }
+});
+
+function stagedQrSheet() {
+  const dom = fakeDocument();
+  const stage = makeStaged(dom, ["portrait"]);
+  const qrUrl = "https://ausmalwiese.de/assets/ausmalwiese-qr-dots.svg?v=75b511627ba4d760";
+  const result = stageBasketPrintTextFooters(stage, {
+    documentRef: dom.documentRef, qrReady: true, qrUrl,
+  });
+  const section = stage.sheets[0].element;
+  const footer = section.children[1];
+  const image = footer.children.find(x => x.className === "print-brand-qr");
+  return { stage, result, section, footer, image };
+}
+
+test("settle keeps QR branding once the footer image reports loaded", async () => {
+  const { result, section, footer, image } = stagedQrSheet();
+  image.complete = true;
+  image.naturalWidth = 300;
+  await settleStagedBasketPrintQr(result);
+  assert.equal(section.className, "print-sheet is-portrait has-brand-qr");
+  assert.equal(footer.className, "print-branding has-qr");
+  result.dispose();
+});
+
+test("settle waits for a pending footer image load event", async () => {
+  const { result, section, image } = stagedQrSheet();
+  const handlers = {};
+  image.complete = false;
+  image.naturalWidth = 0;
+  image.addEventListener = (name, fn) => { handlers[name] = fn; };
+  image.removeEventListener = () => {};
+  const pending = settleStagedBasketPrintQr(result);
+  image.naturalWidth = 300;
+  handlers.load();
+  await pending;
+  assert.equal(section.className, "print-sheet is-portrait has-brand-qr");
+  result.dispose();
+});
+
+test("settle downgrades the whole job to text-only when the QR image is broken", async () => {
+  const { result, section, footer, image } = stagedQrSheet();
+  image.complete = true;
+  image.naturalWidth = 0;
+  await settleStagedBasketPrintQr(result);
+  assert.equal(section.className, "print-sheet is-portrait has-text-footer");
+  assert.equal(footer.className, "print-branding text-only");
+  assert.equal(descendants(footer, "img").length, 0);
+  assert.deepEqual(descendants(footer, "strong").map(x => x.textContent), ["auf ausmalwiese.de"]);
+  result.dispose();
 });
 
 test("footer staging cannot print, fetch, encode, navigate or track", () => {
