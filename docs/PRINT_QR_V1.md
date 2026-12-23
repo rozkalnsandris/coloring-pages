@@ -26,7 +26,12 @@ used by both the basket session and the book output session) preloads the
 shared asset — the `PRINT_QR_ASSET` literal lives once in
 `print-basket-print-footer.mjs`, byte-identical to print.js, so the English
 build rewrites it to the EN asset — before any footer is staged, because the
-print host prints synchronously after staging. On success every sheet gets
+print host prints synchronously after staging. Staging additionally settles
+the footer `<img>` nodes themselves (`settleStagedBasketPrintQr`): a live
+check on 2026-12-23 showed a preloaded asset alone is not enough — the fresh
+footer image had not reported loaded at the synchronous `print()` moment —
+so the staged document is handed over only once every QR image reports
+loaded, and any failure downgrades the whole job to text-only in place. On success every sheet gets
 the `has-qr` footer with `Einfach scannen!` and the 20 × 20 mm QR image
 (`has-brand-qr` sheet class, accepted by the print lifecycle alongside
 `has-text-footer`); on any load failure the whole job falls back to the

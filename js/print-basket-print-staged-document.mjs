@@ -4,7 +4,10 @@
 // Up to five native-resolution canvases may consume roughly 174 MiB.
 import { decodeBasketPrintMedia } from "./print-basket-print-decode.mjs";
 import { stageBasketPrintCanvases } from "./print-basket-print-canvas.mjs";
-import { stageBasketPrintTextFooters } from "./print-basket-print-footer.mjs";
+import {
+  settleStagedBasketPrintQr,
+  stageBasketPrintTextFooters,
+} from "./print-basket-print-footer.mjs";
 
 // Compose one complete, ordered set of detached A4 sections with safe
 // branding. The caller supplies QR readiness/URL only after preloading the
@@ -23,7 +26,16 @@ export async function stagePreparedBasketPrintDocument(
   try {
     canvases = stageBasketPrintCanvases(decoded, { documentRef, signal });
     if (signal?.aborted) throw new Error("Print document staging aborted");
-    return stageBasketPrintTextFooters(canvases, { documentRef, signal, qrReady, qrUrl });
+    const branded = stageBasketPrintTextFooters(canvases, {
+      documentRef, signal, qrReady, qrUrl,
+    });
+    if (qrReady === true && typeof qrUrl === "string" && qrUrl !== "") {
+      // Hand the document over only once its QR footer images report loaded
+      // (or have been downgraded to text-only): the print host prints
+      // synchronously after staging and cannot wait for a lazy QR.
+      await settleStagedBasketPrintQr(branded, { signal });
+    }
+    return branded;
   } catch (error) {
     // Safe even when the underlying stage already released its resources.
     try { canvases?.dispose(); } catch { /* best effort */ }
