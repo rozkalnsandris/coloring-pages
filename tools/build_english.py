@@ -51,6 +51,12 @@ def english_html(source, path):
     source = re.sub(r'(src|href)="/?js/', r'\1="/en/js/', source)
     source = re.sub(r'(<a\b[^>]*\bhref=")/(?!(?:media|assets)/|/)', r'\1/en/', source)
     source = source.replace(f'href="{ORIGIN}{path}"', f'href="{ORIGIN}/en{path}"')
+    # Open Graph URLs live in content=, not href=; point og:url at /en.
+    source = source.replace(f'content="{ORIGIN}{path}"', f'content="{ORIGIN}/en{path}"')
+    # The homepage WebSite JSON-LD describes the English site on /en/.
+    source = source.replace('"url": "https://ausmalwiese.de/"',
+                            '"url": "https://ausmalwiese.de/en/"')
+    source = source.replace('"inLanguage": "de-DE"', '"inLanguage": "en"')
     if 'rel="canonical"' not in source and path not in ("/detail.html", "/print.html"):
         source = source.replace("</head>", f'  <link rel="canonical" href="{ORIGIN}/en{path}">\n</head>')
     return source
@@ -93,7 +99,8 @@ def controls(source, path, english, versions):
         head.append(f'<script src="/js/english.js?v={versions["js/english.js"]}" defer></script>')
     if path not in ("/detail.html", "/print.html"):
         head.extend([f'<link rel="alternate" hreflang="de" href="{ORIGIN}{path}">',
-                     f'<link rel="alternate" hreflang="en" href="{ORIGIN}/en{path}">'])
+                     f'<link rel="alternate" hreflang="en" href="{ORIGIN}/en{path}">',
+                     f'<link rel="alternate" hreflang="x-default" href="{ORIGIN}{path}">'])
     # Deferred scripts run in document order. The calendar loads its reader
     # from the head, so the language scripts must precede any head script,
     # not just sit before </head> after it.

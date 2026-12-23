@@ -37,7 +37,24 @@ def sitemap_urls(xml):
 
 
 IMAGE_NS = "http://www.google.com/schemas/sitemap-image/1.1"
-NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9", "image": IMAGE_NS}
+XHTML_NS = "http://www.w3.org/1999/xhtml"
+NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9", "image": IMAGE_NS,
+      "xhtml": XHTML_NS}
+
+
+def sitemap_alternates(xml):
+    root = ET.fromstring(xml)
+    return {
+        node.find("sm:loc", NS).text: [
+            (link.get("hreflang"), link.get("href"))
+            for link in node.findall("xhtml:link", NS)
+        ]
+        for node in root.findall("sm:url", NS)
+    }
+
+
+def pair_alternates(de_url, en_url):
+    return [("de", de_url), ("en", en_url), ("x-default", de_url)]
 
 
 def sitemap_images(xml):
@@ -111,6 +128,28 @@ class SitemapGeneratorTests(unittest.TestCase):
                 f"{ORIGIN}/detail.html?id=abc-123",
             ],
         )
+
+    def test_hreflang_alternates_for_static_and_translated_pairs(self):
+        translated = entry("9912254")
+        translated["translations"] = {"en": {"title": "Fox", "artwork": "shared"}}
+        result = self.invoke([translated, entry("abc-123")])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f'xmlns:xhtml="{XHTML_NS}"', result.stdout)
+        alternates = sitemap_alternates(result.stdout)
+        for path in STATIC_PATHS:
+            expected = pair_alternates(f"{ORIGIN}{path}", f"{ORIGIN}/en{path}")
+            self.assertEqual(alternates[f"{ORIGIN}{path}"], expected)
+            self.assertEqual(alternates[f"{ORIGIN}/en{path}"], expected)
+        de_detail = f"{ORIGIN}/detail.html?id=9912254"
+        en_detail = f"{ORIGIN}/en/detail.html?id=9912254"
+        expected = pair_alternates(de_detail, en_detail)
+        self.assertEqual(alternates[de_detail], expected)
+        self.assertEqual(alternates[en_detail], expected)
+        # Untranslated activities have no pair and no alternates.
+        self.assertEqual(alternates[f"{ORIGIN}/detail.html?id=abc-123"], [])
+        images = sitemap_images(result.stdout)
+        self.assertEqual(images[en_detail], images[de_detail])
+        self.assertEqual(images[de_detail], [ORIGIN + translated["preview"]])
 
     def test_exact_catalogue_snapshot_hash_accepts_current_bytes(self):
         catalog = [entry("9912254"), entry("1234567")]
