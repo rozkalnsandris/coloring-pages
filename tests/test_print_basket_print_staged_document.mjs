@@ -214,11 +214,46 @@ test("aborted decode and wrong ImageBitmap size cannot return staged success", a
   }
 });
 
-test("orchestration has no network, print, permanent selection, QR or source-reencoding path", () => {
+test("orchestration loads no media or QR itself; it only forwards session QR state", () => {
   const code = readFileSync(new URL("../js/print-basket-print-staged-document.mjs", import.meta.url), "utf8")
     .split("\n").filter(line => !line.trimStart().startsWith("//")).join("\n");
   for (const forbidden of [
     "window.print(", "fetch(", "sessionStorage", "localStorage", "document.body",
     "innerHTML", "createObjectURL", "toBlob(", "toDataURL(", ".click()",
+    "new Image", "globalThis.Image", "PRINT_QR_ASSET",
   ]) assert.ok(!code.includes(forbidden), forbidden);
+});
+
+test("session QR state reaches every staged footer; default stays text-only", async () => {
+  const sizes = [P, L];
+  {
+    const dom = fakeDom(), decoder = decoderFor(sizes);
+    const qrUrl = "https://ausmalwiese.de/assets/ausmalwiese-qr-dots.svg?v=75b511627ba4d760";
+    const staged = await stagePreparedBasketPrintDocument(preparedFor(sizes), {
+      decode: decoder.decode, documentRef: dom.documentRef, qrReady: true, qrUrl,
+    });
+    const sections = dom.nodes.filter(x => x.tag === "section");
+    assert.equal(sections.length, 2);
+    for (const section of sections) {
+      assert.ok(section.className.endsWith(" has-brand-qr"), section.className);
+      const footer = section.children[1];
+      assert.equal(footer.className, "print-branding has-qr");
+      const images = footer.children.filter(x => x.tag === "img");
+      assert.equal(images.length, 1);
+      assert.equal(images[0].src, qrUrl);
+    }
+    staged.dispose();
+  }
+  {
+    const dom = fakeDom(), decoder = decoderFor(sizes);
+    const staged = await stagePreparedBasketPrintDocument(preparedFor(sizes), {
+      decode: decoder.decode, documentRef: dom.documentRef,
+    });
+    const sections = dom.nodes.filter(x => x.tag === "section");
+    for (const section of sections) {
+      assert.ok(section.className.endsWith(" has-text-footer"), section.className);
+      assert.equal(section.children[1].className, "print-branding text-only");
+    }
+    staged.dispose();
+  }
 });

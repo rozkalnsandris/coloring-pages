@@ -11,6 +11,8 @@ export async function stageBookPrintDocument(
     blobFactory,
     documentRef = globalThis.document,
     signal,
+    qrReady = false,
+    qrUrl = "",
   } = {},
 ) {
   if (signal?.aborted) throw new Error("Book print document staging aborted");
@@ -21,5 +23,7 @@ export async function stageBookPrintDocument(
     blobFactory,
     documentRef,
     signal,
+    qrReady,
+    qrUrl,
   });
 }

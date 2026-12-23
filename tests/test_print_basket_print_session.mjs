@@ -171,6 +171,36 @@ test("fresh catalogue and native public PNGs stage three ordered mixed A4 sheets
     .every(x => x.width === 0 && x.height === 0));
 });
 
+test("preloaded QR asset brands every sheet footer with the shared QR", async () => {
+  const f = fixture();
+  const qrUrl = SITE + "/assets/ausmalwiese-qr-dots.svg?v=75b511627ba4d760";
+  const seen = [];
+  const staged = await stageCurrentBasketPrintSession(f.basket, f.options({
+    qrImageLoader: async (url, { signal } = {}) => {
+      seen.push(url);
+      assert.equal(signal, undefined);
+      return true;
+    },
+  }));
+  assert.deepEqual(seen, [qrUrl]);
+  assert.ok(staged.sheets.every(x => x.element.className.includes("has-brand-qr")));
+  const images = f.dom.all.filter(x => x.tag === "img");
+  assert.equal(images.length, 3);
+  assert.ok(images.every(x => x.className === "print-brand-qr" && x.src === qrUrl &&
+    x.alt === "QR-Code: https://ausmalwiese.de/q"));
+  staged.dispose();
+});
+
+test("failed QR preload falls back to text-only footers and still stages", async () => {
+  const f = fixture();
+  const staged = await stageCurrentBasketPrintSession(f.basket, f.options({
+    qrImageLoader: async () => { throw new Error("qr asset unavailable"); },
+  }));
+  assert.ok(staged.sheets.every(x => x.element.className.includes("has-text-footer")));
+  assert.equal(f.dom.all.filter(x => x.tag === "img").length, 0);
+  staged.dispose();
+});
+
 test("stale tab selection blocks all I/O and markup allocations", async () => {
   const f = fixture();
   f.setSaved(["7", "cut-1"]);

@@ -150,12 +150,57 @@ test("missing document and initially aborted signal fail closed", () => {
   }
 });
 
+test("preloaded QR turns every footer into the print.js QR branding", () => {
+  const dom = fakeDocument();
+  const stage = makeStaged(dom);
+  const qrUrl = "https://ausmalwiese.de/assets/ausmalwiese-qr-dots.svg?v=75b511627ba4d760";
+  const result = stageBasketPrintTextFooters(stage, {
+    documentRef: dom.documentRef, qrReady: true, qrUrl,
+  });
+  for (let i = 0; i < 3; i++) {
+    const section = stage.sheets[i].element;
+    assert.equal(section.className, "print-sheet is-" + stage.sheets[i].orientation + " has-brand-qr");
+    const footer = section.children[1];
+    assert.equal(footer.className, "print-branding has-qr");
+    assert.deepEqual(descendants(footer, "strong").map(x => x.textContent), ["Einfach scannen!"]);
+    const images = descendants(footer, "img");
+    assert.equal(images.length, 1);
+    assert.equal(images[0].className, "print-brand-qr");
+    assert.equal(images[0].src, qrUrl);
+    assert.equal(images[0].alt, "QR-Code: https://ausmalwiese.de/q");
+  }
+  result.dispose();
+  for (const sheet of stage.sheets) {
+    assert.equal(sheet.element.children.length, 1);
+    assert.equal(sheet.element.className, "print-sheet is-" + sheet.orientation);
+  }
+});
+
+test("QR state without readiness or URL keeps the text-only footer", () => {
+  for (const options of [
+    { qrReady: true, qrUrl: "" },
+    { qrReady: false, qrUrl: "https://ausmalwiese.de/assets/ausmalwiese-qr-dots.svg?v=75b511627ba4d760" },
+    { qrReady: true, qrUrl: 42 },
+  ]) {
+    const dom = fakeDocument();
+    const stage = makeStaged(dom, ["portrait"]);
+    const result = stageBasketPrintTextFooters(stage, { documentRef: dom.documentRef, ...options });
+    const section = stage.sheets[0].element;
+    assert.equal(section.className, "print-sheet is-portrait has-text-footer");
+    const footer = section.children[1];
+    assert.equal(footer.className, "print-branding text-only");
+    assert.equal(descendants(footer, "img").length, 0);
+    assert.deepEqual(descendants(footer, "strong").map(x => x.textContent), ["auf ausmalwiese.de"]);
+    result.dispose();
+  }
+});
+
 test("footer staging cannot print, fetch, encode, navigate or track", () => {
   const source = readFileSync(new URL("../js/print-basket-print-footer.mjs", import.meta.url), "utf8")
     .split("\n").filter(line => !line.trimStart().startsWith("//")).join("\n");
   for (const forbidden of [
     "window.print(", "fetch(", "sessionStorage", "localStorage", "innerHTML",
-    "createObjectURL", "toBlob(", "toDataURL(", ".click()", "print-brand-qr",
+    "createObjectURL", "toBlob(", "toDataURL(", ".click()",
   ]) {
     assert.ok(!source.includes(forbidden), forbidden);
   }

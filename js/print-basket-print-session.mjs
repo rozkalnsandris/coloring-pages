@@ -1,9 +1,11 @@
 // #206 bounded browser-side source for a future basket print session.
-// A call prepares a detached, ordered, text-branded A4 document; it never
+// A call prepares a detached, ordered, branded A4 document (QR footer when
+// the shared print QR asset preloads, text-only otherwise); it never
 // mounts pages, enables a button, opens a print dialog, or records analytics.
 import { readStoredBasketIds } from "./print-basket-storage.mjs";
 import { prepareBasketPrintMedia } from "./print-basket-print-media.mjs";
 import { stagePreparedBasketPrintDocument } from "./print-basket-print-staged-document.mjs";
+import { PRINT_QR_ASSET } from "./print-basket-print-footer.mjs";
 
 function sameIds(a, b) {
   return Array.isArray(a) && Array.isArray(b) &&
@@ -30,6 +32,74 @@ function checkedOrigin(origin) {
   return url.origin;
 }
 
+// Resolve the shared print QR asset against the checked site origin. The
+// German asset path is relative to the origin root; the English build
+// rewrites the same literal to a root-relative EN asset.
+export function resolveBasketPrintQrUrl(origin) {
+  const site = checkedOrigin(origin);
+  return PRINT_QR_ASSET.startsWith("/")
+    ? site + PRINT_QR_ASSET
+    : site + "/" + PRINT_QR_ASSET;
+}
+
+function defaultQrImageLoader(url, { signal } = {}) {
+  return new Promise((resolve) => {
+    if (signal?.aborted) return resolve(false);
+    const ImageCtor = globalThis.Image;
+    if (typeof ImageCtor !== "function") return resolve(false);
+    let image;
+    try {
+      image = new ImageCtor();
+    } catch {
+      return resolve(false);
+    }
+    let settled = false;
+    const finish = (ready) => {
+      if (settled) return;
+      settled = true;
+      signal?.removeEventListener?.("abort", onAbort);
+      resolve(ready);
+    };
+    const onAbort = () => finish(false);
+    signal?.addEventListener?.("abort", onAbort, { once: true });
+    image.decoding = "async";
+    image.onload = () => {
+      // The asset counts as ready once loaded; a decode() rejection after a
+      // successful load must not downgrade an otherwise printable QR.
+      if (typeof image.decode !== "function") return finish(true);
+      image.decode().then(() => finish(true), () => finish(true));
+    };
+    image.onerror = () => finish(false);
+    try {
+      image.src = url;
+    } catch {
+      finish(false);
+    }
+  });
+}
+
+// Mirror print.js: the QR image is fully loaded BEFORE any footer is staged
+// (the print host prints synchronously after staging, so a lazy QR could be
+// missing on paper). A failed or unavailable load never blocks printing; it
+// only downgrades this job's footers to the text-only branding.
+export async function loadBasketPrintQr(
+  origin,
+  { qrImageLoader, signal } = {},
+) {
+  const loader = qrImageLoader ?? defaultQrImageLoader;
+  if (typeof loader !== "function") {
+    throw new TypeError("QR image loader must be a function");
+  }
+  const qrUrl = resolveBasketPrintQrUrl(origin);
+  let qrReady = false;
+  try {
+    qrReady = !!(await loader(qrUrl, { signal }));
+  } catch {
+    qrReady = false;
+  }
+  return Object.freeze({ qrReady, qrUrl });
+}
+
 // Caller supplies the current UI basket snapshot. It must not write storage
 // or silently reconcile withdrawn activities. Freshly re-read sessionStorage
 // both before network work and after all PNGs have been validated and decoded.
@@ -41,6 +111,7 @@ export async function stageCurrentBasketPrintSession(
     fetcher = globalThis.fetch,
     decode,
     blobFactory,
+    qrImageLoader,
     documentRef = globalThis.document,
     signal,
   } = {},
@@ -78,8 +149,11 @@ export async function stageCurrentBasketPrintSession(
       initialIds, freshCatalog, previousBasket, { origin: site, fetcher, signal },
     );
     if (signal?.aborted) throw new Error("Print session aborted");
+    const qr = await loadBasketPrintQr(site, { qrImageLoader, signal });
+    if (signal?.aborted) throw new Error("Print session aborted");
     staged = await stagePreparedBasketPrintDocument(prepared, {
       decode, blobFactory, documentRef, signal,
+      qrReady: qr.qrReady, qrUrl: qr.qrUrl,
     });
     if (signal?.aborted ||
         !sameIds(readIds(), initialIds) ||
