@@ -58,6 +58,12 @@ class CalendarTests(unittest.TestCase):
                        "matches.slice(0, PREVIEW_LIMIT).map(createPreviewCard)",
                        "function occasionsForYear(year)", "function renderNow()",
                        "function renderMonth(month)", "PREVIEW_LIMIT = 6",
+                       "function uniquePreviews(entries)",
+                       "function orderPreviews(matches, topic, month)",
+                       "function isFestiveEntry(entry)", "FESTIVE_TOPICS",
+                       "function createRepeatNote(row, knownTitle)",
+                       "data-calendar-repeat-note",
+                       "Diese Motive findest du schon beim ersten Monat dieser Jahreszeit.",
                        "data-calendar-today"]:
             self.assertIn(needle, js)
         self.assertNotIn("entries.find(", js)
@@ -73,6 +79,9 @@ class CalendarTests(unittest.TestCase):
         self.assertIn("position: sticky", css)
         self.assertIn(".calendar-now-card", css)
         self.assertIn(".calendar-topic.is-repeat", css)
+        self.assertIn(".calendar-topic-note", css)
+        self.assertIn("mask-image: linear-gradient(to right", css)
+        self.assertIn("min-height: 46px", css)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js unavailable")
     def test_javascript_syntax(self):

@@ -14,6 +14,8 @@ const MONTH_NAMES = [
 ];
 const PREVIEW_LIMIT = 6;
 const REPEATED_TOPICS = new Set(["winter", "fruehling", "sommer", "herbst", "meerestiere"]);
+const FESTIVE_TOPICS = new Set(["weihnachten", "advent", "nikolaus"]);
+const FESTIVE_TITLE_PATTERN = /weihnacht|tannenbaum|lebkuchen|rentier|glocke|nikolaus|advent/;
 const SEASONS = [
   { months: [12, 1, 2], name: "Winter", topic: "winter" },
   { months: [3, 4, 5], name: "Frühling", topic: "fruehling" },
@@ -199,8 +201,34 @@ function createTopicSection(title, topic) {
   empty.textContent = "Noch keine passenden Malvorlagen veröffentlicht.";
 
   heading.append(icon, copy, all);
-  row.append(heading, results, empty);
+  row.append(heading, results, createRepeatNote(row, title), empty);
   return row;
+}
+
+function createRepeatNote(row, knownTitle) {
+  const topic = row.dataset.calendarTopic;
+  const title = knownTitle || row.querySelector("h3")?.textContent || topic;
+  const note = document.createElement("p");
+  note.className = "calendar-topic-note";
+  note.dataset.calendarRepeatNote = "";
+  note.hidden = true;
+  const link = document.createElement("a");
+  link.href = "index.html?topic=" + encodeURIComponent(topic) + "#neu";
+  link.append(document.createTextNode("Alle " + title + "-Ausmalbilder "), document.createTextNode("→"));
+  note.append(
+    document.createTextNode("Diese Motive findest du schon beim ersten Monat dieser Jahreszeit."),
+    document.createTextNode(" "),
+    link
+  );
+  return note;
+}
+
+function ensureRepeatNotes() {
+  document.querySelectorAll("[data-calendar-topic]").forEach((row) => {
+    if (row.querySelector("[data-calendar-repeat-note]")) return;
+    const results = row.querySelector("[data-calendar-results]");
+    if (results) results.after(createRepeatNote(row));
+  });
 }
 
 function addMovableTheme(month, title, topic) {
@@ -249,6 +277,35 @@ function matchingEntries(entries, topic, registryTopic) {
   });
 }
 
+function uniquePreviews(entries) {
+  const seenIds = new Set();
+  const seenMotifs = new Set();
+  return entries.filter((entry) => {
+    const id = String(entry.id || "");
+    const motif = normalize(entry.title) + "|" + String(entry.thumb || "");
+    if (seenIds.has(id) || seenMotifs.has(motif)) return false;
+    seenIds.add(id);
+    seenMotifs.add(motif);
+    return true;
+  });
+}
+
+function isFestiveEntry(entry) {
+  if (Array.isArray(entry.topics) && entry.topics.some((topic) => FESTIVE_TOPICS.has(topic))) {
+    return true;
+  }
+  const text = normalize(entry.title) + " " + normalize(entry.character);
+  return FESTIVE_TITLE_PATTERN.test(text);
+}
+
+function orderPreviews(matches, topic, month) {
+  const unique = uniquePreviews(matches);
+  if (topic !== "winter" || (month !== 1 && month !== 2)) return unique;
+  const plain = unique.filter((entry) => !isFestiveEntry(entry));
+  const festive = unique.filter((entry) => isFestiveEntry(entry));
+  return [...plain, ...festive];
+}
+
 function createPreviewCard(entry) {
   const card = document.createElement("article");
   card.className = "calendar-preview-card";
@@ -277,21 +334,25 @@ function createPreviewCard(entry) {
 function renderTopic(row, entries, topics) {
   const topic = row.dataset.calendarTopic;
   const registryTopic = topics.get(topic);
-  const matches = matchingEntries(entries, topic, registryTopic);
+  const allMatches = matchingEntries(entries, topic, registryTopic);
+  const month = Number(row.closest("[data-calendar-month]")?.dataset.calendarMonth || 0);
+  const matches = orderPreviews(allMatches, topic, month);
   const count = row.querySelector("[data-calendar-count]");
   const results = row.querySelector("[data-calendar-results]");
   const empty = row.querySelector("[data-calendar-empty]");
+  const note = row.querySelector("[data-calendar-repeat-note]");
   const all = row.querySelector("[data-calendar-all]");
   const icon = row.querySelector("[data-calendar-icon]");
 
   if (icon) icon.textContent = registryTopic?.icon || "✦";
-  if (count) count.textContent = matches.length + (matches.length === 1 ? " Malvorlage" : " Malvorlagen");
+  if (count) count.textContent = allMatches.length + (allMatches.length === 1 ? " Malvorlage" : " Malvorlagen");
   if (results) {
     if (row.classList.contains("is-repeat")) results.replaceChildren();
     else results.replaceChildren(...matches.slice(0, PREVIEW_LIMIT).map(createPreviewCard));
   }
-  if (empty) empty.hidden = matches.length !== 0;
-  if (all) all.hidden = matches.length === 0;
+  if (note) note.hidden = !(row.classList.contains("is-repeat") && allMatches.length > 0);
+  if (empty) empty.hidden = allMatches.length !== 0;
+  if (all) all.hidden = allMatches.length === 0;
   row.classList.remove("is-unavailable");
 }
 
@@ -299,10 +360,12 @@ function renderUnavailable(row) {
   const count = row.querySelector("[data-calendar-count]");
   const results = row.querySelector("[data-calendar-results]");
   const empty = row.querySelector("[data-calendar-empty]");
+  const note = row.querySelector("[data-calendar-repeat-note]");
   const all = row.querySelector("[data-calendar-all]");
   if (count) count.textContent = "Katalog gerade nicht verfügbar.";
   if (results) results.replaceChildren();
   if (empty) empty.hidden = true;
+  if (note) note.hidden = true;
   if (all) all.hidden = true;
   row.classList.add("is-unavailable");
 }
@@ -432,6 +495,7 @@ if (currentLabel) currentLabel.textContent = "Aktuell: " + MONTH_NAMES[today.mon
 
 addMovableTheme(movableMonth(today.year, 48), "Fasching", "fasching");
 addMovableTheme(movableMonth(today.year, 0), "Ostern", "ostern");
+ensureRepeatNotes();
 markRepeatedTopics();
 renderNow();
 initMonthNavigation(today.month);
