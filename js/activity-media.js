@@ -7,6 +7,7 @@
   const INDEXED = /^\/?media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(print|preview)-([1-9]|1[0-2])(?:-([a-f0-9]{64}))?\.(png|webp)$/;
   const SAFE_INDEXED = /^\/media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/print-([1-9]|1[0-2])-a4-safe-[a-f0-9]{64}\.png$/;
   const SAFE_SINGLE = /^\/media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/print-a4-safe-[a-f0-9]{64}\.png$/;
+  const A4_HASH_SINGLE = /^\/media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/print-a4-[a-f0-9]{64}\.png$/;
   const LEGACY_PRINT = /^\/?media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/print(?:-([a-z0-9]+)|\.[a-f0-9]{64})?\.png$/;
   const FULL_HASH = /^[a-f0-9]{64}$/;
   function exact(pattern, value) {
@@ -41,6 +42,11 @@
     if (indexed) return indexed;
     const safe = exact(SAFE_SINGLE, value);
     if (safe && safe[1] === id && count === 1 && index === 1) return rooted(value);
+    // Legacy single-page A4 print spelling without the -safe- infix
+    // (lapsa-003). Same shape as SAFE_SINGLE: root-relative, exact ID and a
+    // full 64-hex hash, so it is no weaker than the existing A4-safe form.
+    const a4 = exact(A4_HASH_SINGLE, value);
+    if (a4 && a4[1] === id && count === 1 && index === 1) return rooted(value);
     const match = exact(LEGACY_PRINT, value);
     if (!match || match[1] !== id) return null;
     // Do not reinterpret a wrong numeric slot as a legacy arbitrary suffix.
