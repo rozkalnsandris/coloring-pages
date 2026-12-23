@@ -67,6 +67,14 @@
     }
     if (typeof en?.title !== "string" || !en.title.trim()) return null;
 
+    // A catalogue translation that carries only text (the shape the catalog
+    // merger writes, e.g. {title}) declares no artwork of its own. Treat it
+    // as a shared-artwork overlay: title (and character) come from the
+    // translation, all media from the German record.
+    const declaresMedia = Object.hasOwn(en, "artwork") ||
+      ["thumb", "preview", "print", "pages"].some(key => Object.hasOwn(en, key));
+    if (!declaresMedia) en = { ...en, artwork: "shared" };
+
     // Never inherit a missing English file from the German record.
     const shared = en.artwork === "shared";
     const source = shared ? entry : en;

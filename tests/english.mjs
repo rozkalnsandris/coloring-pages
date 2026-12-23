@@ -23,9 +23,19 @@ for (const name of ["activity-media", "english-titles", "english"]) runInNewCont
 const { localize, read } = ctx.AusmalEnglish;
 assert.equal(localize(single), null);
 assert.equal(localize({ ...single, translations: { en: { title: "Apple", artwork: "shared" } } }).print, single.print);
-assert.equal(localize({ ...single, translations: { en: { title: "Apple" } } }), null);
+const titleOnly = localize({ ...single, translations: { en: { title: "Apple" } } });
+assert.equal(titleOnly.title, "Apple");
+assert.equal(titleOnly.thumb, single.thumb);
+assert.equal(titleOnly.preview, single.preview);
+assert.equal(titleOnly.print, single.print);
 const variant = { title: "Apple", thumb: en.thumb, preview: base + "preview-" + hash + ".webp", print: base + "print-" + hash + ".png" };
 assert.equal(localize({ ...single, translations: { en: variant } }).print, variant.print);
+const titleOnlyPages = localize({ ...source, translations: { en: { title: "Count the apples", character: "Apples" } } });
+assert.equal(titleOnlyPages.title, "Count the apples");
+assert.equal(titleOnlyPages.character, "Apples");
+assert.equal(titleOnlyPages.thumb, source.thumb);
+assert.deepEqual([...titleOnlyPages.pages.map(p => p.print)], [...source.pages.map(p => p.print)]);
+assert.deepEqual([...titleOnlyPages.pages.map(p => p.preview)], [...source.pages.map(p => p.preview)]);
 for (const bad of [null, { ...en, thumb: source.thumb }, { ...en, pages: [en.pages[0]] },
   { ...en, pages: [...en.pages].reverse() }, { ...en, pages: source.pages },
   { ...en, thumb: "https://invalid.example/thumb.webp" }]) {
@@ -191,7 +201,9 @@ for (const [activityId, category, size, title] of [
   assert.equal(localize(fixture(activityId, category, size + 1)), null);
   assert.equal(localize({ ...row, pages: row.pages.slice(1) }), null);
   assert.equal(localize({ ...row, pages: [...row.pages].reverse() }), null);
-  assert.equal(localize({ ...row, translations: { en: { title } } }), null);
+  const overlaid = localize({ ...row, translations: { en: { title } } });
+  assert.equal(overlaid.title, title);
+  assert.deepEqual([...overlaid.pages.map(p => p.print)], [...urls]);
   assert.equal(localize({ ...row, translations: { en: null } }), null);
 }
 
