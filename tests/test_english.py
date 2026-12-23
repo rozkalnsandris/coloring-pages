@@ -36,6 +36,7 @@ class EnglishSiteTests(unittest.TestCase):
                     for page in [de, en]:
                         for locale, prefix in [('de', ''), ('en', '/en')]:
                             self.assertIn(f'rel="alternate" hreflang="{locale}" href="{ORIGIN}{prefix}{path}"', page)
+                        self.assertIn(f'rel="alternate" hreflang="x-default" href="{ORIGIN}{path}"', page)
                     self.assertIn(f'rel="canonical" href="{ORIGIN}/en{path}"', en)
                 else:
                     self.assertNotIn('rel="canonical"', en)
