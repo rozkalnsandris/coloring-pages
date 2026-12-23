@@ -301,6 +301,8 @@
   overscroll-behavior-inline: contain;
   scroll-snap-type: x proximity;
   scrollbar-width: thin;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent);
 }
 .calendar-preview-card {
   min-width: 0;
@@ -351,8 +353,29 @@
 }
 .calendar-topic-empty {
   margin: 0;
-  padding: 14px 0 2px;
-  color: var(--muted);
+  padding: 12px 14px;
+  border: 1px dashed #c3d4e8;
+  border-radius: 14px;
+  background: #f7fbff;
+  color: #17345f;
+  font-size: .92rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.calendar-topic-note {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed #c3d4e8;
+  border-radius: 14px;
+  background: #f7fbff;
+  color: #17345f;
+  font-size: .92rem;
+  line-height: 1.5;
+}
+.calendar-topic-note a {
+  color: var(--blue-deep);
+  font-weight: 900;
+  white-space: nowrap;
 }
 .calendar-topic.is-repeat .calendar-preview-strip {
   display: none;
@@ -397,6 +420,13 @@
   .calendar-preview-strip {
     grid-auto-columns: minmax(170px, 205px);
     gap: 14px;
+  }
+}
+
+@media (max-width: 959px) {
+  .calendar-month-tabs {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 30px), transparent);
   }
 }
 
