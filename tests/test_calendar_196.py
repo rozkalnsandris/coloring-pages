@@ -58,7 +58,7 @@ class CalendarTests(unittest.TestCase):
                        "matches.slice(0, PREVIEW_LIMIT).map(createPreviewCard)",
                        "function occasionsForYear(year)", "function renderNow()",
                        "function renderMonth(month)", "PREVIEW_LIMIT = 6",
-                       "function uniquePreviews(entries)",
+                       "function uniquePreviews(entries)", "seenTitles",
                        "function orderPreviews(matches, topic, month)",
                        "function isFestiveEntry(entry)", "FESTIVE_TOPICS",
                        "function createRepeatNote(row, knownTitle)",

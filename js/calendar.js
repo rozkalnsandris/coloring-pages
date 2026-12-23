@@ -279,13 +279,13 @@ function matchingEntries(entries, topic, registryTopic) {
 
 function uniquePreviews(entries) {
   const seenIds = new Set();
-  const seenMotifs = new Set();
+  const seenTitles = new Set();
   return entries.filter((entry) => {
     const id = String(entry.id || "");
-    const motif = normalize(entry.title) + "|" + String(entry.thumb || "");
-    if (seenIds.has(id) || seenMotifs.has(motif)) return false;
+    const title = normalize(entry.title);
+    if (seenIds.has(id) || seenTitles.has(title)) return false;
     seenIds.add(id);
-    seenMotifs.add(motif);
+    seenTitles.add(title);
     return true;
   });
 }
