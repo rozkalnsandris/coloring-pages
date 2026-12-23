@@ -39,8 +39,20 @@
     // need a new review or an explicit catalogue translation.
     const sheets = hasPages ? entry.pages : [entry];
     const base = "/media/" + entry.id + "/preview";
-    return sheets.every((sheet, i) =>
-      sheet?.preview === base + (hasPages ? "-" + (i + 1) : "") + ".webp") ? item.title : null;
+    // A reviewed multi-page sheet may later be replaced at the INDEXED hashed
+    // preview spelling from activity-media.js (canonical seven-digit ID,
+    // multi-page, root-relative, full 64-hex hash) -- e.g. 6828876 page 3,
+    // replaced by the owner on 2026-12-21. Accept exactly that grammar as
+    // well as the original unversioned path. Single-page previews must
+    // still match the reviewed unversioned path exactly.
+    return sheets.every((sheet, i) => {
+      if (sheet?.preview === base + (hasPages ? "-" + (i + 1) : "") + ".webp") return true;
+      if (!hasPages || count < 2 || !/^[0-9]{7}$/.test(entry.id)) return false;
+      const prefix = base + "-" + (i + 1) + "-";
+      return typeof sheet?.preview === "string" && sheet.preview.startsWith(prefix) &&
+        sheet.preview.endsWith(".webp") &&
+        /^[a-f0-9]{64}$/.test(sheet.preview.slice(prefix.length, -".webp".length));
+    }) ? item.title : null;
   }
 
   function localize(entry) {

@@ -151,9 +151,25 @@ assert.equal(localize({ ...leaves, preview: leaves.preview.replace(".webp", "-" 
 assert.equal(localize({ ...leaves, translations: { en: null } }), null);
 assert.equal(localize({ ...leaves, translations: { en: { title: "Leaves", artwork: "shared" } } }).title, "Leaves");
 assert.equal(localize(fixture("9372381", "alphabet")).title, "C is for clown and computer");
-assert.equal(localize(fixture("6338788", "alphabet")), null);
-assert.equal(localize(fixture("6828876", "lernen", 3, ["zahlen-lernen"])), null);
-assert.equal(localize(fixture("cp-000008", "alphabet")), null);
+assert.equal(localize(fixture("6338788", "alphabet")).title, "Y is for yak and yo-yo");
+assert.equal(localize(fixture("cp-000008", "alphabet")).title, "German alphabet: A");
+const zahl2 = fixture("6828876", "lernen", 3, ["zahlen-lernen"]);
+assert.equal(localize(zahl2).title, "Number two: write, count and practice");
+const zahl2Hashed = { ...zahl2, pages: zahl2.pages.map((page, i) => i === 2 ? {
+  preview: "/media/6828876/preview-3-" + hash + ".webp",
+  print: "/media/6828876/print-3-" + hash + ".png",
+} : page) };
+assert.equal(localize(zahl2Hashed).title, "Number two: write, count and practice");
+assert.equal(localize({ ...zahl2Hashed, pages: zahl2Hashed.pages.map((page, i) =>
+  i === 0 ? { ...page, preview: "/media/6828876/preview-1-" + hash + ".webp" } : page) })?.title,
+  "Number two: write, count and practice");
+const lapsa = { id: "lapsa-003", title: "Spielzeug-Fuchs beim Huepfen", category: "tiere",
+  topics: ["wildtiere"], thumb: "/media/lapsa-003/thumb.webp",
+  preview: "/media/lapsa-003/preview.webp",
+  print: "/media/lapsa-003/print-a4-" + hash + ".png" };
+assert.equal(localize(lapsa).title, "Jumping toy fox");
+assert.equal(localize({ ...lapsa, print: "/media/lapsa-003/print-a4-abc.png" }), null);
+assert.equal(localize({ ...lapsa, print: "/media/lapsa-003/print-a4-" + "g".repeat(64) + ".png" }), null);
 
 for (const [activityId, category, size, title] of [
   ["9876845", "tiere", 2, "Cut and paste an owl"],
