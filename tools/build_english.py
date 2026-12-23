@@ -1,4 +1,5 @@
 """Build the same static site in English in the image staging directory."""
+import hashlib
 import html
 import json
 import re
@@ -55,7 +56,23 @@ def english_html(source, path):
     return source
 
 
-def controls(source, path, english):
+# Scripts injected into every page head by controls(). nginx serves /js with
+# Cache-Control max-age=14400, so an unversioned URL keeps the old file in
+# browser caches for up to 4 hours after a deploy. english-titles.js changes
+# with content publishes (new English titles), which made the EN calendar
+# serve stale titles after the 2026-12-23 titles deploy. Give every injected
+# script the same ?v=<content hash> treatment the static pages already use
+# for favicon/app.css, computed from the file so it can never go stale.
+VERSIONED_ASSETS = ("js/language.js", "js/activity-media.js",
+                    "js/english-titles.js", "js/english.js")
+
+
+def asset_versions(root):
+    return {name: hashlib.sha256((root / name).read_bytes()).hexdigest()[:16]
+            for name in VERSIONED_ASSETS}
+
+
+def controls(source, path, english, versions):
     code, label, href = ("de", "Deutsch", path) if english else ("en", "English", "/en" + path)
     marker = '<div class="print-toolbar">' if path == "/print.html" else '<div class="header-actions">'
     if source.count(marker) != 1:
@@ -63,7 +80,7 @@ def controls(source, path, english):
     anchor = (f'<a class="language-link" data-language-link lang="{code}" hreflang="{code}" '
               f'href="{href}" aria-label="{label}" title="{label}">{code.upper()}</a>')
     head = ['<link rel="stylesheet" href="/css/language.css">',
-            '<script src="/js/language.js" defer></script>']
+            f'<script src="/js/language.js?v={versions["js/language.js"]}" defer></script>']
     if english or path == "/detail.html":
         # A reader can call AusmalEnglish.read as soon as its catalogue fetch
         # resolves, which may beat a later deferred script on a slow phone.
@@ -71,9 +88,9 @@ def controls(source, path, english):
         # (detail/print) instead of loading it twice.
         source = re.sub(r'\s*<script src="[^"]*js/activity-media\.js[^"]*" defer></script>',
                         "", source)
-        head.append('<script src="/js/activity-media.js" defer></script>')
-        head.append('<script src="/js/english-titles.js" defer></script>')
-        head.append('<script src="/js/english.js" defer></script>')
+        head.append(f'<script src="/js/activity-media.js?v={versions["js/activity-media.js"]}" defer></script>')
+        head.append(f'<script src="/js/english-titles.js?v={versions["js/english-titles.js"]}" defer></script>')
+        head.append(f'<script src="/js/english.js?v={versions["js/english.js"]}" defer></script>')
     if path not in ("/detail.html", "/print.html"):
         head.extend([f'<link rel="alternate" hreflang="de" href="{ORIGIN}{path}">',
                      f'<link rel="alternate" hreflang="en" href="{ORIGIN}/en{path}">'])
@@ -131,13 +148,14 @@ def english_js(name, source):
 
 
 def build(root):
+    versions = asset_versions(root)
     target = root / "en"
     (target / "js").mkdir(parents=True)
     for name, path in PAGES.items():
         page = root / (name + ".html")
         source = page.read_text(encoding="utf-8")
-        (target / page.name).write_text(controls(english_html(source, path), path, True), encoding="utf-8")
-        page.write_text(controls(source, path, False), encoding="utf-8")
+        (target / page.name).write_text(controls(english_html(source, path), path, True, versions), encoding="utf-8")
+        page.write_text(controls(source, path, False, versions), encoding="utf-8")
     for script in (root / "js").glob("*.*js"):
         if script.name.endswith("-admin.js") or script.name in {"english.js", "english-titles.js", "language.js"}:
             continue
