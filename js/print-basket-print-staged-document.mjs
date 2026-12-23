@@ -6,13 +6,15 @@ import { decodeBasketPrintMedia } from "./print-basket-print-decode.mjs";
 import { stageBasketPrintCanvases } from "./print-basket-print-canvas.mjs";
 import { stageBasketPrintTextFooters } from "./print-basket-print-footer.mjs";
 
-// Compose one complete, ordered set of detached A4 sections with safe text
-// branding. Caller owns result.dispose() after the eventual print/close path.
+// Compose one complete, ordered set of detached A4 sections with safe
+// branding. The caller supplies QR readiness/URL only after preloading the
+// shared print QR asset in the session layer; without it every footer stays
+// text-only. Caller owns result.dispose() after the eventual print/close path.
 // Decode closes ImageBitmaps; canvas/footer stages manage their own lifetimes.
 // A future UI integration still needs physical/browser pagination and margins QA.
 export async function stagePreparedBasketPrintDocument(
   prepared,
-  { decode, blobFactory, documentRef = globalThis.document, signal } = {},
+  { decode, blobFactory, documentRef = globalThis.document, signal, qrReady = false, qrUrl = "" } = {},
 ) {
   const decoded = await decodeBasketPrintMedia(prepared, {
     decode, blobFactory, signal,
@@ -21,7 +23,7 @@ export async function stagePreparedBasketPrintDocument(
   try {
     canvases = stageBasketPrintCanvases(decoded, { documentRef, signal });
     if (signal?.aborted) throw new Error("Print document staging aborted");
-    return stageBasketPrintTextFooters(canvases, { documentRef, signal });
+    return stageBasketPrintTextFooters(canvases, { documentRef, signal, qrReady, qrUrl });
   } catch (error) {
     // Safe even when the underlying stage already released its resources.
     try { canvases?.dispose(); } catch { /* best effort */ }

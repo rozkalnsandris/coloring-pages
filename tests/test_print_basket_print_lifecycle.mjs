@@ -79,6 +79,41 @@ test("one lifecycle call mounts ordered sheets, prints once, then releases every
   assert.equal(doc.disposeCalls, 1);
 });
 
+test("a consistently QR-branded document prints like a text-only one", () => {
+  const doc = staged();
+  for (const sheet of doc.sheets) {
+    sheet.element = makeElement("print-sheet is-" + sheet.orientation + " has-brand-qr");
+  }
+  const host = mount();
+  let calls = 0;
+  const result = printStagedBasketDocumentOnce(doc, {
+    mount: host,
+    print() {
+      calls++;
+      assert.deepEqual(host.children.map(x => x.className), [
+        "print-sheet is-portrait has-brand-qr",
+        "print-sheet is-landscape has-brand-qr",
+        "print-sheet is-portrait has-brand-qr",
+      ]);
+    },
+  });
+  assert.equal(calls, 1);
+  assert.equal(result.sheetCount, 3);
+  assert.equal(host.childElementCount, 0);
+  assert.equal(doc.disposeCalls, 1);
+});
+
+test("mixed text-only and QR footer suffixes never invoke print", () => {
+  const doc = staged(["portrait", "landscape"]);
+  doc.sheets[1].element = makeElement("print-sheet is-landscape has-brand-qr");
+  let calls = 0;
+  assert.throws(() => printStagedBasketDocumentOnce(doc, {
+    mount: mount(), print() { calls++; },
+  }));
+  assert.equal(calls, 0);
+  assert.equal(doc.disposeCalls, 1);
+});
+
 test("print failure still empties the mount and disposes the native stage once", () => {
   const doc = staged(["portrait"]), host = mount();
   assert.throws(() => printStagedBasketDocumentOnce(doc, {

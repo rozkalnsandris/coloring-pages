@@ -15,3 +15,22 @@ English print sheets use `assets/ausmalwiese-qr-dots-en.svg`, decoded payload
 with the same aggregate count. The Worker route is source-only here; it must
 be deployed and proven LIVE before English print sheets rely on it, and a
 physical scan remains the acceptance gate.
+
+## Basket combined print ("Meine Drucksammlung" → "Alles drucken"), 2026-12-23
+
+The same QR now also appears in the basket/book combined-print footer. The
+owner printed five basket sheets LIVE and reported the QR missing (the basket
+footer was deliberately text-only). The basket pipeline now mirrors print.js:
+the session layer (`loadBasketPrintQr` in `print-basket-print-session.mjs`,
+used by both the basket session and the book output session) preloads the
+shared asset — the `PRINT_QR_ASSET` literal lives once in
+`print-basket-print-footer.mjs`, byte-identical to print.js, so the English
+build rewrites it to the EN asset — before any footer is staged, because the
+print host prints synchronously after staging. On success every sheet gets
+the `has-qr` footer with `Einfach scannen!` and the 20 × 20 mm QR image
+(`has-brand-qr` sheet class, accepted by the print lifecycle alongside
+`has-text-footer`); on any load failure the whole job falls back to the
+text-only footer and printing is never blocked. No new asset, route or count
+was introduced: DE sheets use `/q`, EN sheets use `/en/q`, both already
+verified LIVE. A physical scan from an actual basket printout remains the
+owner's post-release check and has **not** been performed yet.

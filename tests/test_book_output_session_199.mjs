@@ -206,6 +206,70 @@ test("stable print session stages detached shared print resource and releases bu
   assert.equal(resource.disposed, false);
 });
 
+test("print mode preloads the shared QR and forwards its state to print staging", async () => {
+  const previous = basket();
+  const network = catalogFetcher();
+  const value = bundle({ coverEnabled: false });
+  const resource = printResource(1);
+  const qrUrl = SITE + "/assets/ausmalwiese-qr-dots.svg?v=75b511627ba4d760";
+  let seenOptions = null;
+
+  const result = await runCurrentBookOutputSession(
+    previous,
+    { enabled: false, title: "", name: "" },
+    {
+      mode: "print",
+      origin: SITE,
+      readIds: () => ["0000001"],
+      fetcher: network.fetcher,
+      qrImageLoader: async (url) => {
+        assert.equal(url, qrUrl);
+        return true;
+      },
+      services: servicesFor(value, {
+        async stagePrint(current, options) {
+          seenOptions = options;
+          return resource;
+        },
+      }),
+    },
+  );
+
+  assert.equal(result.mode, "print");
+  assert.equal(seenOptions.qrReady, true);
+  assert.equal(seenOptions.qrUrl, qrUrl);
+});
+
+test("print mode without a QR loader capability stages text-only footers", async () => {
+  const previous = basket();
+  const network = catalogFetcher();
+  const value = bundle({ coverEnabled: false });
+  const resource = printResource(1);
+  let seenOptions = null;
+
+  await runCurrentBookOutputSession(
+    previous,
+    { enabled: false, title: "", name: "" },
+    {
+      mode: "print",
+      origin: SITE,
+      readIds: () => ["0000001"],
+      fetcher: network.fetcher,
+      services: servicesFor(value, {
+        async stagePrint(current, options) {
+          seenOptions = options;
+          return resource;
+        },
+      }),
+    },
+  );
+
+  // Node has no global Image: the default loader resolves not-ready and the
+  // resolved URL is still the canonical shared asset for this origin.
+  assert.equal(seenOptions.qrReady, false);
+  assert.equal(seenOptions.qrUrl, SITE + "/assets/ausmalwiese-qr-dots.svg?v=75b511627ba4d760");
+});
+
 test("selection drift after bundle preparation blocks staging and disposes sensitive bundle", async () => {
   const previous = basket();
   const network = catalogFetcher();

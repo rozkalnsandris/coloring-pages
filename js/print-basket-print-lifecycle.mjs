@@ -22,14 +22,25 @@ function checkedStagedDocument(staged) {
 
   const elements = new Set();
   const urls = new Set();
+  // Footer staging brands one job consistently: either every sheet carries
+  // the QR footer or every sheet stays text-only. Mixed suffixes are invalid.
+  let footerSuffix = null;
   for (let index = 0; index < sheets.length; index++) {
     const sheet = sheets[index];
     const page = plan.pages[index];
+    const suffix = !sheet?.element || typeof sheet.element.className !== "string"
+      ? null
+      : sheet.element.className ===
+          "print-sheet is-" + sheet.orientation + " has-text-footer"
+        ? " has-text-footer"
+        : sheet.element.className ===
+            "print-sheet is-" + sheet.orientation + " has-brand-qr"
+          ? " has-brand-qr"
+          : null;
+    if (footerSuffix === null) footerSuffix = suffix;
     if (!sheet || sheet.page !== page ||
         !["portrait", "landscape"].includes(sheet.orientation) ||
-        !sheet.element || typeof sheet.element.className !== "string" ||
-        sheet.element.className !==
-          "print-sheet is-" + sheet.orientation + " has-text-footer" ||
+        !sheet.element || suffix === null || suffix !== footerSuffix ||
         sheet.element.isConnected || sheet.element.parentNode ||
         sheet.element.parentElement ||
         elements.has(sheet.element) ||

@@ -6,6 +6,7 @@ import { readStoredBasketIds } from "./print-basket-storage.mjs";
 import { prepareBookOutputBundle } from "./book-output-bundle.mjs";
 import { stageBookPrintDocument } from "./book-print-document.mjs";
 import { stageBookZipDownloadLink } from "./print-basket-zip-link.mjs";
+import { loadBasketPrintQr } from "./print-basket-print-session.mjs";
 
 const MODES = new Set(["zip", "print"]);
 
@@ -122,6 +123,7 @@ export async function runCurrentBookOutputSession(
     coverRenderOptions,
     decode,
     blobFactory,
+    qrImageLoader,
     urlRef,
     BlobCtor,
     services,
@@ -202,11 +204,18 @@ export async function runCurrentBookOutputSession(
         BlobCtor,
       });
     } else {
+      // Preload the shared print QR before staging: the print host prints
+      // synchronously after staging, so the QR must already be loaded. A
+      // failed load downgrades to text-only footers, never blocks printing.
+      const qr = await loadBasketPrintQr(site, { qrImageLoader, signal });
+      throwIfAborted(signal);
       resource = await ops.stagePrint(bundle, {
         decode,
         blobFactory,
         documentRef,
         signal,
+        qrReady: qr.qrReady,
+        qrUrl: qr.qrUrl,
       });
     }
     throwIfAborted(signal);

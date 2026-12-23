@@ -1,9 +1,16 @@
-// #206 detached, text-only branding for already staged native-A4 print canvases.
-// Reuse print.js / app.css brand classes but make no QR readiness claim.
-// No DOM attachment to the document, printing, image/network request or source change.
+// #206 detached branding for already staged native-A4 print canvases.
+// Reuse print.js / app.css brand classes. When the session layer has already
+// preloaded the shared print QR asset, footers carry the same QR as print.js;
+// otherwise they stay text-only. This module itself makes no image/network
+// request: QR readiness and the resolved QR URL are caller-supplied state.
+// No DOM attachment to the document, printing or source change.
 const MAX_SHEETS = 5;
 
-function makeFooter(doc) {
+// Byte-identical to PRINT_QR_ASSET in print.js so the English build rewrites
+// this one literal to the EN QR asset in both places.
+export const PRINT_QR_ASSET = "assets/ausmalwiese-qr-dots.svg?v=75b511627ba4d760";
+
+function makeFooter(doc, { withQr = false, qrUrl = "" } = {}) {
   const create = (tag, className = "") => {
     const node = doc.createElement(tag);
     if (!node || typeof node.append !== "function") {
@@ -12,7 +19,7 @@ function makeFooter(doc) {
     node.className = className;
     return node;
   };
-  const footer = create("footer", "print-branding text-only");
+  const footer = create("footer", withQr ? "print-branding has-qr" : "print-branding text-only");
   footer.setAttribute("aria-label", "Ausmalwiese – Malspaß zum Ausdrucken");
 
   const identity = create("div", "print-brand-identity");
@@ -39,9 +46,17 @@ function makeFooter(doc) {
   const prompt = create("div", "print-brand-prompt");
   prompt.textContent = "Noch mehr Ausmalbilder?";
   const fallback = create("strong");
-  fallback.textContent = "auf ausmalwiese.de";
+  fallback.textContent = withQr ? "Einfach scannen!" : "auf ausmalwiese.de";
   prompt.append(fallback);
   footer.append(identity, prompt);
+  if (withQr) {
+    const image = create("img", "print-brand-qr");
+    image.src = qrUrl;
+    image.alt = "QR-Code: https://ausmalwiese.de/q";
+    image.width = 76;
+    image.height = 76;
+    footer.append(image);
+  }
   return footer;
 }
 
@@ -73,8 +88,12 @@ function checkedRecords(staged) {
 // invoke one print from a direct visitor click. This function does neither.
 // Resource ownership passes to this result (or is released on any failure).
 export function stageBasketPrintTextFooters(
-  staged, { documentRef = globalThis.document, signal } = {},
+  staged, { documentRef = globalThis.document, signal, qrReady = false, qrUrl = "" } = {},
 ) {
+  // QR mode only when the caller both preloaded the asset successfully and
+  // supplies its resolved URL; anything else keeps the text-only footer, so a
+  // failed QR load can never block or corrupt a print job.
+  const withQr = qrReady === true && typeof qrUrl === "string" && qrUrl !== "";
   let records = [];
   let footers = [];
   const cleanup = () => {
@@ -90,11 +109,11 @@ export function stageBasketPrintTextFooters(
       throw new TypeError("Browser document unavailable");
     }
     // Prepare all footers before changing any print sheet.
-    footers = records.map(() => makeFooter(documentRef));
+    footers = records.map(() => makeFooter(documentRef, { withQr, qrUrl }));
     for (let i = 0; i < records.length; i++) {
       if (signal?.aborted) throw new Error("Print footer staging aborted");
       const record = records[i];
-      record.section.className = record.originalClass + " has-text-footer";
+      record.section.className = record.originalClass + (withQr ? " has-brand-qr" : " has-text-footer");
       record.section.append(footers[i]);
     }
     if (signal?.aborted) throw new Error("Print footer staging aborted");
