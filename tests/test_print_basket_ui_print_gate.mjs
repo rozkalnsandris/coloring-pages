@@ -96,7 +96,7 @@ test("empty basket exposes an accessible disabled Alles drucken option", () => {
   const { dialog } = sample();
   const print = dialog.querySelector("[data-basket-print]");
   const zip = dialog.querySelector("[data-basket-zip-prepare]");
-  const note = dialog.children.find(child => child.id === "basket-print-unavailable");
+  const note = dialog.querySelector("#basket-print-unavailable");
   assert.equal(print.tag, "button");
   assert.equal(print.type, "button");
   assert.equal(print.textContent, "Alles drucken");

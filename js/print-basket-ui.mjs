@@ -542,6 +542,7 @@ function createDialog() {
   heading.id = "basket-dialog-title";
   heading.textContent = "Meine Drucksammlung";
   const close = panelButton("Schließen", "close");
+  close.setAttribute("aria-label", "Schließen");
   close.autofocus = true;
   header.append(heading, close);
   const count = document.createElement("p");
@@ -661,7 +662,13 @@ function createDialog() {
   note.id = "basket-print-unavailable";
   note.textContent = "Alles drucken ist noch nicht verfügbar.";
   note.className = "basket-dialog-note";
-  node.append(header, count, list, empty, coverControls, previewOpen, preview, clear, printAction, zipPrepare, zipCancel, zipLink, zipStatus, note);
+  const body = document.createElement("div");
+  body.className = "basket-dialog-body";
+  body.append(list, empty, coverControls, previewOpen, preview);
+  const footer = document.createElement("div");
+  footer.className = "basket-dialog-footer";
+  footer.append(clear, printAction, zipPrepare, zipCancel, zipLink, zipStatus, note);
+  node.append(header, count, body, footer);
   document.body.append(node);
 
   node.addEventListener("click", (event) => {
