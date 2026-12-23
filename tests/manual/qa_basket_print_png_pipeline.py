@@ -108,7 +108,7 @@ def serve(route, pngs, requests, missing=None, corrupt=None):
                 data[42] ^= 1  # IDAT byte changed, original CRC unchanged
                 data = bytes(data)
             route.fulfill(status=200, content_type="image/png", body=data)
-    elif path.startswith("/js/") and path.endswith(".mjs"):
+    elif path.startswith("/js/") and (path.endswith(".mjs") or path.endswith(".js")):
         asset = (ROOT / path.lstrip("/")).resolve()
         if asset.is_relative_to((ROOT / "js").resolve()) and asset.is_file():
             route.fulfill(status=200, content_type="text/javascript",

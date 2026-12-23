@@ -128,7 +128,7 @@ console.log(JSON.stringify({
         self.assertIn("grid-template-columns: repeat(2, minmax(0, 1fr));", css)
         self.assertNotIn("minmax(220px, 320px) minmax(0, 1fr)", css)
 
-    def test_package_reuses_shared_basket_and_keeps_combined_print_gate_closed(self):
+    def test_package_reuses_shared_basket_and_combined_print_is_released(self):
         detail = (ROOT / "kita-herbst.html").read_text(encoding="utf-8")
         package_js = (ROOT / "js" / "kita-package.mjs").read_text(encoding="utf-8")
         registry = (ROOT / "js" / "kita-packages.mjs").read_text(encoding="utf-8")
@@ -141,7 +141,7 @@ console.log(JSON.stringify({
         self.assertIn("CURATED_BASKET_EVENT", basket)
         self.assertIn("reconcileBasket(request.ids, catalog)", basket)
         self.assertIn("bookCover = createBookCoverState();", basket)
-        self.assertIn("combinedPrint: false", gate)
+        self.assertIn("combinedPrint: true", gate)
         self.assertNotIn("Ganzes Paket drucken", detail)
 
     def test_package_copy_discloses_replacement_and_missing_state(self):

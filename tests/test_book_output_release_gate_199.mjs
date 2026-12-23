@@ -9,10 +9,10 @@ import {
   resolveBookOutputRelease,
 } from "../js/book-output-release-gate.mjs";
 
-test("production release flags fail closed for covered ZIP and all combined printing", () => {
+test("production release flags enable covered ZIP and combined printing (#508, 2026-12-23)", () => {
   assert.deepEqual(BOOK_OUTPUT_RELEASE, {
-    coveredZip: false,
-    combinedPrint: false,
+    coveredZip: true,
+    combinedPrint: true,
   });
   assert.equal(Object.isFrozen(BOOK_OUTPUT_RELEASE), true);
 
@@ -21,17 +21,18 @@ test("production release flags fail closed for covered ZIP and all combined prin
     coverEnabled: false,
   });
   assert.equal(plain.zipEnabled, true, "existing coverless ZIP remains available");
-  assert.equal(plain.printEnabled, false);
+  assert.equal(plain.printEnabled, true);
   assert.equal(plain.zipStatus, "");
-  assert.match(plain.printStatus, /noch nicht verfügbar/);
+  assert.equal(plain.printStatus, "");
 
   const covered = planBookOutputControls({
     basketSheetCount: 3,
     coverEnabled: true,
   });
-  assert.equal(covered.zipEnabled, false);
-  assert.equal(covered.printEnabled, false);
-  assert.match(covered.zipStatus, /Deckblatt.*noch nicht verfügbar/);
+  assert.equal(covered.zipEnabled, true);
+  assert.equal(covered.printEnabled, true);
+  assert.equal(covered.zipStatus, "");
+  assert.equal(covered.printStatus, "");
 });
 
 test("production active release ignores QA override outside loopback", () => {
@@ -49,14 +50,14 @@ test("production active release ignores QA override outside loopback", () => {
   }), BOOK_OUTPUT_RELEASE);
 });
 
-test("loopback QA may enable visitor output wiring without changing production flags", () => {
+test("loopback QA override resolves independently of the released production flags", () => {
   const release = resolveBookOutputRelease({
     locationRef: { protocol: "http:", hostname: "127.0.0.1" },
     override: { coveredZip: true, combinedPrint: true },
   });
   assert.deepEqual(release, { coveredZip: true, combinedPrint: true });
   assert.equal(Object.isFrozen(release), true);
-  assert.deepEqual(BOOK_OUTPUT_RELEASE, { coveredZip: false, combinedPrint: false });
+  assert.deepEqual(BOOK_OUTPUT_RELEASE, { coveredZip: true, combinedPrint: true });
 
   assert.throws(() => resolveBookOutputRelease({
     locationRef: { protocol: "http:", hostname: "localhost" },

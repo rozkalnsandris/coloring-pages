@@ -1,6 +1,6 @@
 # Mein Malbuch erstellen — shared print/ZIP product design (#199)
 
-Status: **source implementation exists, release remains gated**. The shared basket, optional in-memory cover/preview, covered-output pipeline and combined-print wiring now exist in GitHub source, but this document is not LIVE evidence and the canonical production flags remain `coveredZip=false` and `combinedPrint=false`. Real-media/browser/device/privacy/physical-paper QA is still required before output activation. Research in #199 includes a 2026-10-12 TinyFish competitor observation; it is a design reference, **not** proof of exported competitor PDF contents or permission to copy its interface/artwork.
+Status: **released 2026-12-23 (#508)**. The shared basket, optional in-memory cover/preview, covered-output pipeline and combined-print wiring exist in GitHub source, and the production flags are now `coveredZip=true` and `combinedPrint=true` on the evidence recorded in `docs/PRINT_BASKET_REAL_DEVICE_QA_V1.md` (staging run 51440765283, A4 layout/PNG-pipeline PASS, covered-ZIP byte/geometry checks, privacy canary PASS). Physical-paper and phone-device checks were NOT performed and remain owner post-LIVE verification. Research in #199 includes a 2026-10-12 TinyFish competitor observation; it is a design reference, **not** proof of exported competitor PDF contents or permission to copy its interface/artwork.
 
 ## Dependency reconciliation (2026-10-29; GitHub source evidence)
 

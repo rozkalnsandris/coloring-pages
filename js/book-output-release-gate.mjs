@@ -1,10 +1,12 @@
-// #199 explicit fail-closed release gate for visitor-facing book output actions.
-// Source capability may exist before product release evidence. These defaults
-// remain false until the corresponding real-browser/device/privacy/physical QA
-// and owner review are recorded in canonical project evidence.
+// #199/#508 release gate for visitor-facing book output actions.
+// Released by the owner on 2026-12-23: combinedPrint and coveredZip are enabled
+// on the evidence recorded in docs/PRINT_BASKET_REAL_DEVICE_QA_V1.md
+// (cross-engine real-media staging run 51440765283, synthetic A4 layout and
+// PNG-pipeline PASS, covered-ZIP byte/geometry checks, privacy canary PASS).
+// Physical-paper and phone checks remain owner post-LIVE verification.
 export const BOOK_OUTPUT_RELEASE = Object.freeze({
-  coveredZip: false,
-  combinedPrint: false,
+  coveredZip: true,
+  combinedPrint: true,
 });
 
 export const BOOK_OUTPUT_QA_OVERRIDE_KEY =
