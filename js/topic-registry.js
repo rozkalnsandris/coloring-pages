@@ -29,6 +29,9 @@
           !["seasonal", "evergreen"].includes(topic.kind) ||
           !Array.isArray(topic.legacy_terms) ||
           topic.legacy_terms.some((term) => typeof term !== "string") ||
+          (topic.search_terms !== undefined &&
+            (!Array.isArray(topic.search_terms) ||
+              topic.search_terms.some((term) => typeof term !== "string"))) ||
           (topic.kind === "seasonal" &&
             (!parseMonthDay(topic.active_from) || !parseMonthDay(topic.active_to)))) {
         throw new Error("invalid topic registry");
