@@ -187,6 +187,38 @@ CATALOG = [
 ]
 
 
+def art_overlaps_title(page) -> bool:
+    # Measure both rects in one evaluate: two bounding_box() calls can run
+    # at different scroll offsets while a smooth scrollIntoView animation
+    # from the topic change is still settling, which fakes an overlap.
+    return page.evaluate(
+        """() => {
+          const title = document.querySelector('[data-focused-topic-title]');
+          const art = document.querySelector('[data-focused-topic-art] img');
+          if (!title || !art) return true;
+          const t = title.getBoundingClientRect();
+          const a = art.getBoundingClientRect();
+          return a.y < t.y + t.height - 1;
+        }"""
+    )
+
+
+def topic_control(page):
+    button = page.locator("[data-topic-picker-button]")
+    if button.count() and button.is_visible():
+        return button
+    return page.locator("[data-filter-topic]")
+
+
+def choose_topic(page, value: str) -> None:
+    button = page.locator("[data-topic-picker-button]")
+    if button.count() and button.is_visible():
+        button.click()
+        page.locator(f'[data-topic-picker-value="{value}"]').click()
+    else:
+        page.locator("[data-filter-topic]").select_option(value)
+
+
 def wait_title(page, expected: str) -> None:
     page.wait_for_function(
         "(expected) => document.querySelector('[data-focused-topic-title]')"
@@ -252,9 +284,7 @@ def assert_reviewed_herbst(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art = image.bounding_box()
-        if not title or not art or art["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px art overlaps mobile H1")
     assert_layout(page, width, "herbst")
 
@@ -293,9 +323,7 @@ def assert_reviewed_bauernhof(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Bauernhof art overlaps mobile heading")
     assert_layout(page, width, "bauernhof")
 
@@ -334,9 +362,7 @@ def assert_reviewed_weihnachten(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Weihnachten art overlaps mobile heading")
     assert_layout(page, width, "weihnachten")
 
@@ -375,9 +401,7 @@ def assert_reviewed_dinosaurier(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Dinosaurier art overlaps mobile heading")
     assert_layout(page, width, "dinosaurier")
 
@@ -416,9 +440,7 @@ def assert_reviewed_weltraum(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Weltraum art overlaps mobile heading")
     assert_layout(page, width, "weltraum")
 
@@ -457,9 +479,7 @@ def assert_reviewed_blumen(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Blumen art overlaps mobile heading")
     assert_layout(page, width, "blumen")
 
@@ -498,9 +518,7 @@ def assert_reviewed_meerestiere(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Meerestiere art overlaps mobile heading")
     assert_layout(page, width, "meerestiere")
 
@@ -539,9 +557,7 @@ def assert_reviewed_sport(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Sport art overlaps mobile heading")
     assert_layout(page, width, "sport")
 
@@ -580,9 +596,7 @@ def assert_reviewed_einhoerner(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Einhörner art overlaps mobile heading")
     assert_layout(page, width, "einhoerner")
 
@@ -621,9 +635,7 @@ def assert_reviewed_winter(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Winter art overlaps mobile heading")
     assert_layout(page, width, "winter")
 
@@ -662,9 +674,7 @@ def assert_reviewed_advent(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Advent art overlaps mobile heading")
     assert_layout(page, width, "advent")
 
@@ -703,9 +713,7 @@ def assert_reviewed_obst(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Obst art overlaps mobile heading")
     assert_layout(page, width, "obst")
 
@@ -744,9 +752,7 @@ def assert_reviewed_gemuese(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Gemüse art overlaps mobile heading")
     assert_layout(page, width, "gemuese")
 
@@ -1042,17 +1048,17 @@ def case(browser, origin: str, width: int) -> None:
         assert_reviewed_herbst(page, width)
 
         chooser = page.locator("[data-filter-topic]")
-        chooser.select_option("bauernhof")
+        choose_topic(page, "bauernhof")
         assert_reviewed_bauernhof(page, width)
-        chooser.select_option("dinosaurier")
+        choose_topic(page, "dinosaurier")
         assert_reviewed_dinosaurier(page, width)
-        chooser.select_option("weltraum")
+        choose_topic(page, "weltraum")
         assert_reviewed_weltraum(page, width)
-        chooser.select_option("blumen")
+        choose_topic(page, "blumen")
         assert_reviewed_blumen(page, width)
-        chooser.select_option("meerestiere")
+        choose_topic(page, "meerestiere")
         assert_reviewed_meerestiere(page, width)
-        chooser.select_option("weihnachten")
+        choose_topic(page, "weihnachten")
         assert_reviewed_weihnachten(page, width)
         # Selecting Herbst navigates to the separate canonical /herbst route.
         # Test the managed browse Hero using same-document history instead.
@@ -1080,11 +1086,11 @@ def case(browser, origin: str, width: int) -> None:
         assert_reviewed_meerestiere(page, width)
         page.go_forward()
         assert_reviewed_weihnachten(page, width)
-        chooser.select_option("tanzen")
+        choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
         if "topic=tanzen" not in page.url or "campaign=hero-qa" not in page.url:
             raise AssertionError(f"{width}px Topic/campaign URL lost")
-        chooser.select_option("maerchen-abenteuer")
+        choose_topic(page, "maerchen-abenteuer")
         assert_label_only(page, width, "maerchen-abenteuer", "Märchen & Abenteuer")
 
         # Back/Forward are real popstate transitions, not synthetic DOM mocks.
@@ -1119,7 +1125,7 @@ def case(browser, origin: str, width: int) -> None:
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
 
-        chooser.select_option("")
+        choose_topic(page, "")
         page.wait_for_function(
             "() => !document.querySelector('[data-focused-topic-hero]')?.hidden"
             " === false && !document.querySelector('#hero')?.hidden"
@@ -1165,19 +1171,19 @@ def sport_case(browser, origin: str, width: int) -> None:
                   wait_until="domcontentloaded")
         assert_reviewed_sport(page, width)
         chooser = page.locator("[data-filter-topic]")
-        chooser.select_option("tanzen")
+        choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_sport(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        chooser.select_option("meerestiere")
+        choose_topic(page, "meerestiere")
         assert_reviewed_meerestiere(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_sport(page, width)
-        chooser.select_option("")
+        choose_topic(page, "")
         if (page.locator("[data-focused-topic-art] img").count()
                 or page.locator("[data-focused-topic-hero]").is_visible()
                 or not page.locator("#hero").is_visible()):
@@ -1216,22 +1222,23 @@ def einhoerner_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Einhörner native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Einhörner keyboard focus missing")
-        chooser.select_option("tanzen")
+        choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_einhoerner(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        chooser.select_option("meerestiere")
+        choose_topic(page, "meerestiere")
         assert_reviewed_meerestiere(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_einhoerner(page, width)
-        chooser.select_option("")
+        choose_topic(page, "")
         if (page.locator("[data-focused-topic-art] img").count()
                 or page.locator("[data-focused-topic-hero]").is_visible()
                 or not page.locator("#hero").is_visible()):
@@ -1290,22 +1297,23 @@ def winter_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Winter native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Winter keyboard focus missing")
-        chooser.select_option("tanzen")
+        choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_winter(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        chooser.select_option("meerestiere")
+        choose_topic(page, "meerestiere")
         assert_reviewed_meerestiere(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_winter(page, width)
-        chooser.select_option("")
+        choose_topic(page, "")
         if (page.locator("[data-focused-topic-art] img").count()
                 or page.locator("[data-focused-topic-hero]").is_visible()
                 or not page.locator("#hero").is_visible()):
@@ -1364,22 +1372,23 @@ def advent_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Advent native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Advent keyboard focus missing")
-        chooser.select_option("tanzen")
+        choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_advent(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        chooser.select_option("meerestiere")
+        choose_topic(page, "meerestiere")
         assert_reviewed_meerestiere(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_advent(page, width)
-        chooser.select_option("")
+        choose_topic(page, "")
         if (page.locator("[data-focused-topic-art] img").count()
                 or page.locator("[data-focused-topic-hero]").is_visible()
                 or not page.locator("#hero").is_visible()):
@@ -1451,22 +1460,23 @@ def obst_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Obst native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Obst keyboard focus missing")
-        chooser.select_option("tanzen")
+        choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_obst(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        chooser.select_option("meerestiere")
+        choose_topic(page, "meerestiere")
         assert_reviewed_meerestiere(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_obst(page, width)
-        chooser.select_option("")
+        choose_topic(page, "")
         if (page.locator("[data-focused-topic-art] img").count()
                 or page.locator("[data-focused-topic-hero]").is_visible()
                 or not page.locator("#hero").is_visible()):
@@ -1538,22 +1548,23 @@ def gemuese_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Gemüse native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Gemüse keyboard focus missing")
-        chooser.select_option("tanzen")
+        choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_gemuese(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        chooser.select_option("meerestiere")
+        choose_topic(page, "meerestiere")
         assert_reviewed_meerestiere(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_gemuese(page, width)
-        chooser.select_option("")
+        choose_topic(page, "")
         if (page.locator("[data-focused-topic-art] img").count()
                 or page.locator("[data-focused-topic-hero]").is_visible()
                 or not page.locator("#hero").is_visible()):
@@ -1627,22 +1638,23 @@ def fasching_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Fasching native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Fasching keyboard focus missing")
-        chooser.select_option("tanzen")
+        choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_fasching(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        chooser.select_option("meerestiere")
+        choose_topic(page, "meerestiere")
         assert_reviewed_meerestiere(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_fasching(page, width)
-        chooser.select_option("")
+        choose_topic(page, "")
         if (page.locator("[data-focused-topic-art] img").count()
                 or page.locator("[data-focused-topic-hero]").is_visible()
                 or not page.locator("#hero").is_visible()):
@@ -1716,22 +1728,23 @@ def fruehling_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Frühling native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Frühling keyboard focus missing")
-        chooser.select_option("tanzen")
+        choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_fruehling(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        chooser.select_option("meerestiere")
+        choose_topic(page, "meerestiere")
         assert_reviewed_meerestiere(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_fruehling(page, width)
-        chooser.select_option("")
+        choose_topic(page, "")
         if (page.locator("[data-focused-topic-art] img").count()
                 or page.locator("[data-focused-topic-hero]").is_visible()
                 or not page.locator("#hero").is_visible()):
@@ -1805,22 +1818,23 @@ def ostern_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Ostern native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Ostern keyboard focus missing")
-        chooser.select_option("tanzen")
+        choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_ostern(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        chooser.select_option("meerestiere")
+        choose_topic(page, "meerestiere")
         assert_reviewed_meerestiere(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_ostern(page, width)
-        chooser.select_option("")
+        choose_topic(page, "")
         if (page.locator("[data-focused-topic-art] img").count()
                 or page.locator("[data-focused-topic-hero]").is_visible()
                 or not page.locator("#hero").is_visible()):
@@ -1894,22 +1908,23 @@ def muttertag_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Muttertag native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Muttertag keyboard focus missing")
-        chooser.select_option("tanzen")
+        choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_muttertag(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        chooser.select_option("meerestiere")
+        choose_topic(page, "meerestiere")
         assert_reviewed_meerestiere(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_muttertag(page, width)
-        chooser.select_option("")
+        choose_topic(page, "")
         if (page.locator("[data-focused-topic-art] img").count()
                 or page.locator("[data-focused-topic-hero]").is_visible()
                 or not page.locator("#hero").is_visible()):
@@ -1983,22 +1998,23 @@ def sommer_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Sommer native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Sommer keyboard focus missing")
-        chooser.select_option("tanzen")
+        choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_sommer(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        chooser.select_option("meerestiere")
+        choose_topic(page, "meerestiere")
         assert_reviewed_meerestiere(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
         assert_reviewed_sommer(page, width)
-        chooser.select_option("")
+        choose_topic(page, "")
         if (page.locator("[data-focused-topic-art] img").count()
                 or page.locator("[data-focused-topic-hero]").is_visible()
                 or not page.locator("#hero").is_visible()):
@@ -2115,17 +2131,20 @@ def assert_accessibility_context(browser, origin: str, width: int,
         check_page("[data-focused-topic-art] img")
         selector = page.locator("[data-filter-topic]")
         label = page.locator('label[for="filter-topic"]')
-        if (not selector.is_visible() or not label.is_visible()
+        if (not label.is_visible()
                 or label.inner_text().strip() != "Thema"
                 or selector.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{mode}: native Thema control/label missing")
-        bounds = selector.bounding_box()
+        control = topic_control(page)
+        if not control.is_visible():
+            raise AssertionError(f"{mode}: Thema control not visible")
+        bounds = control.bounding_box()
         if not bounds or bounds["height"] < 44:
             raise AssertionError(f"{mode}: Thema touch target below 44px")
-        selector.focus()
-        if not selector.evaluate("el => document.activeElement === el"):
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{mode}: Thema keyboard focus missing")
-        selector.select_option("tanzen")
+        choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
         if page.locator("[data-focused-topic-art] img").count():
             raise AssertionError(f"{mode}: stale image in label-only fallback")

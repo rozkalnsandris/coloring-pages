@@ -17,6 +17,69 @@ const galleryHeading = document.querySelector("#gallery-title");
 const galleryTopicActions = document.querySelector("[data-gallery-topic-actions]");
 const showCategoriesButton = document.querySelector("[data-show-categories]");
 const topicField = topicFilter?.closest(".metadata-filter-field");
+const popularTopicsRoot = document.querySelector("[data-popular-topics]");
+const popularTopicsList = document.querySelector("[data-popular-topics-list]");
+// The shared filter-panel renderer rebuilds the panel DOM before app.js
+// runs, so the topic picker is built here inside the mounted topic field.
+const topicPickerParts = (() => {
+  if (!topicFilter || !topicField) return {};
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "topic-picker-button";
+  button.dataset.topicPickerButton = "";
+  button.setAttribute("aria-haspopup", "true");
+  button.setAttribute("aria-expanded", "false");
+  button.hidden = true;
+  const label = document.createElement("span");
+  label.dataset.topicPickerLabel = "";
+  label.textContent = "Alle Themen";
+  const chevron = document.createElement("span");
+  chevron.className = "topic-picker-chevron";
+  chevron.setAttribute("aria-hidden", "true");
+  button.append(label, chevron);
+  const panel = document.createElement("div");
+  panel.className = "topic-picker-panel";
+  panel.dataset.topicPickerPanel = "";
+  panel.setAttribute("role", "dialog");
+  panel.setAttribute("aria-label", "Thema wählen");
+  panel.hidden = true;
+  const head = document.createElement("div");
+  head.className = "topic-picker-head";
+  const title = document.createElement("strong");
+  title.textContent = "Thema wählen";
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "topic-picker-close";
+  close.dataset.topicPickerClose = "";
+  close.setAttribute("aria-label", "Schließen");
+  close.textContent = "✕";
+  head.append(title, close);
+  const searchLabel = document.createElement("label");
+  searchLabel.className = "topic-picker-search-label";
+  const searchText = document.createElement("span");
+  searchText.className = "sr-only";
+  searchText.textContent = "Thema suchen";
+  const search = document.createElement("input");
+  search.type = "search";
+  search.className = "topic-picker-search";
+  search.dataset.topicPickerSearch = "";
+  search.placeholder = "Thema suchen...";
+  search.autocomplete = "off";
+  searchLabel.append(searchText, search);
+  const groups = document.createElement("div");
+  groups.className = "topic-picker-groups";
+  groups.dataset.topicPickerGroups = "";
+  panel.append(head, searchLabel, groups);
+  topicField.append(button, panel);
+  return { button, label, panel, search, groups, close };
+})();
+const topicPickerButton = topicPickerParts.button || null;
+const topicPickerLabel = topicPickerParts.label || null;
+const topicPickerPanel = topicPickerParts.panel || null;
+const topicPickerSearch = topicPickerParts.search || null;
+const topicPickerGroups = topicPickerParts.groups || null;
+const topicPickerClose = topicPickerParts.close || null;
+let popularTopics = [];
 const categoryButtons = [...document.querySelectorAll("[data-filter], [data-collection-filter]")];
 const resultCount = document.querySelector("[data-result-count]");
 const totalCount = document.querySelector("[data-total-count]");
@@ -454,6 +517,17 @@ function topicCounts(entries) {
 
 function updateTopicButtons() {
   if (topicFilter) topicFilter.value = activeTopic;
+  syncTopicPickerButton();
+}
+
+function syncTopicPickerButton() {
+  if (topicPickerLabel) {
+    const selected = topicRegistry.find((topic) => topic.id === activeTopic);
+    topicPickerLabel.textContent = selected ? selected.label : "Alle Themen";
+  }
+  topicPickerGroups?.querySelectorAll("[data-topic-picker-value]").forEach((row) => {
+    row.classList.toggle("is-active", row.dataset.topicPickerValue === activeTopic);
+  });
 }
 
 // #567: a browse Topic receives the same semantic hero vocabulary as /herbst.
@@ -571,11 +645,195 @@ function renderTopicOptions() {
   else topicFilter.removeAttribute("aria-describedby");
 }
 
+// "Beliebte Themen" strip: ranked from the stats overview's real 30-day
+// print window; without stats data the fallback ranks by catalogue size.
+// The same top topics leave the category panels, whose remaining topics
+// gain counts and a size order, and the native topic <select> gains a
+// searchable picker that drives the very same filter state.
+async function loadPopularTopics(entries) {
+  const helper = globalThis.AusmalPopularTopics;
+  const counts = topicCounts(entries);
+  let prints = null;
+  try {
+    if (helper && window.ColoringStats?.getOverview) {
+      const data = await window.ColoringStats.getOverview(30);
+      if (data && data.print_window_days === 30 && Array.isArray(data.pages)) {
+        const topicsByPage = new Map(entries.map((entry) => [String(entry.id), entryTopicIds(entry)]));
+        prints = helper.aggregateTopicPrints(data.pages, topicsByPage);
+      }
+    }
+  } catch {
+    prints = null;
+  }
+  popularTopics = helper ? helper.rankPopularTopics(topicRegistry, counts, prints) : [];
+  renderPopularTopics();
+  enhanceCategoryTopicLists();
+  renderTopicPicker();
+}
+
+function renderPopularTopics() {
+  if (!popularTopicsRoot || !popularTopicsList || !globalThis.AusmalCategoryDiscovery) return;
+  const counts = topicCounts(catalogEntries);
+  const tiles = popularTopics.map((topic) => {
+    const tile = document.createElement("a");
+    tile.className = "popular-topic-tile";
+    tile.href = globalThis.AusmalCategoryDiscovery.topicHref(topic.id);
+    if (!globalThis.AusmalCategoryDiscovery.hasDedicatedTopicRoute(topic.id)) {
+      tile.dataset.browseTopic = topic.id;
+    }
+    if (topic.icon) {
+      const icon = document.createElement("span");
+      icon.className = "popular-topic-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = topic.icon;
+      tile.append(icon);
+    }
+    const label = document.createElement("span");
+    label.className = "popular-topic-label";
+    label.textContent = topic.label;
+    const total = counts.get(topic.id) || 0;
+    const count = document.createElement("span");
+    count.className = "popular-topic-count";
+    count.textContent = `${total} ${total === 1 ? "Malvorlage" : "Malvorlagen"}`;
+    tile.append(label, count);
+    return tile;
+  });
+  popularTopicsList.replaceChildren(...tiles);
+  popularTopicsRoot.hidden = tiles.length === 0;
+}
+
+function categoryTopicItemId(item) {
+  return item.dataset.managedTopic || item.dataset.staticTopic ||
+    item.querySelector("a[data-browse-topic]")?.dataset.browseTopic || "";
+}
+
+function enhanceCategoryTopicLists() {
+  if (!categoryBrowser) return;
+  const counts = topicCounts(catalogEntries);
+  const popularIds = new Set(popularTopics.map((topic) => topic.id));
+  categoryBrowser.querySelectorAll(".category-subtopics").forEach((list) => {
+    const items = [...list.children];
+    const topicItems = items.filter((item) => categoryTopicItemId(item));
+    for (const item of topicItems) {
+      const topicId = categoryTopicItemId(item);
+      const total = counts.get(topicId) || 0;
+      if (popularIds.has(topicId) || total === 0) item.hidden = true;
+      const link = item.querySelector("a");
+      if (link && !link.querySelector(".category-subtopic-count")) {
+        const badge = document.createElement("span");
+        badge.className = "category-subtopic-count";
+        badge.textContent = String(total);
+        link.append(badge);
+      }
+    }
+    const sorted = [...topicItems].sort((a, b) =>
+      (counts.get(categoryTopicItemId(b)) || 0) - (counts.get(categoryTopicItemId(a)) || 0));
+    let cursor = 0;
+    list.replaceChildren(...items.map((item) => (topicItems.includes(item) ? sorted[cursor++] : item)));
+  });
+}
+
+function topicPickerRow(topic, counts) {
+  const row = document.createElement("button");
+  row.type = "button";
+  row.className = "topic-picker-row";
+  row.dataset.topicPickerValue = topic ? topic.id : "";
+  if ((topic ? topic.id : "") === activeTopic) row.classList.add("is-active");
+  const label = document.createElement("span");
+  label.className = "topic-picker-row-label";
+  label.textContent = topic ? topic.label : "Alle Themen";
+  row.append(label);
+  if (topic) {
+    const count = document.createElement("span");
+    count.className = "topic-picker-row-count";
+    count.textContent = String(counts.get(topic.id) || 0);
+    row.append(count);
+  }
+  return row;
+}
+
+function topicPickerSection(title, topics, counts) {
+  if (!topics.length) return null;
+  const section = document.createElement("div");
+  section.className = "topic-picker-section";
+  section.dataset.topicPickerSection = "";
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+  const rows = document.createElement("div");
+  rows.className = "topic-picker-rows";
+  rows.append(...topics.map((topic) => topicPickerRow(topic, counts)));
+  section.append(heading, rows);
+  return section;
+}
+
+function renderTopicPicker() {
+  if (!topicPickerPanel || !topicPickerGroups || !topicPickerButton) return;
+  const counts = topicCounts(catalogEntries);
+  const popularIds = new Set(popularTopics.map((topic) => topic.id));
+  const visible = (topic) => (counts.get(topic.id) || 0) > 0;
+  const byLabel = (a, b) => a.label.localeCompare(b.label, "de");
+  const seasonal = topicRegistry
+    .filter((topic) => topic.kind === "seasonal" && visible(topic) && !popularIds.has(topic.id))
+    .sort(byLabel);
+  const evergreen = topicRegistry
+    .filter((topic) => topic.kind !== "seasonal" && visible(topic) && !popularIds.has(topic.id))
+    .sort(byLabel);
+  const sections = [
+    topicPickerRow(null, counts),
+    topicPickerSection("Beliebt", popularTopics, counts),
+    topicPickerSection("Jahreszeiten & Feste", seasonal, counts),
+    topicPickerSection("Alle Themen A–Z", evergreen, counts),
+  ].filter(Boolean);
+  topicPickerGroups.replaceChildren(...sections);
+  topicField?.classList.add("topic-picker-enhanced");
+  topicPickerButton.hidden = false;
+  syncTopicPickerButton();
+}
+
+function filterTopicPickerRows(query) {
+  const needle = normalizeTopicText(query || "");
+  topicPickerGroups?.querySelectorAll("[data-topic-picker-value]").forEach((row) => {
+    const label = row.querySelector(".topic-picker-row-label")?.textContent || "";
+    row.hidden = Boolean(needle) && !normalizeTopicText(label).includes(needle);
+  });
+  topicPickerGroups?.querySelectorAll("[data-topic-picker-section]").forEach((section) => {
+    section.hidden = ![...section.querySelectorAll("[data-topic-picker-value]")].some((row) => !row.hidden);
+  });
+}
+
+function setTopicPickerOpen(open) {
+  if (!topicPickerPanel || !topicPickerButton) return;
+  topicPickerPanel.hidden = !open;
+  topicPickerButton.setAttribute("aria-expanded", String(open));
+  if (open && topicPickerSearch) {
+    topicPickerSearch.value = "";
+    filterTopicPickerRows("");
+    topicPickerSearch.focus();
+  }
+}
+
+function closeTopicPicker({ refocus = true } = {}) {
+  if (!topicPickerPanel || topicPickerPanel.hidden) return;
+  setTopicPickerOpen(false);
+  if (refocus) topicPickerButton?.focus();
+}
+
 // Native links still work before hydration and for new-tab/modified clicks.
 // Delegation also covers managed Topic links added after taxonomy hydration.
 categoryBrowser?.addEventListener("click", (event) => {
   const link = event.target.closest("[data-browse-topic]");
   if (!link || !categoryBrowser.contains(link)) return;
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const id = link.dataset.browseTopic;
+  if (!Array.isArray(catalogEntries) || !topicRegistry.some((topic) => topic.id === id)) return;
+  event.preventDefault();
+  activeCategory = "";
+  selectTopic(id, { toggle: false });
+});
+
+popularTopicsList?.addEventListener("click", (event) => {
+  const link = event.target.closest("[data-browse-topic]");
+  if (!link || !popularTopicsList.contains(link)) return;
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const id = link.dataset.browseTopic;
   if (!Array.isArray(catalogEntries) || !topicRegistry.some((topic) => topic.id === id)) return;
@@ -949,6 +1207,7 @@ async function hydrateCatalog() {
     } catch {
       // A missing/broken optional feature must not block the catalogue.
     }
+    await loadPopularTopics(catalogEntries);
     if (entries.length) await hydrateRankings(catalogEntries);
     else rankingsUnavailable();
   } catch {
@@ -1042,6 +1301,31 @@ topicFilter?.addEventListener("change", () => {
   }
   selectTopic(topicFilter.value, { toggle: false, moveFocus: false });
 });
+
+topicPickerButton?.addEventListener("click", () => {
+  setTopicPickerOpen(topicPickerPanel?.hidden !== false);
+});
+topicPickerClose?.addEventListener("click", () => closeTopicPicker());
+topicPickerSearch?.addEventListener("input", () => filterTopicPickerRows(topicPickerSearch.value));
+topicPickerGroups?.addEventListener("click", (event) => {
+  const row = event.target.closest("[data-topic-picker-value]");
+  if (!row || !topicFilter) return;
+  const id = row.dataset.topicPickerValue;
+  closeTopicPicker();
+  topicFilter.value = id;
+  topicFilter.dispatchEvent(new Event("change"));
+  topicPickerButton?.focus();
+});
+if (topicPickerButton && topicPickerPanel) {
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeTopicPicker();
+  });
+  document.addEventListener("click", (event) => {
+    if (!topicPickerPanel.hidden && topicField && !topicField.contains(event.target)) {
+      closeTopicPicker({ refocus: false });
+    }
+  });
+}
 
 showCategoriesButton?.addEventListener("click", () => {
   categoriesExpanded = true;

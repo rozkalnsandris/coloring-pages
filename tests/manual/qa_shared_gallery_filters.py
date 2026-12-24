@@ -109,8 +109,13 @@ def check(browser, origin, path, width):
                     1, 3, [True, True, True], 1, 1, 0, 0, 0), (path, width, state)
         assert state["viewport"] == width, (path, width, state)
         assert max(state["docWidth"], state["bodyWidth"]) <= width + 1, (path, width, state)
+        topic_button = page.locator("[data-topic-picker-button]")
         for select in page.locator(".gallery-filter-panel select").all():
             box = select.bounding_box()
+            if box is None and topic_button.count() and topic_button.is_visible():
+                # Homepage v2.1: the picker button is the visible topic
+                # control; the select remains its hidden state holder.
+                box = topic_button.bounding_box()
             assert box and box["height"] >= 44 and box["x"] >= -1 and (
                 box["x"] + box["width"] <= width + 1), (path, width, box)
         if path == "alphabet.html":

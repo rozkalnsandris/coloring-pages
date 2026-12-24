@@ -190,6 +190,47 @@ def assert_search_and_surprise_group(page, width: int):
     assert_inside_viewport(page, ".hero-search-tools, .search, .surprise-action", width)
 
 
+def topic_control_visible(page) -> bool:
+    return page.evaluate(
+        """() => {
+          const visible = (node) => {
+            if (!node) return false;
+            const style = getComputedStyle(node);
+            const rect = node.getBoundingClientRect();
+            return style.display !== 'none' && style.visibility !== 'hidden' &&
+              rect.width > 0 && rect.height > 0;
+          };
+          return visible(document.querySelector('[data-filter-topic]')) ||
+            visible(document.querySelector('[data-topic-picker-button]'));
+        }"""
+    )
+
+
+def wait_for_topic_control(page):
+    page.wait_for_function(
+        """() => {
+          const visible = (node) => {
+            if (!node) return false;
+            const style = getComputedStyle(node);
+            const rect = node.getBoundingClientRect();
+            return style.display !== 'none' && style.visibility !== 'hidden' &&
+              rect.width > 0 && rect.height > 0;
+          };
+          return visible(document.querySelector('[data-filter-topic]')) ||
+            visible(document.querySelector('[data-topic-picker-button]'));
+        }"""
+    )
+
+
+def pick_topic(page, value: str):
+    button = page.locator("[data-topic-picker-button]")
+    if button.count() and button.is_visible():
+        button.click()
+        page.locator(f'[data-topic-picker-value="{value}"]').click()
+    else:
+        page.locator("[data-filter-topic]").select_option(value)
+
+
 def assert_topic_filter_summary(page, width: int):
     page.wait_for_function(
         """() => {
@@ -208,7 +249,8 @@ def assert_topic_filter_summary(page, width: int):
         raise AssertionError(f"{width}px duplicate reset")
     if page.locator("#gallery-title").inner_text() != "Passende Malvorlagen entdecken":
         raise AssertionError(f"{width}px selected Topic heading incorrect")
-    if not page.locator("[data-filter-topic]").is_visible():
+    wait_for_topic_control(page)
+    if not topic_control_visible(page):
         raise AssertionError(f"{width}px Topic selector must remain visible")
     if page.locator("[data-show-categories]").get_attribute("aria-expanded") != "true":
         raise AssertionError(f"{width}px Category reveal state incorrect")
@@ -225,10 +267,14 @@ def assert_topic_filter_summary(page, width: int):
         ".gallery-filter-fields select, .gallery-filter-footer, "
         "[data-reset-all-filters]", width,
     )
-    controls = [page.locator(selector) for selector in (
-        "[data-filter-topic]", "[data-filter-age]", "[data-filter-difficulty]"
-    )]
-    bounds = [control.bounding_box() for control in controls]
+    picker_button = page.locator("[data-topic-picker-button]")
+    topic_box = picker_button.bounding_box() \
+        if picker_button.count() and picker_button.is_visible() \
+        else page.locator("[data-filter-topic]").bounding_box()
+    bounds = [topic_box] + [
+        page.locator(selector).bounding_box()
+        for selector in ("[data-filter-age]", "[data-filter-difficulty]")
+    ]
     if any(not box or box["height"] < 44 for box in bounds):
         raise AssertionError(f"{width}px inaccessible filter targets: {bounds}")
     if width <= 720:
@@ -236,14 +282,14 @@ def assert_topic_filter_summary(page, width: int):
             if following["y"] < prior["y"] + prior["height"] - 1:
                 raise AssertionError(f"{width}px overlapping filter controls: {bounds}")
 
-    page.locator("[data-filter-topic]").select_option("")
+    pick_topic(page, "")
     page.wait_for_function(
         "() => !new URL(location.href).searchParams.has('topic') && "
         "document.querySelector('[data-filter-topic]').value === ''"
     )
-    if not page.locator("[data-filter-topic]").is_visible():
+    if not topic_control_visible(page):
         raise AssertionError(f"{width}px Topic selector not available when cleared")
-    page.locator("[data-filter-topic]").select_option("obst")
+    pick_topic(page, "obst")
     page.wait_for_function(
         "() => new URL(location.href).searchParams.get('topic') === 'obst'"
         " && document.querySelector('[data-result-count]')"
@@ -253,7 +299,7 @@ def assert_topic_filter_summary(page, width: int):
         raise AssertionError(f"{width}px duplicated topic after change")
     if page.locator("#gallery-title").inner_text() != "Passende Malvorlagen entdecken":
         raise AssertionError(f"{width}px changed Topic heading incorrect")
-    if not page.locator("[data-filter-topic]").is_visible():
+    if not topic_control_visible(page):
         raise AssertionError(f"{width}px Topic selector hidden after Topic change")
     page.locator("[data-filter-age]").select_option("4-8")
     page.wait_for_function(
@@ -520,7 +566,7 @@ def run_case(browser, origin: str, width: int):
             "&& node.previousElementSibling?.id === 'hero'"
         ):
             raise AssertionError(f"{width}px Topic hero not adjacent to home hero in main")
-        if not page.locator("[data-filter-topic]").is_visible():
+        if not topic_control_visible(page):
             raise AssertionError(f"{width}px selected Topic has no navigation selector")
         page.locator("[data-show-categories]").click()
         page.wait_for_selector(".category-browser")
