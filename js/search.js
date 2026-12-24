@@ -26,7 +26,11 @@
       const topic = byId.get(id);
       if (!topic) continue;
       terms.push(topic.id, topic.label);
-      if (Array.isArray(topic.legacy_terms)) terms.push(...topic.legacy_terms);
+      // Search expands a topic only by terms that denote the topic as a
+      // whole (search_terms). legacy_terms name individual members and are
+      // reserved for legacy topic inference; using them here would match
+      // every member of the topic for any single member query.
+      if (Array.isArray(topic.search_terms)) terms.push(...topic.search_terms);
     }
     return terms.filter((value) => typeof value === "string" && value.trim());
   }
