@@ -35,12 +35,36 @@
     return terms.filter((value) => typeof value === "string" && value.trim());
   }
 
+  // Approved entry-level recall for these animal terms only: a base-term
+  // query also matches the narrower title names that denote the same animal
+  // (a Dackel is a Hund, a Kätzchen is a Katze). Plurals expand to the
+  // singular base plus the same narrower names. This is query expansion
+  // only; it does not change topic expansion (whole-topic, above) and it
+  // never crosses between the dog and cat groups.
+  const QUERY_SYNONYMS = Object.freeze({
+    hund: Object.freeze(["dackel", "welpe", "welpen"]),
+    hunde: Object.freeze(["hund", "dackel", "welpe", "welpen"]),
+    katze: Object.freeze(["kaetzchen"]),
+    katzen: Object.freeze(["katze", "kaetzchen"]),
+    dog: Object.freeze(["dachshund", "puppy"]),
+    dogs: Object.freeze(["dog", "dachshund", "puppy"]),
+    cat: Object.freeze(["kitten"]),
+    cats: Object.freeze(["cat", "kitten"]),
+  });
+
+  function tokenMatches(token, haystack) {
+    if (haystack.includes(token)) return true;
+    const synonyms = QUERY_SYNONYMS[token];
+    return Array.isArray(synonyms) &&
+      synonyms.some((synonym) => haystack.includes(synonym));
+  }
+
   function matches(query, fields) {
     const queryTokens = tokens(query);
     if (!queryTokens.length) return true;
     const values = Array.isArray(fields) ? fields : [fields];
     const haystack = normalizeGerman(values.filter((value) => value != null).join(" "));
-    return queryTokens.every((token) => haystack.includes(token));
+    return queryTokens.every((token) => tokenMatches(token, haystack));
   }
 
   globalThis.AusmalSearch = Object.freeze({
@@ -48,5 +72,6 @@
     tokens,
     topicTerms,
     matches,
+    querySynonyms: QUERY_SYNONYMS,
   });
 })();

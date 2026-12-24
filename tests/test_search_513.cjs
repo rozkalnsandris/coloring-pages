@@ -39,4 +39,30 @@ assert.equal(search.matches("Katze", ["Fröhlicher Hund", ...petTerms]), false);
 assert.equal(search.matches("Haustiere", ["Kätzchen", ...petTerms]), true);
 assert.equal(search.matches("Haustiere", ["Kaninchen", ...petTerms]), true);
 
+
+// Approved query-synonym expansion (entry-level recall): base animal terms
+// also match the narrower title names for the same animal, in both
+// languages. The expansion is one-way and never crosses dog <-> cat.
+assert.equal(search.matches("Hund", ["Dackel"]), true);
+assert.equal(search.matches("Hund", ["Welpe mit Kürbiswagen"]), true);
+assert.equal(search.matches("Hund", ["Fröhlicher Welpe"]), true);
+assert.equal(search.matches("Hunde", ["Dackel"]), true);
+assert.equal(search.matches("Hunde", ["Fröhlicher Welpe"]), true);
+assert.equal(search.matches("Katze", ["Kätzchen im Herbstlaub"]), true);
+assert.equal(search.matches("Katze", ["Herbstkätzchen auf einem Kürbis"]), true);
+assert.equal(search.matches("Katzen", ["Fröhliches Kätzchen"]), true);
+assert.equal(search.matches("dog", ["Dachshund"]), true);
+assert.equal(search.matches("dog", ["Happy puppy"]), true);
+assert.equal(search.matches("dogs", ["Dachshund"]), true);
+assert.equal(search.matches("cat", ["Happy kitten"]), true);
+assert.equal(search.matches("cats", ["Kitten on the farm"]), true);
+// No cross-group matches and no reverse expansion.
+assert.equal(search.matches("Hund", ["Kätzchen im Herbstlaub"]), false);
+assert.equal(search.matches("Katze", ["Dackel"]), false);
+assert.equal(search.matches("dog", ["Happy kitten"]), false);
+assert.equal(search.matches("cat", ["Dachshund"]), false);
+assert.equal(search.matches("Dackel", ["Fröhlicher Hund"]), false);
+assert.equal(search.matches("Kätzchen", ["Fröhliche Katze"]), false);
+assert.equal(search.matches("Hund", ["Kaninchen"]), false);
+
 console.log("Search helper #513: PASS");
