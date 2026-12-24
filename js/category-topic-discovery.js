@@ -6,6 +6,7 @@
   const SCHEMA = "rozkalns.coloring-pages.category-topics.v1";
   const TOPIC_ROUTE_OVERRIDES = Object.freeze({
     herbst: "/herbst",
+    halloween: "/halloween",
   });
 
   function fail(message) {

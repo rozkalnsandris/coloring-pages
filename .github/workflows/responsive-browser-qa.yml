@@ -39,6 +39,7 @@ on:
       - jahreszeiten.html
       - essen-natur.html
       - herbst.html
+      - halloween.html
       - css/**
       - js/category-mobile-rows.js
       - js/print-basket-ui.mjs

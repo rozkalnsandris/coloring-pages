@@ -29,7 +29,7 @@ RUN chmod 0555 /usr/local/bin/coloring-pages-import /usr/local/bin/coloring-page
 
 COPY deploy/nginx.conf /etc/nginx/nginx.conf
 COPY index.html detail.html print.html /usr/share/nginx/html/
-COPY tiere.html fahrzeuge.html alphabet.html lernen.html figuren.html jahreszeiten.html essen-natur.html herbst.html /usr/share/nginx/html/
+COPY tiere.html fahrzeuge.html alphabet.html lernen.html figuren.html jahreszeiten.html essen-natur.html herbst.html halloween.html /usr/share/nginx/html/
 COPY stats.html traffic.html kita.html kalender.html impressum.html datenschutz.html /usr/share/nginx/html/
 COPY kita-herbst.html /usr/share/nginx/html/
 COPY robots.txt sitemap.xml /usr/share/nginx/html/

@@ -61,6 +61,7 @@ class SitemapRouteTests(unittest.TestCase):
                 "https://ausmalwiese.de/jahreszeiten",
                 "https://ausmalwiese.de/essen-natur",
                 "https://ausmalwiese.de/herbst",
+                "https://ausmalwiese.de/halloween",
                 "https://ausmalwiese.de/kalender.html",
                 "https://ausmalwiese.de/en/",
                 "https://ausmalwiese.de/en/kita",
@@ -72,6 +73,7 @@ class SitemapRouteTests(unittest.TestCase):
                 "https://ausmalwiese.de/en/jahreszeiten",
                 "https://ausmalwiese.de/en/essen-natur",
                 "https://ausmalwiese.de/en/herbst",
+                "https://ausmalwiese.de/en/halloween",
                 "https://ausmalwiese.de/en/kalender.html",
             ],
         )

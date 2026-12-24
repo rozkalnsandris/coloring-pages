@@ -49,6 +49,7 @@ class CanonicalDomainSourceTests(unittest.TestCase):
                 f"{NEW}/jahreszeiten",
                 f"{NEW}/essen-natur",
                 f"{NEW}/herbst",
+                f"{NEW}/halloween",
                 f"{NEW}/kalender.html",
                 f"{NEW}/en/",
                 f"{NEW}/en/kita",
@@ -60,6 +61,7 @@ class CanonicalDomainSourceTests(unittest.TestCase):
                 f"{NEW}/en/jahreszeiten",
                 f"{NEW}/en/essen-natur",
                 f"{NEW}/en/herbst",
+                f"{NEW}/en/halloween",
                 f"{NEW}/en/kalender.html",
             ],
         )

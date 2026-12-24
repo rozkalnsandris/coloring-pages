@@ -18,7 +18,8 @@ from render_landing_hero_static import (  # noqa: E402
 # Git blob SHA-1 of each reviewed, pre-marker source HTML at main before #584.
 ORIGINAL_BLOBS = {
     "fahrzeuge.html": "9349736a090e73cec6a640e99b3e8f871f69f039",
-    "herbst.html": "a5230b9b70d0900de33ea7b4e5ae26503bd61ffa",
+    "herbst.html": "64d367d5b63cc9f8a63ddd364f570fac00c3ae83",
+    "halloween.html": "29b0174d91e78263c776b7616d5d73c8d4fc1320",
 }
 
 
@@ -99,7 +100,7 @@ class GeneratedStaticHero584Tests(unittest.TestCase):
     def test_no_new_routes_topics_or_binary_assets(self):
         self.assertEqual(
             tuple((ns, slug) for ns, slug, _, _ in TARGETS),
-            (("categories", "fahrzeuge"), ("topics", "herbst")),
+            (("categories", "fahrzeuge"), ("topics", "herbst"), ("topics", "halloween")),
         )
         self.assertEqual(set(self.manifest["categories"]), {"fahrzeuge"})
         self.assertEqual(set(self.manifest["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween"})
@@ -120,7 +121,7 @@ class GeneratedStaticHero584Tests(unittest.TestCase):
         self.assertFalse((ROOT / "ostern.html").exists())
         self.assertFalse((ROOT / "muttertag.html").exists())
         self.assertFalse((ROOT / "sommer.html").exists())
-        self.assertFalse((ROOT / "halloween.html").exists())
+        self.assertTrue((ROOT / "halloween.html").exists())
         self.assertNotIn("tanzen", self.manifest["topics"])
 
 

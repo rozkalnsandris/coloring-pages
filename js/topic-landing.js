@@ -13,6 +13,12 @@ let activeDifficulty = "";
 
 const DIFFICULTY_LABELS = { easy: "Einfach", normal: "Mittel", detailed: "Detailliert" };
 
+// Canonical routes for Topics with their own approved landing page.
+const TOPIC_LANDING_ROUTES = Object.freeze({
+  herbst: "/herbst",
+  halloween: "/halloween",
+});
+
 function entryTopicIds(entry) {
   if (!Array.isArray(entry?.topics)) return [];
   return [...new Set(entry.topics
@@ -122,7 +128,7 @@ function renderTopicEntries() {
       ? `Alle aktuell veröffentlichten ${topicLabel || "Themen"}-Malvorlagen werden angezeigt.`
       : topicEntries.length
         ? "Keine Malvorlagen passen zu diesen Filtern. Setze die Filter zurück."
-        : "Zurzeit sind keine veröffentlichten Herbst-Malvorlagen verfügbar.";
+        : `Zurzeit sind keine veröffentlichten ${topicLabel || "Themen"}-Malvorlagen verfügbar.`;
     status.hidden = filtered.length > 0;
   }
 }
@@ -160,8 +166,8 @@ async function hydrateTopicLanding() {
       const selected = filterPanel.topic.value;
       if ((selected && !managedTopics.some((topic) => topic.id === selected)) ||
           selected === topicId) return;
-      const destination = new URL(selected === "herbst" ? "/herbst" : "/", window.location.origin);
-      if (selected && selected !== "herbst") destination.searchParams.set("topic", selected);
+      const destination = new URL(TOPIC_LANDING_ROUTES[selected] || "/", window.location.origin);
+      if (selected && !TOPIC_LANDING_ROUTES[selected]) destination.searchParams.set("topic", selected);
       if (activeAge) destination.searchParams.set("age", activeAge);
       if (activeDifficulty) destination.searchParams.set("difficulty", activeDifficulty);
       const campaign = new URLSearchParams(location.search).get("campaign");
@@ -191,7 +197,7 @@ async function hydrateTopicLanding() {
     renderTopicEntries();
   } catch {
     if (status) {
-      status.textContent = "Die vollständige Herbst-Auswahl konnte gerade nicht geladen werden. Die direkt angezeigten Motive bleiben verfügbar.";
+      status.textContent = `Die vollständige ${topicLabel || "Themen"}-Auswahl konnte gerade nicht geladen werden. Die direkt angezeigten Motive bleiben verfügbar.`;
       status.hidden = false;
     }
   }

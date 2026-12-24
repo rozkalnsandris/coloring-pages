@@ -188,7 +188,7 @@ console.log(JSON.stringify({herbst,tanzen,newTopic,missing,restored,empty}));
         self.assertFalse((ROOT / "ostern.html").exists())
         self.assertFalse((ROOT / "muttertag.html").exists())
         self.assertFalse((ROOT / "sommer.html").exists())
-        self.assertFalse((ROOT / "halloween.html").exists())
+        self.assertTrue((ROOT / "halloween.html").exists())
         self.assertNotIn('href="/maerchen-abenteuer"', html)
         self.assertNotIn('rel="canonical" href="https://ausmalwiese.de/maerchen-abenteuer"', html)
 
