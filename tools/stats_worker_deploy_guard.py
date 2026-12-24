@@ -22,7 +22,7 @@ ADDITIVE_MIGRATION_PATH = "cloudflare/stats-cookie-like-migration.sql"
 CLEANUP_MIGRATION_PATH = "cloudflare/stats-remove-daily-visitor-hmac.sql"
 
 WORKER = "coloring-pages-stats-v1"
-BLOB = "a467b66f741ef2b258bfbf6b137b1b190134773c"
+BLOB = "862fea2f33ea9c718f0c448e233d871c14100542"
 CONFIG_BLOB = "3733263a391274f2b6b0f2023c8656565bde8e1a"
 ADDITIVE_MIGRATION_BLOB = "b5346c05cb27de1010dab2027b0b923e999af775"
 CLEANUP_MIGRATION_BLOB = "a7cffb110adfceb5c1ff4dcd17a7009c549976a5"

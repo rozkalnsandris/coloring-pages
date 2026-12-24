@@ -122,6 +122,44 @@ class TrendingSqlRegressionTests(unittest.TestCase):
             assert len(db.execute(sql, (2,)).fetchall()) == 2
 
 
+class OverviewWindowTests(unittest.TestCase):
+    def test_overview_window_param_is_opt_in_and_additive(self):
+        worker = read("cloudflare/stats-worker.js")
+        start = worker.index("async function overviewStats")
+        end = worker.index("function crawlerName", start)
+        overview = worker[start:end]
+        self.assertIn('searchParams.get("days")', overview)
+        self.assertIn("ANALYTICS_RANGE_DAYS.has(requestedWindow)", overview)
+        self.assertIn("window_prints", overview)
+        self.assertIn("print_window_days", overview)
+        self.assertIn('overviewStats(env,request)', worker)
+
+    def test_overview_window_sql_sums_thirty_utc_days(self):
+        import sqlite3
+
+        worker = read("cloudflare/stats-worker.js")
+        marker = "const windowPrints = await env.DB.prepare("
+        assert worker.count(marker) == 1
+        sql = worker.split(marker, 1)[1].split("`", 2)[1]
+
+        with sqlite3.connect(":memory:") as db:
+            db.executescript(read("cloudflare/stats-schema.sql"))
+            db.executemany(
+                "INSERT INTO page_stats (page_id, print_count, like_count) VALUES (?, ?, ?)",
+                [("alpha", 40, 0), ("beta", 30, 0), ("edge", 5, 0)],
+            )
+            db.executescript("""
+                INSERT INTO daily_prints (page_id, day, print_count) VALUES
+                  ('alpha', date('now'), 3),
+                  ('alpha', date('now', '-29 days'), 2),
+                  ('alpha', date('now', '-30 days'), 10),
+                  ('beta', date('now', '-5 days'), 4),
+                  ('edge', date('now', '-30 days'), 5);
+            """)
+            rows = dict(db.execute(sql, ("-29 days",)).fetchall())
+            assert rows == {"alpha": 5, "beta": 4}, rows
+
+
 class AdminStatsDashboardTests(unittest.TestCase):
     def test_overview_endpoint_is_aggregate_and_read_only(self):
         worker = read("cloudflare/stats-worker.js")
@@ -184,7 +222,7 @@ class AdminStatsDashboardTests(unittest.TestCase):
         shared = read("js/stats.js")
         admin = read("js/stats-admin.js")
 
-        self.assertIn("async function getOverview()", shared)
+        self.assertIn("async function getOverview(days)", shared)
         self.assertIn('requestJson("/overview")', shared)
         self.assertIn("window.ColoringStats.getOverview()", admin)
         self.assertIn('fetch("catalog.json", {cache: "no-store"})', admin)
