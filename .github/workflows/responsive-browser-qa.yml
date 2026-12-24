@@ -43,6 +43,9 @@ on:
       - weihnachten.html
       - winter.html
       - advent.html
+      - sommer.html
+      - fruehling.html
+      - ostern.html
       - css/**
       - js/category-mobile-rows.js
       - js/print-basket-ui.mjs

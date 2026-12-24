@@ -12,7 +12,7 @@ PAGES = {
     "tiere": "/tiere", "fahrzeuge": "/fahrzeuge", "figuren": "/figuren",
     "alphabet": "/alphabet", "lernen": "/lernen", "essen-natur": "/essen-natur",
     "jahreszeiten": "/jahreszeiten", "herbst": "/herbst", "halloween": "/halloween",
-    "weihnachten": "/weihnachten", "winter": "/winter", "advent": "/advent",
+    "weihnachten": "/weihnachten", "winter": "/winter", "advent": "/advent", "sommer": "/sommer", "fruehling": "/fruehling", "ostern": "/ostern",
     "kita": "/kita",
     "kita-herbst": "/kita/herbst", "kalender": "/kalender.html",
     "datenschutz": "/datenschutz.html", "impressum": "/impressum.html",

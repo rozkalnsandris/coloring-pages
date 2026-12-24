@@ -104,6 +104,60 @@
           "label": "Advent"
         }
       ]
+    },
+    "sommer": {
+      "namespace": "topics",
+      "heading": "Kostenlose Sommer-Ausmalbilder zum Ausdrucken",
+      "intro": "Sommer-Ausmalbilder für Kinder: Entdecke einen Strandkorb am Meer, Kinder, die eine große Sandburg bauen, und die Monatsbilder für Juni, Juli und August. Für Ferientage zu Hause oder unterwegs – wähle ein Motiv aus und drucke die Malvorlage kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/jahreszeiten",
+          "label": "Jahreszeiten & Feste"
+        },
+        {
+          "label": "Sommer"
+        }
+      ]
+    },
+    "fruehling": {
+      "namespace": "topics",
+      "heading": "Kostenlose Frühling-Ausmalbilder zum Ausdrucken",
+      "intro": "Frühling-Ausmalbilder für Kinder: Entdecke die Monatsbilder für März, April und Mai – mit ersten Blumen, frischem Grün und allem, was den Frühling bunt macht. Wähle ein Motiv aus, öffne die Vorschau und drucke die Malvorlage kostenlos auf A4 aus, wenn die Natur draußen wieder erwacht.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/jahreszeiten",
+          "label": "Jahreszeiten & Feste"
+        },
+        {
+          "label": "Frühling"
+        }
+      ]
+    },
+    "ostern": {
+      "namespace": "topics",
+      "heading": "Kostenlose Ostern-Ausmalbilder zum Ausdrucken",
+      "intro": "Ostern-Ausmalbilder für Kinder: Entdecke einen Osterkorb voller bunter Eier und das April-Monatsbild mit Frühlingsmotiven. Ob als Vorbereitung auf die Ostereier-Suche oder als selbst gemachte Osterkarte – wähle ein Motiv aus und drucke die Malvorlage kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/jahreszeiten",
+          "label": "Jahreszeiten & Feste"
+        },
+        {
+          "label": "Ostern"
+        }
+      ]
     }
   }
 }

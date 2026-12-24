@@ -6,7 +6,7 @@
   "canonical_origin": "https://ausmalwiese.de",
   "generator": {
     "source_path": "tools/coloring-pages-sitemap",
-    "git_blob_sha1": "a9d34c7c7bde2f42542fd5c64e10eb61ef75ef97",
+    "git_blob_sha1": "db5c23df65efd4570ae4a35bc6a36b0069c5fea5",
     "input_argument": "--catalog",
     "snapshot_argument": "--expected-catalog-sha256",
     "candidate_verify_argument": "--verify-sitemap",
@@ -27,6 +27,9 @@
     "https://ausmalwiese.de/weihnachten",
     "https://ausmalwiese.de/winter",
     "https://ausmalwiese.de/advent",
+    "https://ausmalwiese.de/sommer",
+    "https://ausmalwiese.de/fruehling",
+    "https://ausmalwiese.de/ostern",
     "https://ausmalwiese.de/kalender.html",
     "https://ausmalwiese.de/en/",
     "https://ausmalwiese.de/en/kita",
@@ -42,6 +45,9 @@
     "https://ausmalwiese.de/en/weihnachten",
     "https://ausmalwiese.de/en/winter",
     "https://ausmalwiese.de/en/advent",
+    "https://ausmalwiese.de/en/sommer",
+    "https://ausmalwiese.de/en/fruehling",
+    "https://ausmalwiese.de/en/ostern",
     "https://ausmalwiese.de/en/kalender.html"
   ],
   "publisher_requirements": [

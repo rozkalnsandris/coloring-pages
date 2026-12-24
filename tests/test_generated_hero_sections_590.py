@@ -21,11 +21,14 @@ SOURCE = ROOT / "metadata/landing-hero-sections.v1.json"
 APPROVED = ROOT / "metadata/landing-hero.v1.json"
 BASELINE_BLOBS = {
     "fahrzeuge.html": "9e582194a7949f11683f6f91bccff07452bf5e65",
-    "herbst.html": "fd78c7d16c71459d3193b2329a580a353c87f791",
-    "halloween.html": "bc0616a85e5b123c20313da1ee4ceb8b38c82e0e",
-    "weihnachten.html": "43bd78f77cd8911b1378e89d53a907ed137e560a",
-    "winter.html": "f8f4a6db5bb4c025fd097b7eb05257e16447a424",
-    "advent.html": "d6d8a22ed24bee86972708220dd5bf639bdf77df",
+    "herbst.html": "9b3c86e0ec29a5e12112c0520a44f0233608dc88",
+    "halloween.html": "8bfc24dda9809b33b1c278904928493337ea79ff",
+    "weihnachten.html": "28ba901e018ffe494c44d26eec8fad68b1d400c1",
+    "winter.html": "172b02c92a473c06476bb7aba14fdbde6eb2d38b",
+    "advent.html": "c6c60ca5cd023d752502b783ed2ea1ea8b241a32",
+    "sommer.html": "a59fda38bc431371d5c6ec4bad5f40e26f6c54f6",
+    "fruehling.html": "2a9edcb61bbd2adb0f8ffc35381e1f894e8bf4cd",
+    "ostern.html": "37906a1782ca18f8b331e459a8acee3e942c2632",
 }
 
 
@@ -77,7 +80,7 @@ class StaticHeroSections590Tests(unittest.TestCase):
 
     def test_approved_art_is_single_authority_not_duplicate_metadata(self):
         self.assertEqual(self.content["schema"], SCHEMA)
-        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent"})
+        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern"})
         for slug, variant in ROUTES.items():
             section = render_section(
                 slug, self.content["pages"][slug],
@@ -151,7 +154,7 @@ class StaticHeroSections590Tests(unittest.TestCase):
                     replace_section(malformed, slug, generated)
 
     def test_no_new_routes_or_unreviewed_editorial_copy(self):
-        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent"})
+        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern"})
         self.assertNotIn("tanzen", self.content["pages"])
         self.assertNotIn("bauernhof", self.content["pages"])
         self.assertEqual(
