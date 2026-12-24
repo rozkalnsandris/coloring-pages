@@ -24,6 +24,7 @@
   meerestiere: "/meerestiere",
   weltraum: "/weltraum",
   "zahlen-lernen": "/zahlen-lernen",
+  wildtiere: "/wildtiere",
 });
 
   function fail(message) {

@@ -168,7 +168,7 @@ console.log(JSON.stringify({herbst,tanzen,newTopic,missing,restored,empty}));
         self.assertEqual(self.states["restored"]["image"], self.states["herbst"]["image"])
 
     def test_no_new_indexed_route_or_approved_art_source(self):
-        self.assertEqual(set(self.manifest["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen"})
+        self.assertEqual(set(self.manifest["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere"})
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn("data-focused-topic-hero", html)
         self.assertTrue((ROOT / "bauernhof.html").exists())
@@ -190,6 +190,7 @@ console.log(JSON.stringify({herbst,tanzen,newTopic,missing,restored,empty}));
         self.assertTrue((ROOT / "sommer.html").exists())
         self.assertTrue((ROOT / "halloween.html").exists())
         self.assertTrue((ROOT / "zahlen-lernen.html").exists())
+        self.assertTrue((ROOT / "wildtiere.html").exists())
         self.assertNotIn('href="/maerchen-abenteuer"', html)
         self.assertNotIn('rel="canonical" href="https://ausmalwiese.de/maerchen-abenteuer"', html)
 

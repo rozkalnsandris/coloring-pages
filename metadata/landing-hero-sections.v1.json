@@ -338,6 +338,24 @@
           "label": "Zahlen lernen"
         }
       ]
+    },
+    "wildtiere": {
+      "namespace": "topics",
+      "heading": "Kostenlose Wildtiere-Ausmalbilder zum Ausdrucken",
+      "intro": "Wildtiere-Ausmalbilder für Kinder: Entdecke Löwe, Tiger und Elefant, dazu Giraffe, Zebra und Nilpferd aus der Savanne, Eisbär und Pinguin aus Eis und Schnee und Fuchs, Bär und Eule aus unseren Wäldern. Jedes Tier wartet auf deine Farben – wähle ein Motiv aus, öffne die Vorschau und drucke die Malvorlage kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/tiere",
+          "label": "Tiere"
+        },
+        {
+          "label": "Wildtiere"
+        }
+      ]
     }
   }
 }
