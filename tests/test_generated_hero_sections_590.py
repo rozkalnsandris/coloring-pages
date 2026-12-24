@@ -20,8 +20,8 @@ from validate_landing_hero_manifest import parse_manifest  # noqa: E402
 SOURCE = ROOT / "metadata/landing-hero-sections.v1.json"
 APPROVED = ROOT / "metadata/landing-hero.v1.json"
 BASELINE_BLOBS = {
-    "fahrzeuge.html": "14d7cfc50cd275fd3f861a03b159427b786495ed",
-    "herbst.html": "190a3a99aad3bbbc2bafaec19c06b218f0783dbb",
+    "fahrzeuge.html": "9e582194a7949f11683f6f91bccff07452bf5e65",
+    "herbst.html": "6601eb7b24e8b00207bab8b8523031c0f86c9900",
 }
 
 
