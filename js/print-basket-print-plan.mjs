@@ -2,7 +2,7 @@
 // No fetch, DOM, canvas, window.print, storage writes, download or LIVE side effects.
 // This is NOT a print-ready signal. A later, separately reviewed loader must
 // validate/decode every public A4 PNG before enabling one visitor-clicked print.
-import { expandBasketForExport, MAX_BASKET_SHEETS } from "./print-basket-selection.mjs";
+import { expandBasketForExport, MAX_BASKET_SHEETS } from "./print-basket-selection.mjs?v=5381a943042c4360";
 
 function sameIds(left, right) {
   return Array.isArray(left) && Array.isArray(right) &&

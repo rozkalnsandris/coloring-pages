@@ -1,4 +1,4 @@
-import { getKitaPackage, resolveKitaPackage } from "./kita-packages.mjs";
+import { getKitaPackage, resolveKitaPackage } from "./kita-packages.mjs?v=987aecb0ef70c18b";
 
 const root = document.body;
 const slug = root?.dataset?.kitaPackageSlug || "";

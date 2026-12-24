@@ -2,11 +2,11 @@
 // Modes are either a staged visitor-clickable ZIP link or a detached print
 // document. This module does not attach DOM, click, call window.print(), mutate
 // storage, persist cover text, record analytics, publish, or activate UI.
-import { readStoredBasketIds } from "./print-basket-storage.mjs";
-import { prepareBookOutputBundle } from "./book-output-bundle.mjs";
-import { stageBookPrintDocument } from "./book-print-document.mjs";
-import { stageBookZipDownloadLink } from "./print-basket-zip-link.mjs";
-import { loadBasketPrintQr } from "./print-basket-print-session.mjs";
+import { readStoredBasketIds } from "./print-basket-storage.mjs?v=bed8902f49cbc0a6";
+import { prepareBookOutputBundle } from "./book-output-bundle.mjs?v=1c9620a7f3fdf610";
+import { stageBookPrintDocument } from "./book-print-document.mjs?v=d55658e6461992ae";
+import { stageBookZipDownloadLink } from "./print-basket-zip-link.mjs?v=ab0726fc100048c5";
+import { loadBasketPrintQr } from "./print-basket-print-session.mjs?v=3959ea601394538e";
 
 const MODES = new Set(["zip", "print"]);
 

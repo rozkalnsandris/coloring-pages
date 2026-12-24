@@ -2,10 +2,10 @@
 // A call prepares a detached, ordered, branded A4 document (QR footer when
 // the shared print QR asset preloads, text-only otherwise); it never
 // mounts pages, enables a button, opens a print dialog, or records analytics.
-import { readStoredBasketIds } from "./print-basket-storage.mjs";
-import { prepareBasketPrintMedia } from "./print-basket-print-media.mjs";
-import { stagePreparedBasketPrintDocument } from "./print-basket-print-staged-document.mjs";
-import { PRINT_QR_ASSET } from "./print-basket-print-footer.mjs";
+import { readStoredBasketIds } from "./print-basket-storage.mjs?v=bed8902f49cbc0a6";
+import { prepareBasketPrintMedia } from "./print-basket-print-media.mjs?v=3a50e91f9540f4cb";
+import { stagePreparedBasketPrintDocument } from "./print-basket-print-staged-document.mjs?v=5d20024c12fb4586";
+import { PRINT_QR_ASSET } from "./print-basket-print-footer.mjs?v=35048dcfc9aa450b";
 
 function sameIds(a, b) {
   return Array.isArray(a) && Array.isArray(b) &&

@@ -2,10 +2,10 @@
 // Artwork preview UI must use published watermarked preview.webp / preview-N.webp,
 // never full-resolution print PNGs as display media. No DOM, storage, fetch,
 // rendering, ZIP, download, analytics, or print side effects.
-import { buildBookPreviewView } from "./book-preview-view.mjs";
+import { buildBookPreviewView } from "./book-preview-view.mjs?v=04123c0ecd00a04f";
 
 const ACTIVITY_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-import { indexedMedia, printMedia } from "./activity-media.mjs";
+import { indexedMedia, printMedia } from "./activity-media.mjs?v=ed9b2f97f7f8b094";
 const SINGLE_PREVIEW = /^\/?media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/preview(?:-[a-f0-9]{64})?\.webp$/;
 
 function canonical(value, pattern, activityId) {

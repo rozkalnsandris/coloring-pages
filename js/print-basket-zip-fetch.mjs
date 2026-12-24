@@ -1,10 +1,10 @@
 // Source-only ordered full-quality PNG retrieval for basket ZIP (#206).
 // No DOM, storage, download trigger, telemetry or third-party dependency.
 // Caller MUST first derive pages with expandBasketForExport from a fresh catalogue.
-import { assertCanonicalA4Png, buildPrintPngZip, MAX_ZIP_INPUT_BYTES } from "./print-zip-store.mjs";
+import { assertCanonicalA4Png, buildPrintPngZip, MAX_ZIP_INPUT_BYTES } from "./print-zip-store.mjs?v=7eb6ce153d0369a8";
 
 const MAX_SHEETS = 5;
-import { printMedia } from "./activity-media.mjs";
+import { printMedia } from "./activity-media.mjs?v=ed9b2f97f7f8b094";
 
 function checkedPages(pages) {
   if (!Array.isArray(pages) || pages.length < 1 || pages.length > MAX_SHEETS) {

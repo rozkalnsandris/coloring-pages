@@ -3,7 +3,7 @@
 // The shared lifecycle therefore owns the staged A4 canvases through print()
 // and releases them when print() returns or throws. afterprint is deliberately
 // not used as evidence that paper was physically printed.
-import { printStagedBasketDocumentOnce } from "./print-basket-print-lifecycle.mjs";
+import { printStagedBasketDocumentOnce } from "./print-basket-print-lifecycle.mjs?v=168fd5c9482628d5";
 
 export const BASKET_PRINT_ACTIVE_CLASS = "basket-print-active";
 export const BASKET_PRINT_MOUNT_CLASS = "basket-print-mount";

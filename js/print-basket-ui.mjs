@@ -1,19 +1,19 @@
-import { addBasketActivity, clearBasket, expandBasketForExport, moveBasketActivity, reconcileBasket, removeBasketActivity } from "./print-basket-selection.mjs";
-import { readStoredBasketIds, restoreStoredBasket, writeStoredBasketIds } from "./print-basket-storage.mjs";
-import { loadLegacyIdAliases } from "./legacy-id-aliases.mjs";
-import { prepareBasketPngZip } from "./print-basket-zip-fetch.mjs";
-import { stageBasketZipDownloadLink } from "./print-basket-zip-link.mjs";
-import { createBookCoverState, setBookCoverEnabled, updateBookCoverText } from "./book-cover-state.mjs";
-import { buildBookPreviewPlan } from "./book-preview-plan.mjs";
-import { createBookPreviewCursor, moveBookPreviewCursor, setBookPreviewSheet } from "./book-preview-navigation.mjs";
-import { buildBookPreviewDisplay } from "./book-preview-media.mjs";
+import { addBasketActivity, clearBasket, expandBasketForExport, moveBasketActivity, reconcileBasket, removeBasketActivity } from "./print-basket-selection.mjs?v=5381a943042c4360";
+import { readStoredBasketIds, restoreStoredBasket, writeStoredBasketIds } from "./print-basket-storage.mjs?v=bed8902f49cbc0a6";
+import { loadLegacyIdAliases } from "./legacy-id-aliases.mjs?v=5f9808ed148279de";
+import { prepareBasketPngZip } from "./print-basket-zip-fetch.mjs?v=f276c580bc991c80";
+import { stageBasketZipDownloadLink } from "./print-basket-zip-link.mjs?v=ab0726fc100048c5";
+import { createBookCoverState, setBookCoverEnabled, updateBookCoverText } from "./book-cover-state.mjs?v=84d941c87524eaa4";
+import { buildBookPreviewPlan } from "./book-preview-plan.mjs?v=edf49598a49b2d4a";
+import { createBookPreviewCursor, moveBookPreviewCursor, setBookPreviewSheet } from "./book-preview-navigation.mjs?v=f909d779febe3437";
+import { buildBookPreviewDisplay } from "./book-preview-media.mjs?v=30ea383ba14e8484";
 import {
   BOOK_COVER_BROWSER_RENDER_OPTIONS,
   BOOK_OUTPUT_ACTIVE_RELEASE,
   planBookOutputControls,
-} from "./book-output-release-gate.mjs";
-import { prepareCurrentBookOutputSession } from "./book-output-session.mjs";
-import { printStagedDocumentInBasketHost } from "./print-basket-print-host.mjs";
+} from "./book-output-release-gate.mjs?v=4c8bf52a022e773c";
+import { prepareCurrentBookOutputSession } from "./book-output-session.mjs?v=bad98aca967974d5";
+import { printStagedDocumentInBasketHost } from "./print-basket-print-host.mjs?v=0c6d97148739cce6";
 
 // Keep the historical local release-gate name used by source-level regression
 // tests, but resolve it once from production-closed / loopback-QA-aware policy.

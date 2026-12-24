@@ -2,7 +2,7 @@
 // Input is a *complete, already decoded*, row-major RGB 8-bit raster.
 // This does not decode PNG IDAT, validate font/glyph layout, render/encode
 // a cover, stage ZIP files, or authorize visitor printing.
-import { BOOK_COVER_A4_CONTRACT } from "./book-cover-a4-contract.mjs";
+import { BOOK_COVER_A4_CONTRACT } from "./book-cover-a4-contract.mjs?v=357308915d5d8abd";
 
 const { width: WIDTH, height: HEIGHT, safeFramePx: MARGIN } = BOOK_COVER_A4_CONTRACT;
 const RGB_LENGTH = WIDTH * HEIGHT * 3;

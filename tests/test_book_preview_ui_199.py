@@ -11,10 +11,10 @@ class BookPreviewUi199Tests(unittest.TestCase):
     def test_ui_reuses_reviewed_preview_models_without_new_storage_or_fetch(self):
         source = (ROOT / "js" / "print-basket-ui.mjs").read_text(encoding="utf-8")
         for marker in (
-            'from "./book-cover-state.mjs"',
-            'from "./book-preview-plan.mjs"',
-            'from "./book-preview-navigation.mjs"',
-            'from "./book-preview-media.mjs"',
+            'from "./book-cover-state.mjs?v=',
+            'from "./book-preview-plan.mjs?v=',
+            'from "./book-preview-navigation.mjs?v=',
+            'from "./book-preview-media.mjs?v=',
             "buildBookPreviewPlan(basket.ids, catalog, bookCover)",
             "createBookPreviewCursor(previewPlan)",
             "moveBookPreviewCursor(previewPlan, previewCursor, direction)",

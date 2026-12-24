@@ -30,8 +30,8 @@ class PrintBasketUi206Tests(unittest.TestCase):
 
     def test_module_reuses_existing_selection_and_session_storage_models(self):
         source = (ROOT / "js" / "print-basket-ui.mjs").read_text(encoding="utf-8")
-        self.assertIn('from "./print-basket-selection.mjs"', source)
-        self.assertIn('from "./print-basket-storage.mjs"', source)
+        self.assertIn('from "./print-basket-selection.mjs?v=', source)
+        self.assertIn('from "./print-basket-storage.mjs?v=', source)
         self.assertIn("addBasketActivity", source)
         self.assertIn("removeBasketActivity", source)
         self.assertIn("restoreStoredBasket", source)

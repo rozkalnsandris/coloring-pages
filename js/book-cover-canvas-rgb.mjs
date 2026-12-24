@@ -2,8 +2,8 @@
 // Reads one scanline at a time to avoid a second full-size RGBA ImageData
 // allocation. The rendered canvas is always disposed after extraction.
 // No PNG encoding, ZIP, DOM attachment, download, storage, network or print.
-import { BOOK_COVER_A4_CONTRACT } from "./book-cover-a4-contract.mjs";
-import { validateBookCoverRgbSafeFrame } from "./book-cover-rgb-safe-frame.mjs";
+import { BOOK_COVER_A4_CONTRACT } from "./book-cover-a4-contract.mjs?v=357308915d5d8abd";
+import { validateBookCoverRgbSafeFrame } from "./book-cover-rgb-safe-frame.mjs?v=d357b41f43bf0639";
 
 const WIDTH = BOOK_COVER_A4_CONTRACT.width;
 const HEIGHT = BOOK_COVER_A4_CONTRACT.height;

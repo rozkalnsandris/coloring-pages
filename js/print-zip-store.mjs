@@ -1,8 +1,8 @@
 // Offline ZIP STORE exporter for already-validated, ordered public A4 PNG sheets.
 // No fetch, browser download, storage, third-party library or image transcoding.
-import { validateBookCoverPngStructure } from "./book-cover-a4-contract.mjs";
-import { parseBookCoverPngStructure } from "./book-cover-png-parser.mjs";
-import { printMedia } from "./activity-media.mjs";
+import { validateBookCoverPngStructure } from "./book-cover-a4-contract.mjs?v=357308915d5d8abd";
+import { parseBookCoverPngStructure } from "./book-cover-png-parser.mjs?v=a029c39190334a0d";
+import { printMedia } from "./activity-media.mjs?v=ed9b2f97f7f8b094";
 const MAX_SHEETS = 5;
 export const MAX_ZIP_INPUT_BYTES = 64 * 1024 * 1024; // conservative pre-device-QA memory guard
 const PNG_SIGNATURE = Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10);

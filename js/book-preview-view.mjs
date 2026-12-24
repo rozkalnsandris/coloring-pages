@@ -2,7 +2,7 @@
 // Combines the validated preview plan/cursor with German status labels. Personal
 // cover text stays in-memory in cover content only. No DOM, HTML parsing,
 // storage, network, rendering, ZIP, download, analytics, or print side effects.
-import { buildBookPreviewLabels } from "./book-preview-labels.mjs";
+import { buildBookPreviewLabels } from "./book-preview-labels.mjs?v=14f15332f9dadeca";
 
 function checkedActiveItem(plan, sheetNumber) {
   if (!plan || typeof plan !== "object" || Array.isArray(plan) ||

@@ -1,7 +1,7 @@
 // UI-independent, visitor-clickable ZIP download links for #206/#199.
 // Do not call click() here: visitors must activate the displayed link themselves.
 // The caller owns DOM placement and MUST dispose on close/replacement/navigation.
-import { MAX_ZIP_INPUT_BYTES } from "./print-zip-store.mjs";
+import { MAX_ZIP_INPUT_BYTES } from "./print-zip-store.mjs?v=7eb6ce153d0369a8";
 
 export const BASKET_ZIP_FILENAME = "ausmalwiese-drucksammlung.zip";
 export const BOOK_ZIP_FILENAME = "ausmalwiese-malbuch.zip";

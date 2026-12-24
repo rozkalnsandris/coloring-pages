@@ -123,7 +123,7 @@ test("production UI keeps direct print API absent and combined print behind rele
     !line.trimStart().startsWith("//")).join("\n");
   assert.equal(liveCode.includes("window.print"), false);
   assert.equal(liveCode.includes("printStagedBasketDocumentOnce("), false);
-  assert.equal(liveCode.includes('from "./print-basket-print-host.mjs"'), true);
+  assert.equal(liveCode.includes('from "./print-basket-print-host.mjs?v='), true);
   assert.equal(liveCode.includes("printStagedDocumentInBasketHost(staged"), true);
   assert.equal(liveCode.includes("!BOOK_OUTPUT_RELEASE.combinedPrint"), true);
 });

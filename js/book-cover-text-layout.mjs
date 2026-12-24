@@ -2,8 +2,8 @@
 // Measures only in the caller's already-loaded Canvas context and returns
 // geometry. It does not draw text, persist/return visitor text, encode PNGs,
 // access storage/network, print, or prove visual glyph quality.
-import { getBookCoverSafeRect } from "./book-cover-a4-contract.mjs";
-import { BOOK_COVER_FONT_SPEC } from "./book-cover-font-preflight.mjs";
+import { getBookCoverSafeRect } from "./book-cover-a4-contract.mjs?v=357308915d5d8abd";
+import { BOOK_COVER_FONT_SPEC } from "./book-cover-font-preflight.mjs?v=417607d7f005acad";
 
 function checkedContext(context) {
   if (!context || typeof context.measureText !== "function") {

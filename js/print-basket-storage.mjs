@@ -1,5 +1,5 @@
-import { reconcileBasket } from "./print-basket-selection.mjs";
-import { translateLegacyBasketIds } from "./legacy-id-aliases.mjs";
+import { reconcileBasket } from "./print-basket-selection.mjs?v=5381a943042c4360";
+import { translateLegacyBasketIds } from "./legacy-id-aliases.mjs?v=5f9808ed148279de";
 
 export const BASKET_STORAGE_KEY = "ausmalwiese-print-basket-v1";
 // Until the English build stopped swapping in its own storage key
