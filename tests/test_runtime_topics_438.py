@@ -129,7 +129,7 @@ class ManagedTopicsTests(unittest.TestCase):
         block = nginx.split("location = /topics.json {")[1].split("}", 1)[0]
         self.assertIn("root /var/lib/coloring-pages/public", block)
         self.assertIn("try_files /topics.json =503", block)
-        self.assertIn('Cache-Control "no-store"', block)
+        self.assertIn('Cache-Control "no-cache"', block)
         docker = (ROOT / "Dockerfile").read_text()
         self.assertNotIn("COPY metadata/topics.json /usr/share/nginx/html/topics.json", docker)
         self.assertIn("COPY tools/coloring_pages_topics.py", docker)

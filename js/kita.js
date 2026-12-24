@@ -23,7 +23,7 @@
 
   async function loadExamples() {
     try {
-      const response = await fetch("catalog.json", {cache: "no-store"});
+      const response = await fetch("catalog.json");
       if (!response.ok) throw new Error("catalog unavailable");
       const entries = await response.json();
       if (!Array.isArray(entries)) throw new Error("invalid catalog");

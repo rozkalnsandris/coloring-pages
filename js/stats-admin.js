@@ -180,7 +180,7 @@
     els.status.textContent = "Loading statistics …";
     try {
       const [catalogResponse, overview] = await Promise.all([
-        fetch("catalog.json", {cache: "no-store"}),
+        fetch("catalog.json"),
         window.ColoringStats.getOverview(),
       ]);
       if (!catalogResponse.ok) throw new Error("catalog request failed: " + catalogResponse.status);

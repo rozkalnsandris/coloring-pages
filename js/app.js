@@ -273,7 +273,7 @@ async function sha256Hex(bytes) {
 function loadSharedCatalog() {
   if (!globalThis.__ausmalCatalogPromise) {
     globalThis.__ausmalCatalogPromise = (async () => {
-      const response = await fetch("catalog.json", { cache: "no-store" });
+      const response = await fetch("catalog.json");
       if (!response.ok) throw new Error("catalog unavailable");
       const payload = await response.json();
       if (!Array.isArray(payload)) throw new Error("invalid catalog");
@@ -287,7 +287,7 @@ function loadSharedCatalog() {
 }
 
 async function loadCategoryRegistry() {
-  const response = await fetch("/categories.json", { cache: "no-store" });
+  const response = await fetch("/categories.json");
   const resource = await readJsonResource(response, "managed categories unavailable");
   const { doc } = resource;
   if (!doc || doc.schema !== "rozkalns.coloring-pages.categories.v2" ||
@@ -462,7 +462,7 @@ async function loadCategoryTopicProjection(categoryResource, topicResource) {
     sha256Hex(categoryResource.bytes),
     sha256Hex(topicResource.bytes),
   ]);
-  const response = await fetch("/category-topics.json", { cache: "no-store" });
+  const response = await fetch("/category-topics.json");
   if (!response.ok) throw new Error("category-topic projection unavailable");
   const doc = await response.json();
   return globalThis.AusmalCategoryDiscovery.validateProjection(doc, {
@@ -918,7 +918,7 @@ popularTopicsList?.addEventListener("click", (event) => {
 
 async function loadTopicRegistry() {
   try {
-    const response = await fetch("/topics.json", { cache: "no-store" });
+    const response = await fetch("/topics.json");
     const resource = await readJsonResource(response, "topic registry unavailable");
     const payload = resource.doc;
     if (payload?.schema !== "rozkalns.coloring-pages.topics.v2" ||

@@ -21,7 +21,7 @@ function entryTopicIds(entry) {
 }
 
 async function requireManagedTopic() {
-  const response = await fetch("/topics.json", { cache: "no-store" });
+  const response = await fetch("/topics.json");
   if (!response.ok) throw new Error("topic registry unavailable");
   const payload = await response.json();
   if (!["rozkalns.coloring-pages.topics.v1", "rozkalns.coloring-pages.topics.v2"].includes(payload?.schema) || !Array.isArray(payload?.topics)) {
@@ -130,7 +130,7 @@ async function hydrateTopicLanding() {
   if (!topicId || !gallery) return;
   try {
     const managedTopics = await requireManagedTopic();
-    const response = await fetch("/catalog.json", { cache: "no-store" });
+    const response = await fetch("/catalog.json");
     if (!response.ok) throw new Error("catalog unavailable");
     const catalog = await response.json();
     if (!Array.isArray(catalog)) throw new Error("invalid catalog");

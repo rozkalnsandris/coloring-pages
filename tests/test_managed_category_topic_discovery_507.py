@@ -24,7 +24,7 @@ class ManagedCategoryTopicDiscovery507Tests(unittest.TestCase):
         self.assertIsNotNone(block)
         body = block.group("body")
         self.assertIn("root /var/lib/coloring-pages/public;", body)
-        self.assertIn('add_header Cache-Control "no-store" always;', body)
+        self.assertIn('add_header Cache-Control "no-cache" always;', body)
         self.assertIn("try_files /category-topics.json =503;", body)
 
     def test_core_groups_declare_canonical_ids_and_keep_no_js_broad_links(self):
@@ -55,7 +55,7 @@ class ManagedCategoryTopicDiscovery507Tests(unittest.TestCase):
         helper_pos = self.home.index("js/category-topic-discovery.js")
         app_pos = self.home.index('src="js/app.js?v=')
         self.assertLess(helper_pos, app_pos)
-        self.assertIn('fetch("/category-topics.json", { cache: "no-store" })', self.app)
+        self.assertIn('fetch("/category-topics.json")', self.app)
         self.assertIn('globalThis.crypto.subtle.digest("SHA-256", bytes)', self.app)
         self.assertIn("loadCategoryTopicProjection(categoryResource, topicResource)", self.app)
         self.assertIn("renderCategoryDiscovery(categoryTopics);", self.app)

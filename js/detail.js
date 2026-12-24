@@ -141,7 +141,7 @@ function parseDetailTopicRegistry(payload) {
 
 async function loadDetailTopicRegistry() {
   try {
-    const response = await fetch("/topics.json", { cache: "no-store" });
+    const response = await fetch("/topics.json");
     if (!response.ok) return new Map();
     return parseDetailTopicRegistry(await response.json());
   } catch {
@@ -540,7 +540,7 @@ async function loadDetail() {
     }
     if (!globalThis.__ausmalCatalogPromise) {
       globalThis.__ausmalCatalogPromise = (async () => {
-        const response = await fetch("catalog.json", { cache: "no-store" });
+        const response = await fetch("catalog.json");
         if (!response.ok) throw new Error("catalog unavailable");
         const payload = await response.json();
         if (!Array.isArray(payload)) throw new Error("invalid catalog");

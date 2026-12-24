@@ -25,8 +25,13 @@ class CatalogResource511Tests(unittest.TestCase):
         marker = "globalThis.__ausmalCatalogPromise"
         for source in (self.app, self.detail, self.category, self.basket):
             self.assertIn(marker, source)
-            self.assertIn('cache: "no-store"', source)
             self.assertNotIn("catalog-resource.mjs", source)
+        # Browsing consumers rely on HTTP revalidation (ETag + no-cache /
+        # must-revalidate) instead of bypassing the cache entirely; only the
+        # basket export freshness gate keeps its direct uncached reads.
+        for source in (self.app, self.detail, self.category):
+            self.assertNotIn('cache: "no-store"', source)
+        self.assertIn('cache: "no-store"', self.basket)
 
     def test_home_starts_independent_registries_and_catalogue_together(self):
         self.assertIn("const catalogPromise = loadSharedCatalog();", self.app)
@@ -36,7 +41,7 @@ class CatalogResource511Tests(unittest.TestCase):
         self.assertIn("loadCategoryRegistry(),", self.app)
         self.assertIn("loadTopicRegistry(),", self.app)
         self.assertIn("catalogPromise,", self.app)
-        self.assertIn('fetch("catalog.json", { cache: "no-store" })', self.app)
+        self.assertIn('fetch("catalog.json")', self.app)
 
     def test_open_panel_enhancement_is_deferred_until_close(self):
         # The list inside the open panel must not be re-sorted/hidden/badged
@@ -47,8 +52,8 @@ class CatalogResource511Tests(unittest.TestCase):
         self.assertIn("function enhanceCategoryTopicList(list, counts, popularIds)", self.app)
 
     def test_detail_category_and_basket_keep_isolated_fetch_fallbacks(self):
-        self.assertIn('fetch("catalog.json", { cache: "no-store" })', self.detail)
-        self.assertIn('fetch("/catalog.json", { cache: "no-store" })', self.category)
+        self.assertIn('fetch("catalog.json")', self.detail)
+        self.assertIn('fetch("/catalog.json")', self.category)
         self.assertIn("catalog = await loadSharedCatalog();", self.basket)
         self.assertIn('credentials: "same-origin"', self.basket)
 

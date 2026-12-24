@@ -176,7 +176,7 @@ setImmediate(() => console.log(JSON.stringify({cards, status, visits, links, fet
         self.assertEqual(result['cards'][0]['links'][0]['href'], 'http://site.test/detail.html?id=3147286&campaign=dortmund-01')
         self.assertTrue(result['status']['hidden'])
         self.assertEqual(result['visits'], 1)
-        self.assertEqual(result['fetches'], [{'url': 'catalog.json', 'options': {'cache': 'no-store'}}])
+        self.assertEqual(result['fetches'], [{'url': 'catalog.json'}])
 
     def test_empty_invalid_and_failed_catalog_keep_fallback(self):
         for catalog, ok in [([], True), ({'error': 'invalid'}, True), ([], False)]:

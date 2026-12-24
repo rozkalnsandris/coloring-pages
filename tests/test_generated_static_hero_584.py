@@ -17,8 +17,8 @@ from render_landing_hero_static import (  # noqa: E402
 
 # Git blob SHA-1 of each reviewed, pre-marker source HTML at main before #584.
 ORIGINAL_BLOBS = {
-    "fahrzeuge.html": "f37a9925bea36d0d429d4cb03dc0fa0814e52c1a",
-    "herbst.html": "0b4af94698c3183260804fdce1eb4eac2cd69114",
+    "fahrzeuge.html": "9349736a090e73cec6a640e99b3e8f871f69f039",
+    "herbst.html": "a5230b9b70d0900de33ea7b4e5ae26503bd61ffa",
 }
 
 

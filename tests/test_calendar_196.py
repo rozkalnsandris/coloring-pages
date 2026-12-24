@@ -50,8 +50,8 @@ class CalendarTests(unittest.TestCase):
     def test_timezone_complete_collections_and_safe_topic_matching(self):
         js = (ROOT / "js/calendar.js").read_text(encoding="utf-8")
         for needle in ['timeZone: "Europe/Berlin"', "function easterUtc(year)",
-                       "movableMonth(today.year, 48)", 'fetch("catalog.json", { cache: "no-store" })',
-                       'fetch("/topics.json", { cache: "no-store" })',
+                       "movableMonth(today.year, 48)", 'fetch("catalog.json")',
+                       'fetch("/topics.json")',
                        "function matchingEntries(entries, topic, registryTopic)",
                        "return entries.filter((entry) =>", "entry.topics.includes(topic)",
                        'STRICT_EXPLICIT_TOPICS', '"nikolaus"',

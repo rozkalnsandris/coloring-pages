@@ -56,7 +56,7 @@ function entryTopicIds(entry) {
 }
 async function loadTopicRegistry() {
   try {
-    const response = await fetch("/topics.json", { cache: "no-store" });
+    const response = await fetch("/topics.json");
     if (!response.ok) throw new Error("topic registry unavailable");
     const payload = await response.json();
     await import("/js/topic-registry.js");
@@ -222,7 +222,7 @@ function detailHref(id) {
 function loadSharedCatalog() {
   if (!globalThis.__ausmalCatalogPromise) {
     globalThis.__ausmalCatalogPromise = (async () => {
-      const response = await fetch("/catalog.json", { cache: "no-store" });
+      const response = await fetch("/catalog.json");
       if (!response.ok) throw new Error("catalog unavailable");
       const payload = await response.json();
       if (!Array.isArray(payload)) throw new Error("invalid catalog");
