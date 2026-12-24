@@ -14,6 +14,10 @@
   sommer: "/sommer",
   fruehling: "/fruehling",
   ostern: "/ostern",
+  blumen: "/blumen",
+  sport: "/sport",
+  einhoerner: "/einhoerner",
+  dinosaurier: "/dinosaurier",
 });
 
   function fail(message) {

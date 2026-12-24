@@ -21,14 +21,18 @@ SOURCE = ROOT / "metadata/landing-hero-sections.v1.json"
 APPROVED = ROOT / "metadata/landing-hero.v1.json"
 BASELINE_BLOBS = {
     "fahrzeuge.html": "9e582194a7949f11683f6f91bccff07452bf5e65",
-    "herbst.html": "9b3c86e0ec29a5e12112c0520a44f0233608dc88",
-    "halloween.html": "8bfc24dda9809b33b1c278904928493337ea79ff",
-    "weihnachten.html": "28ba901e018ffe494c44d26eec8fad68b1d400c1",
-    "winter.html": "172b02c92a473c06476bb7aba14fdbde6eb2d38b",
-    "advent.html": "c6c60ca5cd023d752502b783ed2ea1ea8b241a32",
-    "sommer.html": "a59fda38bc431371d5c6ec4bad5f40e26f6c54f6",
-    "fruehling.html": "2a9edcb61bbd2adb0f8ffc35381e1f894e8bf4cd",
-    "ostern.html": "37906a1782ca18f8b331e459a8acee3e942c2632",
+    "herbst.html": "3ac0ee9325185e8d1398dc3fd81163c7842dc92a",
+    "halloween.html": "97cf16f9e342652c583b100683b64441a65108a3",
+    "weihnachten.html": "07f2a9c5c1f59a14699281bf156f9a1d047cc90a",
+    "winter.html": "90d6ec9367cfe64ca747e68d3705abdc862fb9d5",
+    "advent.html": "79405f1b87dd7cbd98b18c63773116f96dc04556",
+    "sommer.html": "d6f776ad1d602f68ba939cdd220a654870adbbcb",
+    "fruehling.html": "c93eb9ce4f0af14c0cdcca664c96a2e871e5c1bf",
+    "ostern.html": "bf186a01ecd562fa0a441efbe8dace20f75817a4",
+    "blumen.html": "2e6fb93691f49a585f9151b276cf6b71488827e8",
+    "sport.html": "07f23ee1a7f15ff2a82c53e6c47c67d60791b23a",
+    "einhoerner.html": "4192b78e42f18c473691b86ceff8e090bf619438",
+    "dinosaurier.html": "e562e240f3e8c9a64086c5c7dacf1fa0f974ecc5",
 }
 
 
@@ -80,7 +84,7 @@ class StaticHeroSections590Tests(unittest.TestCase):
 
     def test_approved_art_is_single_authority_not_duplicate_metadata(self):
         self.assertEqual(self.content["schema"], SCHEMA)
-        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern"})
+        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier"})
         for slug, variant in ROUTES.items():
             section = render_section(
                 slug, self.content["pages"][slug],
@@ -154,7 +158,7 @@ class StaticHeroSections590Tests(unittest.TestCase):
                     replace_section(malformed, slug, generated)
 
     def test_no_new_routes_or_unreviewed_editorial_copy(self):
-        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern"})
+        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier"})
         self.assertNotIn("tanzen", self.content["pages"])
         self.assertNotIn("bauernhof", self.content["pages"])
         self.assertEqual(

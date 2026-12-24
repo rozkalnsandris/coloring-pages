@@ -46,6 +46,10 @@ on:
       - sommer.html
       - fruehling.html
       - ostern.html
+      - blumen.html
+      - sport.html
+      - einhoerner.html
+      - dinosaurier.html
       - css/**
       - js/category-mobile-rows.js
       - js/print-basket-ui.mjs

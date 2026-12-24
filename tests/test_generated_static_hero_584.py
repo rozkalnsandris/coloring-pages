@@ -18,14 +18,18 @@ from render_landing_hero_static import (  # noqa: E402
 # Git blob SHA-1 of each reviewed, pre-marker source HTML at main before #584.
 ORIGINAL_BLOBS = {
     "fahrzeuge.html": "9349736a090e73cec6a640e99b3e8f871f69f039",
-    "herbst.html": "11d12e42c803c0f651b300b9ba2127908ffa98fb",
-    "halloween.html": "ea8c3e1fbec12c1b95627dfb71cf33e605c1126d",
-    "weihnachten.html": "d6f58b1b1143c27eef7d0ebe48fc356322d16063",
-    "winter.html": "2665318bf818dc288237d8e9f71e0e74ab4efbb1",
-    "advent.html": "b99c8e17bba8c074ef125e75c5d1eb2f7d9d25e5",
-    "sommer.html": "61f8318d5bc239e462aad498ccd3046c106d3916",
-    "fruehling.html": "5f0999c890c4853b77939bf740109217a8e071c1",
-    "ostern.html": "227de9d7e401e7d1b88a04eda2ea02758aa554c8",
+    "herbst.html": "b685cab1e6efe3cf615edffb54ee9f9419209fad",
+    "halloween.html": "cae673f5320fec09764f407ca5b021255919c81d",
+    "weihnachten.html": "6b31848eb2b99e9f455861bd97e32e936082d2fd",
+    "winter.html": "40c8d38181e06127b016cc85be97dfefc147e52a",
+    "advent.html": "c89086a788f98d217538ae16c6a11ef3392479fe",
+    "sommer.html": "dbc374e5b152e3ba5fd8f5097b43532cc1fc851c",
+    "fruehling.html": "7333941c7fe65f3fe60892cfc6db9ca95c75d43f",
+    "ostern.html": "03df27ad213acc6dd3cc98f8b428091a7016f389",
+    "blumen.html": "bfcf6c37a57b5c0aa167f38a46fa2cf0f00e0e55",
+    "sport.html": "ab8e06d7e28adf675c21229cc2566388567d8e5d",
+    "einhoerner.html": "9022f3a53e084c2544184df664c4edd081788ca7",
+    "dinosaurier.html": "b51648c9e9c32999a27818776a6c17cb32655287",
 }
 
 
@@ -106,18 +110,18 @@ class GeneratedStaticHero584Tests(unittest.TestCase):
     def test_no_new_routes_topics_or_binary_assets(self):
         self.assertEqual(
             tuple((ns, slug) for ns, slug, _, _ in TARGETS),
-            (("categories", "fahrzeuge"), ("topics", "herbst"), ("topics", "halloween"), ("topics", "weihnachten"), ("topics", "winter"), ("topics", "advent"), ("topics", "sommer"), ("topics", "fruehling"), ("topics", "ostern")),
+            (("categories", "fahrzeuge"), ("topics", "herbst"), ("topics", "halloween"), ("topics", "weihnachten"), ("topics", "winter"), ("topics", "advent"), ("topics", "sommer"), ("topics", "fruehling"), ("topics", "ostern"), ("topics", "blumen"), ("topics", "sport"), ("topics", "einhoerner"), ("topics", "dinosaurier")),
         )
         self.assertEqual(set(self.manifest["categories"]), {"fahrzeuge"})
         self.assertEqual(set(self.manifest["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween"})
         self.assertFalse((ROOT / "bauernhof.html").exists())
         self.assertTrue((ROOT / "weihnachten.html").exists())
-        self.assertFalse((ROOT / "dinosaurier.html").exists())
+        self.assertTrue((ROOT / "dinosaurier.html").exists())
         self.assertFalse((ROOT / "weltraum.html").exists())
-        self.assertFalse((ROOT / "blumen.html").exists())
+        self.assertTrue((ROOT / "blumen.html").exists())
         self.assertFalse((ROOT / "meerestiere.html").exists())
-        self.assertFalse((ROOT / "sport.html").exists())
-        self.assertFalse((ROOT / "einhoerner.html").exists())
+        self.assertTrue((ROOT / "sport.html").exists())
+        self.assertTrue((ROOT / "einhoerner.html").exists())
         self.assertTrue((ROOT / "winter.html").exists())
         self.assertTrue((ROOT / "advent.html").exists())
         self.assertFalse((ROOT / "obst.html").exists())
