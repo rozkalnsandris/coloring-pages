@@ -167,6 +167,25 @@ test("clear removes only the basket key", () => {
   });
 });
 
+test("legacy English basket key migrates to the shared key", () => {
+  const storage = new FakeStorage({ "ausmalwiese-print-basket-en-v1": '["2","1"]' });
+  withSessionStorage(storage, () => {
+    assert.deepEqual(readStoredBasketIds(), ["2", "1"]);
+    assert.equal(storage.values.get(BASKET_STORAGE_KEY), '["2","1"]');
+    assert.equal(storage.values.has("ausmalwiese-print-basket-en-v1"), false);
+  });
+});
+
+test("shared basket key wins over the legacy English key", () => {
+  const storage = new FakeStorage({
+    [BASKET_STORAGE_KEY]: '["1"]',
+    "ausmalwiese-print-basket-en-v1": '["2"]',
+  });
+  withSessionStorage(storage, () => {
+    assert.deepEqual(readStoredBasketIds(), ["1"]);
+  });
+});
+
 test("unavailable sessionStorage fails closed", () => {
   withSessionStorage(undefined, () => {
     assert.throws(() => readStoredBasketIds(), TypeError);

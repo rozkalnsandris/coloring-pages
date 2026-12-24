@@ -2,6 +2,10 @@ import { reconcileBasket } from "./print-basket-selection.mjs";
 import { translateLegacyBasketIds } from "./legacy-id-aliases.mjs";
 
 export const BASKET_STORAGE_KEY = "ausmalwiese-print-basket-v1";
+// Until the English build stopped swapping in its own storage key
+// (ausmalwiese-print-basket-en-v1), DE and EN baskets lived apart in the
+// same tab. That key is read once as a fallback and migrated, never written.
+const LEGACY_EN_BASKET_STORAGE_KEY = "ausmalwiese-print-basket-en-v1";
 const MAX_STORED_ACTIVITIES = 5;
 const ACTIVITY_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -34,8 +38,22 @@ function validateIds(ids) {
 }
 
 export function readStoredBasketIds() {
-  const raw = sessionStore().getItem(BASKET_STORAGE_KEY);
-  if (raw === null) return [];
+  const storage = sessionStore();
+  const raw = storage.getItem(BASKET_STORAGE_KEY);
+  if (raw === null) {
+    const legacyRaw = storage.getItem(LEGACY_EN_BASKET_STORAGE_KEY);
+    if (legacyRaw === null) return [];
+    let legacyIds;
+    try {
+      legacyIds = validateIds(JSON.parse(legacyRaw));
+    } catch {
+      storage.removeItem(LEGACY_EN_BASKET_STORAGE_KEY);
+      return [];
+    }
+    if (legacyIds.length) storage.setItem(BASKET_STORAGE_KEY, JSON.stringify(legacyIds));
+    storage.removeItem(LEGACY_EN_BASKET_STORAGE_KEY);
+    return legacyIds;
+  }
 
   let parsed;
   try {
@@ -55,7 +73,9 @@ export function writeStoredBasketIds(ids) {
 }
 
 export function clearStoredBasketIds() {
-  sessionStore().removeItem(BASKET_STORAGE_KEY);
+  const storage = sessionStore();
+  storage.removeItem(BASKET_STORAGE_KEY);
+  storage.removeItem(LEGACY_EN_BASKET_STORAGE_KEY);
 }
 
 export function restoreStoredBasket(catalog, aliasDocument = null) {
