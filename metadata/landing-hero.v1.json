@@ -210,6 +210,17 @@
       "intro": "Entdecke sommerliche Malvorlagen für Kinder und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_657.md",
       "approval_ref": "coloring-pages#657"
+    },
+    "halloween": {
+      "image": "/assets/halloween-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 149358,
+      "sha256": "13dc3294182420063c13a17876780a74d8b63bba4f85606c950a025e22f26fc5",
+      "alt": "Ausmalwiese-Hund neben einer freundlichen Kürbislaterne und einem kleinen Geist zu Halloween",
+      "intro": "Halloween-Ausmalbilder für Kinder: Entdecke freundliche Malvorlagen rund um Halloween und drucke sie kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_705.md",
+      "approval_ref": "coloring-pages#705"
     }
   }
 }
