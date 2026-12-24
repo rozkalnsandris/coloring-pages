@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "Dockerfile"
+      - "_headers"
       - "tools/build_english.py"
       - "tools/coloring-pages-import"
       - "tools/coloring-pages-legacy-id-compat"

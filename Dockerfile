@@ -33,6 +33,7 @@ COPY tiere.html fahrzeuge.html alphabet.html lernen.html figuren.html jahreszeit
 COPY stats.html traffic.html kita.html kalender.html impressum.html datenschutz.html /usr/share/nginx/html/
 COPY kita-herbst.html /usr/share/nginx/html/
 COPY robots.txt sitemap.xml /usr/share/nginx/html/
+COPY _headers /usr/share/nginx/html/
 COPY google7e69cee667102729.html /usr/share/nginx/html/
 COPY css /usr/share/nginx/html/css
 COPY js /usr/share/nginx/html/js
