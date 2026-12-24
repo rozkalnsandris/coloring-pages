@@ -50,6 +50,11 @@ on:
       - sport.html
       - einhoerner.html
       - dinosaurier.html
+      - bauernhof.html
+      - obst.html
+      - gemuese.html
+      - meerestiere.html
+      - weltraum.html
       - css/**
       - js/category-mobile-rows.js
       - js/print-basket-ui.mjs

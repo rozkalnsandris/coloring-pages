@@ -642,6 +642,11 @@ const TOPIC_LANDING_ROUTES = Object.freeze({
   sport: "/sport",
   einhoerner: "/einhoerner",
   dinosaurier: "/dinosaurier",
+  bauernhof: "/bauernhof",
+  obst: "/obst",
+  gemuese: "/gemuese",
+  meerestiere: "/meerestiere",
+  weltraum: "/weltraum",
 });
 
 function renderTopicOptions() {

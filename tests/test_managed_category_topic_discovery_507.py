@@ -49,7 +49,8 @@ class ManagedCategoryTopicDiscovery507Tests(unittest.TestCase):
             self.assertNotIn("data-browse-topic=", match.group(1))
 
         self.assertIn("data-curated-topic-group", self.home)
-        self.assertIn('data-browse-topic="obst"', self.home)
+        self.assertIn('data-static-topic="obst"', self.home)
+        self.assertIn('<li data-static-topic="obst"><a href="/obst">', self.home)
 
     def test_consumer_validates_exact_registry_bytes_and_fails_relationship_only(self):
         helper_pos = self.home.index("js/category-topic-discovery.js")
