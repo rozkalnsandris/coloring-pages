@@ -230,6 +230,96 @@
           "label": "Dinosaurier"
         }
       ]
+    },
+    "bauernhof": {
+      "namespace": "topics",
+      "heading": "Kostenlose Bauernhof-Ausmalbilder zum Ausdrucken",
+      "intro": "Bauernhof-Ausmalbilder für Kinder: Entdecke die Schweinefamilie, einen fröhlichen Traktor, Kuh, Pferd, Schaf, Ziege und viele weitere Tiere vom Hof. Wie auf einem echten Bauernhof ist hier immer etwas los – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/tiere",
+          "label": "Tiere"
+        },
+        {
+          "label": "Bauernhof"
+        }
+      ]
+    },
+    "obst": {
+      "namespace": "topics",
+      "heading": "Kostenlose Obst-Ausmalbilder zum Ausdrucken",
+      "intro": "Obst-Ausmalbilder für Kinder: Entdecke Apfel, Birne, Banane, Erdbeeren, Trauben und eine Ananas – dazu eine Obstschale voller Früchte und einen Apfelbaum mit Leiter. Jede Frucht bekommt ihre eigenen Farben: Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/essen-natur",
+          "label": "Essen & Natur"
+        },
+        {
+          "label": "Obst"
+        }
+      ]
+    },
+    "gemuese": {
+      "namespace": "topics",
+      "heading": "Kostenlose Gemüse-Ausmalbilder zum Ausdrucken",
+      "intro": "Gemüse-Ausmalbilder für Kinder: Entdecke Karotten, Tomaten, Brokkoli, Gurken und Paprika – dazu einen Gemüsekorb und einen Kürbis zum Ausschneiden und Zusammensetzen. So macht Gemüse richtig Spaß: Wähle ein Motiv aus und drucke die Malvorlage kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/essen-natur",
+          "label": "Essen & Natur"
+        },
+        {
+          "label": "Gemüse"
+        }
+      ]
+    },
+    "meerestiere": {
+      "namespace": "topics",
+      "heading": "Kostenlose Meerestiere-Ausmalbilder zum Ausdrucken",
+      "intro": "Meerestiere-Ausmalbilder für Kinder: Entdecke eine Krake mit Zauberhut und einen fröhlichen Fisch aus der bunten Unterwasserwelt. Zwei Motive zum Eintauchen und Losmalen – wähle deinen Favoriten aus, öffne die Vorschau und drucke die Malvorlage kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/tiere",
+          "label": "Tiere"
+        },
+        {
+          "label": "Meerestiere"
+        }
+      ]
+    },
+    "weltraum": {
+      "namespace": "topics",
+      "heading": "Kostenlose Weltraum-Ausmalbilder zum Ausdrucken",
+      "intro": "Weltraum-Ausmalbilder für Kinder: Entdecke ein Einhorn, das als Astronaut durchs Weltall fliegt – zwischen Planeten, Sternen und Raketen. Ein Motiv für alle, die von den Sternen träumen: Öffne die Vorschau und drucke die Malvorlage kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/lernen",
+          "label": "Lernen"
+        },
+        {
+          "label": "Weltraum"
+        }
+      ]
     }
   }
 }

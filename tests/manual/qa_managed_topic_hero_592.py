@@ -1106,28 +1106,10 @@ def case(browser, origin: str, width: int) -> None:
         assert_reviewed_herbst(page, width)
 
         chooser = page.locator("[data-filter-topic]")
-        choose_topic(page, "bauernhof")
-        assert_reviewed_bauernhof(page, width)
-        choose_topic(page, "weltraum")
-        assert_reviewed_weltraum(page, width)
-        choose_topic(page, "meerestiere")
-        assert_reviewed_meerestiere(page, width)
-        # Selecting Weihnachten, Blumen or Dinosaurier navigates to the
-        # separate canonical routes (#709); they have their own cases below.
-        # Selecting Herbst navigates to the separate canonical /herbst route.
-        # Test the managed browse Hero using same-document history instead.
-        page.go_back()
-        assert_reviewed_weltraum(page, width)
-        page.go_back()
-        assert_reviewed_bauernhof(page, width)
-        page.go_back()
-        assert_reviewed_herbst(page, width)
-        page.go_forward()
-        assert_reviewed_bauernhof(page, width)
-        page.go_forward()
-        assert_reviewed_weltraum(page, width)
-        page.go_forward()
-        assert_reviewed_meerestiere(page, width)
+        # Selecting a topic with an approved landing page (Herbst and all
+        # #709 topics) navigates to its separate canonical route; every such
+        # topic has its own case below. Only label-only topics remain in the
+        # same-document picker/history flow tested here.
         choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
         if "topic=tanzen" not in page.url or "campaign=hero-qa" not in page.url:
@@ -1139,19 +1121,7 @@ def case(browser, origin: str, width: int) -> None:
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
-        assert_reviewed_meerestiere(page, width)
-        page.go_back()
-        assert_reviewed_weltraum(page, width)
-        page.go_back()
-        assert_reviewed_bauernhof(page, width)
-        page.go_back()
         assert_reviewed_herbst(page, width)
-        page.go_forward()
-        assert_reviewed_bauernhof(page, width)
-        page.go_forward()
-        assert_reviewed_weltraum(page, width)
-        page.go_forward()
-        assert_reviewed_meerestiere(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
 
@@ -1207,8 +1177,8 @@ def sport_case(browser, origin: str, width: int) -> None:
         assert_reviewed_sport(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        choose_topic(page, "meerestiere")
-        assert_reviewed_meerestiere(page, width)
+        choose_topic(page, "fasching")
+        assert_reviewed_fasching(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
@@ -1262,8 +1232,8 @@ def einhoerner_case(browser, origin: str, width: int) -> None:
         assert_reviewed_einhoerner(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        choose_topic(page, "meerestiere")
-        assert_reviewed_meerestiere(page, width)
+        choose_topic(page, "fasching")
+        assert_reviewed_fasching(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
@@ -1337,8 +1307,8 @@ def weihnachten_case(browser, origin: str, width: int) -> None:
         assert_reviewed_weihnachten(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        choose_topic(page, "meerestiere")
-        assert_reviewed_meerestiere(page, width)
+        choose_topic(page, "fasching")
+        assert_reviewed_fasching(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
@@ -1413,8 +1383,8 @@ def blumen_case(browser, origin: str, width: int) -> None:
         assert_reviewed_blumen(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        choose_topic(page, "meerestiere")
-        assert_reviewed_meerestiere(page, width)
+        choose_topic(page, "fasching")
+        assert_reviewed_fasching(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
@@ -1489,8 +1459,8 @@ def dinosaurier_case(browser, origin: str, width: int) -> None:
         assert_reviewed_dinosaurier(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        choose_topic(page, "meerestiere")
-        assert_reviewed_meerestiere(page, width)
+        choose_topic(page, "fasching")
+        assert_reviewed_fasching(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
@@ -1534,6 +1504,234 @@ def dinosaurier_case(browser, origin: str, width: int) -> None:
         page.close()
 
 
+def bauernhof_case(browser, origin: str, width: int) -> None:
+    """#709: verified Bauernhof art, browsing and Back/Forward transitions."""
+    page = browser.new_page(viewport={"width": width, "height": 1000})
+    try:
+        for suffix, payload in (
+            ("catalog.json", CATALOG),
+            ("categories.json", CATEGORIES_FIXTURE),
+            ("topics.json", TOPICS),
+        ):
+            page.route("**/" + suffix, lambda route, _request, data=payload: route.fulfill(
+                status=200, content_type="application/json",
+                body=json.dumps(data, ensure_ascii=False),
+            ))
+        page.goto(origin + "/index.html?topic=bauernhof&campaign=hero-qa",
+                  wait_until="domcontentloaded")
+        assert_reviewed_bauernhof(page, width)
+        chooser = page.locator("[data-filter-topic]")
+        label = page.locator('label[for="filter-topic"]')
+        if (not label.is_visible() or label.inner_text().strip() != "Thema"
+                or chooser.evaluate("el => el.tagName") != "SELECT"):
+            raise AssertionError(f"{width}px Bauernhof native Thema selector missing")
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
+            raise AssertionError(f"{width}px Bauernhof keyboard focus missing")
+        choose_topic(page, "tanzen")
+        assert_label_only(page, width, "tanzen", "Tanzen")
+        page.go_back()
+        assert_reviewed_bauernhof(page, width)
+        page.go_forward()
+        assert_label_only(page, width, "tanzen", "Tanzen")
+        choose_topic(page, "fasching")
+        assert_reviewed_fasching(page, width)
+        page.go_back()
+        assert_label_only(page, width, "tanzen", "Tanzen")
+        page.go_back()
+        assert_reviewed_bauernhof(page, width)
+        choose_topic(page, "")
+        if (page.locator("[data-focused-topic-art] img").count()
+                or page.locator("[data-focused-topic-hero]").is_visible()
+                or not page.locator("#hero").is_visible()):
+            raise AssertionError(f"{width}px Bauernhof art leaked into unfiltered home")
+        page.goto(origin + "/index.html?topic=unknown-bauernhof",
+                  wait_until="domcontentloaded")
+        page.wait_for_function(
+            "() => document.querySelector('[data-filter-topic]')?.disabled === false"
+        )
+        if (page.locator("[data-focused-topic-art] img").count()
+                or page.locator("[data-focused-topic-hero]").is_visible()
+                or not page.locator("#hero").is_visible()):
+            raise AssertionError(f"{width}px invalid Bauernhof topic fabricated a Hero")
+        # Source-approved art cannot register a Topic absent from runtime.
+        page.unroute("**/topics.json")
+        no_bauernhof = dict(TOPICS)
+        no_bauernhof["topics"] = [
+            item for item in TOPICS["topics"] if item["id"] != "bauernhof"
+        ]
+        page.route("**/topics.json", lambda route, _request: route.fulfill(
+            status=200, content_type="application/json",
+            body=json.dumps(no_bauernhof, ensure_ascii=False),
+        ))
+        page.goto(origin + "/index.html?topic=bauernhof",
+                  wait_until="domcontentloaded")
+        page.wait_for_function(
+            "() => document.querySelector('[data-filter-topic]')?.disabled === false"
+        )
+        if (page.locator("[data-focused-topic-art] img").count()
+                or page.locator("[data-focused-topic-hero]").is_visible()
+                or not page.locator("#hero").is_visible()
+                or page.locator("[data-filter-topic]").input_value()):
+            raise AssertionError(f"{width}px unregistered Bauernhof Topic created art")
+        print(f"Bauernhof Topic Hero {width}px: approved/history/fallback PASS")
+    finally:
+        page.close()
+
+
+def weltraum_case(browser, origin: str, width: int) -> None:
+    """#709: verified Weltraum art, browsing and Back/Forward transitions."""
+    page = browser.new_page(viewport={"width": width, "height": 1000})
+    try:
+        for suffix, payload in (
+            ("catalog.json", CATALOG),
+            ("categories.json", CATEGORIES_FIXTURE),
+            ("topics.json", TOPICS),
+        ):
+            page.route("**/" + suffix, lambda route, _request, data=payload: route.fulfill(
+                status=200, content_type="application/json",
+                body=json.dumps(data, ensure_ascii=False),
+            ))
+        page.goto(origin + "/index.html?topic=weltraum&campaign=hero-qa",
+                  wait_until="domcontentloaded")
+        assert_reviewed_weltraum(page, width)
+        chooser = page.locator("[data-filter-topic]")
+        label = page.locator('label[for="filter-topic"]')
+        if (not label.is_visible() or label.inner_text().strip() != "Thema"
+                or chooser.evaluate("el => el.tagName") != "SELECT"):
+            raise AssertionError(f"{width}px Weltraum native Thema selector missing")
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
+            raise AssertionError(f"{width}px Weltraum keyboard focus missing")
+        choose_topic(page, "tanzen")
+        assert_label_only(page, width, "tanzen", "Tanzen")
+        page.go_back()
+        assert_reviewed_weltraum(page, width)
+        page.go_forward()
+        assert_label_only(page, width, "tanzen", "Tanzen")
+        choose_topic(page, "fasching")
+        assert_reviewed_fasching(page, width)
+        page.go_back()
+        assert_label_only(page, width, "tanzen", "Tanzen")
+        page.go_back()
+        assert_reviewed_weltraum(page, width)
+        choose_topic(page, "")
+        if (page.locator("[data-focused-topic-art] img").count()
+                or page.locator("[data-focused-topic-hero]").is_visible()
+                or not page.locator("#hero").is_visible()):
+            raise AssertionError(f"{width}px Weltraum art leaked into unfiltered home")
+        page.goto(origin + "/index.html?topic=unknown-weltraum",
+                  wait_until="domcontentloaded")
+        page.wait_for_function(
+            "() => document.querySelector('[data-filter-topic]')?.disabled === false"
+        )
+        if (page.locator("[data-focused-topic-art] img").count()
+                or page.locator("[data-focused-topic-hero]").is_visible()
+                or not page.locator("#hero").is_visible()):
+            raise AssertionError(f"{width}px invalid Weltraum topic fabricated a Hero")
+        # Source-approved art cannot register a Topic absent from runtime.
+        page.unroute("**/topics.json")
+        no_weltraum = dict(TOPICS)
+        no_weltraum["topics"] = [
+            item for item in TOPICS["topics"] if item["id"] != "weltraum"
+        ]
+        page.route("**/topics.json", lambda route, _request: route.fulfill(
+            status=200, content_type="application/json",
+            body=json.dumps(no_weltraum, ensure_ascii=False),
+        ))
+        page.goto(origin + "/index.html?topic=weltraum",
+                  wait_until="domcontentloaded")
+        page.wait_for_function(
+            "() => document.querySelector('[data-filter-topic]')?.disabled === false"
+        )
+        if (page.locator("[data-focused-topic-art] img").count()
+                or page.locator("[data-focused-topic-hero]").is_visible()
+                or not page.locator("#hero").is_visible()
+                or page.locator("[data-filter-topic]").input_value()):
+            raise AssertionError(f"{width}px unregistered Weltraum Topic created art")
+        print(f"Weltraum Topic Hero {width}px: approved/history/fallback PASS")
+    finally:
+        page.close()
+
+
+def meerestiere_case(browser, origin: str, width: int) -> None:
+    """#709: verified Meerestiere art, browsing and Back/Forward transitions."""
+    page = browser.new_page(viewport={"width": width, "height": 1000})
+    try:
+        for suffix, payload in (
+            ("catalog.json", CATALOG),
+            ("categories.json", CATEGORIES_FIXTURE),
+            ("topics.json", TOPICS),
+        ):
+            page.route("**/" + suffix, lambda route, _request, data=payload: route.fulfill(
+                status=200, content_type="application/json",
+                body=json.dumps(data, ensure_ascii=False),
+            ))
+        page.goto(origin + "/index.html?topic=meerestiere&campaign=hero-qa",
+                  wait_until="domcontentloaded")
+        assert_reviewed_meerestiere(page, width)
+        chooser = page.locator("[data-filter-topic]")
+        label = page.locator('label[for="filter-topic"]')
+        if (not label.is_visible() or label.inner_text().strip() != "Thema"
+                or chooser.evaluate("el => el.tagName") != "SELECT"):
+            raise AssertionError(f"{width}px Meerestiere native Thema selector missing")
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
+            raise AssertionError(f"{width}px Meerestiere keyboard focus missing")
+        choose_topic(page, "tanzen")
+        assert_label_only(page, width, "tanzen", "Tanzen")
+        page.go_back()
+        assert_reviewed_meerestiere(page, width)
+        page.go_forward()
+        assert_label_only(page, width, "tanzen", "Tanzen")
+        choose_topic(page, "fasching")
+        assert_reviewed_fasching(page, width)
+        page.go_back()
+        assert_label_only(page, width, "tanzen", "Tanzen")
+        page.go_back()
+        assert_reviewed_meerestiere(page, width)
+        choose_topic(page, "")
+        if (page.locator("[data-focused-topic-art] img").count()
+                or page.locator("[data-focused-topic-hero]").is_visible()
+                or not page.locator("#hero").is_visible()):
+            raise AssertionError(f"{width}px Meerestiere art leaked into unfiltered home")
+        page.goto(origin + "/index.html?topic=unknown-meerestiere",
+                  wait_until="domcontentloaded")
+        page.wait_for_function(
+            "() => document.querySelector('[data-filter-topic]')?.disabled === false"
+        )
+        if (page.locator("[data-focused-topic-art] img").count()
+                or page.locator("[data-focused-topic-hero]").is_visible()
+                or not page.locator("#hero").is_visible()):
+            raise AssertionError(f"{width}px invalid Meerestiere topic fabricated a Hero")
+        # Source-approved art cannot register a Topic absent from runtime.
+        page.unroute("**/topics.json")
+        no_meerestiere = dict(TOPICS)
+        no_meerestiere["topics"] = [
+            item for item in TOPICS["topics"] if item["id"] != "meerestiere"
+        ]
+        page.route("**/topics.json", lambda route, _request: route.fulfill(
+            status=200, content_type="application/json",
+            body=json.dumps(no_meerestiere, ensure_ascii=False),
+        ))
+        page.goto(origin + "/index.html?topic=meerestiere",
+                  wait_until="domcontentloaded")
+        page.wait_for_function(
+            "() => document.querySelector('[data-filter-topic]')?.disabled === false"
+        )
+        if (page.locator("[data-focused-topic-art] img").count()
+                or page.locator("[data-focused-topic-hero]").is_visible()
+                or not page.locator("#hero").is_visible()
+                or page.locator("[data-filter-topic]").input_value()):
+            raise AssertionError(f"{width}px unregistered Meerestiere Topic created art")
+        print(f"Meerestiere Topic Hero {width}px: approved/history/fallback PASS")
+    finally:
+        page.close()
+
+
 def winter_case(browser, origin: str, width: int) -> None:
     """#617: verified Winter art, browsing and Back/Forward transitions."""
     page = browser.new_page(viewport={"width": width, "height": 1000})
@@ -1565,8 +1763,8 @@ def winter_case(browser, origin: str, width: int) -> None:
         assert_reviewed_winter(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        choose_topic(page, "meerestiere")
-        assert_reviewed_meerestiere(page, width)
+        choose_topic(page, "fasching")
+        assert_reviewed_fasching(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
@@ -1640,8 +1838,8 @@ def advent_case(browser, origin: str, width: int) -> None:
         assert_reviewed_advent(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        choose_topic(page, "meerestiere")
-        assert_reviewed_meerestiere(page, width)
+        choose_topic(page, "fasching")
+        assert_reviewed_fasching(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
@@ -1728,8 +1926,8 @@ def obst_case(browser, origin: str, width: int) -> None:
         assert_reviewed_obst(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        choose_topic(page, "meerestiere")
-        assert_reviewed_meerestiere(page, width)
+        choose_topic(page, "fasching")
+        assert_reviewed_fasching(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
@@ -1816,8 +2014,8 @@ def gemuese_case(browser, origin: str, width: int) -> None:
         assert_reviewed_gemuese(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        choose_topic(page, "meerestiere")
-        assert_reviewed_meerestiere(page, width)
+        choose_topic(page, "fasching")
+        assert_reviewed_fasching(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
@@ -1906,8 +2104,8 @@ def fasching_case(browser, origin: str, width: int) -> None:
         assert_reviewed_fasching(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        choose_topic(page, "meerestiere")
-        assert_reviewed_meerestiere(page, width)
+        choose_topic(page, "muttertag")
+        assert_reviewed_muttertag(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
@@ -1996,8 +2194,8 @@ def fruehling_case(browser, origin: str, width: int) -> None:
         assert_reviewed_fruehling(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        choose_topic(page, "meerestiere")
-        assert_reviewed_meerestiere(page, width)
+        choose_topic(page, "fasching")
+        assert_reviewed_fasching(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
@@ -2086,8 +2284,8 @@ def ostern_case(browser, origin: str, width: int) -> None:
         assert_reviewed_ostern(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        choose_topic(page, "meerestiere")
-        assert_reviewed_meerestiere(page, width)
+        choose_topic(page, "fasching")
+        assert_reviewed_fasching(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
@@ -2176,8 +2374,8 @@ def muttertag_case(browser, origin: str, width: int) -> None:
         assert_reviewed_muttertag(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        choose_topic(page, "meerestiere")
-        assert_reviewed_meerestiere(page, width)
+        choose_topic(page, "fasching")
+        assert_reviewed_fasching(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
@@ -2266,8 +2464,8 @@ def sommer_case(browser, origin: str, width: int) -> None:
         assert_reviewed_sommer(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        choose_topic(page, "meerestiere")
-        assert_reviewed_meerestiere(page, width)
+        choose_topic(page, "fasching")
+        assert_reviewed_fasching(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
@@ -2356,8 +2554,8 @@ def halloween_case(browser, origin: str, width: int) -> None:
         assert_reviewed_halloween(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
-        choose_topic(page, "meerestiere")
-        assert_reviewed_meerestiere(page, width)
+        choose_topic(page, "fasching")
+        assert_reviewed_fasching(page, width)
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
@@ -2520,6 +2718,12 @@ def main() -> None:
                 blumen_case(browser, origin, width)
             for width in (320, 390, 412, 768, 1440):
                 dinosaurier_case(browser, origin, width)
+            for width in (320, 390, 412, 768, 1440):
+                bauernhof_case(browser, origin, width)
+            for width in (320, 390, 412, 768, 1440):
+                weltraum_case(browser, origin, width)
+            for width in (320, 390, 412, 768, 1440):
+                meerestiere_case(browser, origin, width)
             for width in (320, 390, 412, 768, 1440):
                 winter_case(browser, origin, width)
             for width in (320, 390, 412, 768, 1440):

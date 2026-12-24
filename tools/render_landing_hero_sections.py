@@ -199,6 +199,76 @@ ROUTES = {
         "nav_indent": "          ",
         "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
     },
+    "bauernhof": {
+        "namespace": "topics",
+        "ancestors": ((("/", "Startseite"), ("/tiere", "Tiere"))),
+        "final": "Bauernhof",
+        "section": ("category-hero topic-landing-hero topic-landing-hero--static "
+                    "topic-landing-hero--with-art page-hero page-hero--static "
+                    "page-hero--with-art"),
+        "grid": "container topic-landing-grid page-hero-grid",
+        "copy": "category-hero-copy topic-landing-copy page-hero-copy",
+        "nav": ("breadcrumbs category-breadcrumbs topic-landing-breadcrumbs "
+                "page-hero-breadcrumbs"),
+        "nav_indent": "          ",
+        "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
+    },
+    "obst": {
+        "namespace": "topics",
+        "ancestors": ((("/", "Startseite"), ("/essen-natur", "Essen & Natur"))),
+        "final": "Obst",
+        "section": ("category-hero topic-landing-hero topic-landing-hero--static "
+                    "topic-landing-hero--with-art page-hero page-hero--static "
+                    "page-hero--with-art"),
+        "grid": "container topic-landing-grid page-hero-grid",
+        "copy": "category-hero-copy topic-landing-copy page-hero-copy",
+        "nav": ("breadcrumbs category-breadcrumbs topic-landing-breadcrumbs "
+                "page-hero-breadcrumbs"),
+        "nav_indent": "          ",
+        "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
+    },
+    "gemuese": {
+        "namespace": "topics",
+        "ancestors": ((("/", "Startseite"), ("/essen-natur", "Essen & Natur"))),
+        "final": "Gemüse",
+        "section": ("category-hero topic-landing-hero topic-landing-hero--static "
+                    "topic-landing-hero--with-art page-hero page-hero--static "
+                    "page-hero--with-art"),
+        "grid": "container topic-landing-grid page-hero-grid",
+        "copy": "category-hero-copy topic-landing-copy page-hero-copy",
+        "nav": ("breadcrumbs category-breadcrumbs topic-landing-breadcrumbs "
+                "page-hero-breadcrumbs"),
+        "nav_indent": "          ",
+        "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
+    },
+    "meerestiere": {
+        "namespace": "topics",
+        "ancestors": ((("/", "Startseite"), ("/tiere", "Tiere"))),
+        "final": "Meerestiere",
+        "section": ("category-hero topic-landing-hero topic-landing-hero--static "
+                    "topic-landing-hero--with-art page-hero page-hero--static "
+                    "page-hero--with-art"),
+        "grid": "container topic-landing-grid page-hero-grid",
+        "copy": "category-hero-copy topic-landing-copy page-hero-copy",
+        "nav": ("breadcrumbs category-breadcrumbs topic-landing-breadcrumbs "
+                "page-hero-breadcrumbs"),
+        "nav_indent": "          ",
+        "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
+    },
+    "weltraum": {
+        "namespace": "topics",
+        "ancestors": ((("/", "Startseite"), ("/lernen", "Lernen"))),
+        "final": "Weltraum",
+        "section": ("category-hero topic-landing-hero topic-landing-hero--static "
+                    "topic-landing-hero--with-art page-hero page-hero--static "
+                    "page-hero--with-art"),
+        "grid": "container topic-landing-grid page-hero-grid",
+        "copy": "category-hero-copy topic-landing-copy page-hero-copy",
+        "nav": ("breadcrumbs category-breadcrumbs topic-landing-breadcrumbs "
+                "page-hero-breadcrumbs"),
+        "nav_indent": "          ",
+        "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
+    },
 }
 
 

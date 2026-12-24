@@ -18,7 +18,7 @@ WIDTHS = (320, 360, 361, 390, 412, 540, 541, 720, 721, 768, 1024, 1365, 1440, 19
 CATALOG_FIXTURE = [
     {"id": f"mobile-qa-{number}", "title": f"Mobile QA {number}",
      "category": "tiere", "age": "3-6", "difficulty": "easy",
-     "topics": ["deutschland"] if number <= 2 else (["obst"] if number <= 4 else []),
+     "topics": ["deutschland"] if number <= 2 else (["fruechte"] if number <= 4 else []),
      "thumb": "/assets/favicon.svg",
      "print": f"/media/mobile-qa-{number}/print.png"}
     for number in range(1, 6)
@@ -39,7 +39,7 @@ TOPICS_FIXTURE = {
     "topics": [
         {"id": "deutschland", "label": "Deutschland", "icon": "🇩🇪",
          "kind": "evergreen", "legacy_terms": []},
-        {"id": "obst", "label": "Obst", "icon": "🍎",
+        {"id": "fruechte", "label": "Früchte", "icon": "🍎",
          "kind": "evergreen", "legacy_terms": []},
     ],
 }
@@ -289,9 +289,9 @@ def assert_topic_filter_summary(page, width: int):
     )
     if not topic_control_visible(page):
         raise AssertionError(f"{width}px Topic selector not available when cleared")
-    pick_topic(page, "obst")
+    pick_topic(page, "fruechte")
     page.wait_for_function(
-        "() => new URL(location.href).searchParams.get('topic') === 'obst'"
+        "() => new URL(location.href).searchParams.get('topic') === 'fruechte'"
         " && document.querySelector('[data-result-count]')"
         "?.textContent.trim() === '2 Malvorlagen'"
     )
@@ -436,7 +436,7 @@ def assert_shared_hero_alignment(page, origin: str, width: int):
     page.wait_for_function(
         "() => document.querySelector('[data-filter-topic]')?.options.length === 3"
     )
-    link = page.locator('[data-browse-topic="obst"]').first
+    link = page.locator('[data-browse-topic="fruechte"]').first
     if not link.count():
         raise AssertionError(f"{width}px missing managed Topic entry link")
     details = link.locator("xpath=ancestor::details[1]")
@@ -445,7 +445,7 @@ def assert_shared_hero_alignment(page, origin: str, width: int):
     link.click()
     page.wait_for_function(
         "() => document.querySelector('[data-focused-topic-title]')"
-        "?.textContent.trim() === 'Obst Ausmalbilder'"
+        "?.textContent.trim() === 'Früchte Ausmalbilder'"
     )
     if page.url.endswith("#neu") or page.locator("#hero").is_visible():
         raise AssertionError(f"{width}px normal Topic click did not clear gallery entry")
@@ -706,13 +706,13 @@ def check_language_switch(browser, origin):
             page.route("**/media/**", lambda route: route.fulfill(path=ROOT / "assets/favicon.svg"))
             page.goto(origin + "/tiere?age=3-6#main")
             topic = page.locator("[data-filter-topic]")
-            topic.select_option("obst")
+            topic.select_option("fruechte")
             assert urlsplit(page.url).query == "age=3-6"
             for locale in ("en", "de"):
                 page.locator("[data-language-link]").click()
-                page.wait_for_selector('[data-filter-topic]:enabled option[value="obst"]', state="attached")
+                page.wait_for_selector('[data-filter-topic]:enabled option[value="fruechte"]', state="attached")
                 assert page.locator("html").get_attribute("lang") == locale
-                assert topic.input_value() == "obst" and page.locator("[data-filter-age]").input_value() == "3-6"
+                assert topic.input_value() == "fruechte" and page.locator("[data-filter-age]").input_value() == "3-6"
                 assert urlsplit(page.url).query == "age=3-6"
                 assert urlsplit(page.url).fragment == "main"
                 titles = page.locator("[data-category-gallery] .coloring-card h3").all_text_contents()
@@ -724,7 +724,7 @@ def check_language_switch(browser, origin):
                     page.set_viewport_size({"width": width, "height": 800})
                     assert_inside_viewport(page, ".brand, [data-language-link], .basket-summary, .menu-button", width)
             page.reload()
-            page.wait_for_selector('[data-filter-topic]:enabled option[value="obst"]', state="attached")
+            page.wait_for_selector('[data-filter-topic]:enabled option[value="fruechte"]', state="attached")
             assert topic.input_value() == ""
             assert page.locator("[data-filter-age]").input_value() == "3-6"
             print("PASS German/English category round trip with topic, age and fragment")

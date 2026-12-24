@@ -146,10 +146,10 @@ def check(browser, origin, path, width):
             page.locator("[data-reset-all-filters]").click()
             page.wait_for_function(
                 "() => document.querySelector('[data-result-count]').textContent === '1 Malvorlage'")
-            selector.select_option("obst")
+            selector.select_option("tanzen")
             page.wait_for_function(
                 "() => location.pathname === '/' && "
-                "new URLSearchParams(location.search).get('topic') === 'obst'")
+                "new URLSearchParams(location.search).get('topic') === 'tanzen'")
             assert "campaign=dortmund-01" in page.url
             page.go_back()
             page.wait_for_function(

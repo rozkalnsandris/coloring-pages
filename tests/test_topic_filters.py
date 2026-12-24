@@ -49,8 +49,8 @@ class TopicFilterTests(unittest.TestCase):
         self.assertIn('href="/fahrzeuge" data-filter="fahrzeuge"', groups["vehicles"])
         self.assertIn('href="/alphabet"', groups["learning"])
         self.assertIn('href="/lernen"', groups["learning"])
-        self.assertIn('data-browse-topic="obst"', groups["food"])
-        self.assertIn('data-browse-topic="gemuese"', groups["food"])
+        self.assertIn('data-static-topic="obst"', groups["food"])
+        self.assertIn('data-static-topic="gemuese"', groups["food"])
         self.assertIn('data-category-ids="tiere"', page)
         self.assertIn('data-category-ids="figuren"', page)
         self.assertIn('data-category-ids="jahreszeiten"', page)
@@ -58,7 +58,10 @@ class TopicFilterTests(unittest.TestCase):
         self.assertIn('data-static-topic="herbst"', page)
         self.assertIn('<a href="/herbst"><span class="category-subtopic-icon" aria-hidden="true">🍂</span><span class="category-subtopic-label">Herbst</span></a>', page)
         links = re.findall(r'href="([^"]+)" data-browse-topic="([^"]+)"', page)
-        self.assertEqual({topic for _, topic in links}, {"obst", "gemuese", "bauernhof", "weltraum"})
+        self.assertEqual({topic for _, topic in links}, set())
+        for static_slug in ("obst", "gemuese", "bauernhof", "weltraum"):
+            self.assertIn(f'data-static-topic="{static_slug}"', page)
+            self.assertIn(f'<a href="/{static_slug}">', page)
         self.assertIn('data-static-topic="blumen"', page)
         self.assertIn('<a href="/blumen">', page)
         for href, topic in links:
