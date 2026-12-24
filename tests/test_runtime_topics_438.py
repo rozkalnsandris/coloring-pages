@@ -70,6 +70,9 @@ class ManagedTopicsTests(unittest.TestCase):
             lambda d: d["topics"][0].update(active_to="13-01"),
             lambda d: d["topics"][0].update(legacy_terms=["repeat", "repeat"]),
             lambda d: d["topics"][0].update(legacy_terms=["\x00bad"]),
+            lambda d: d["topics"][0].update(search_terms=["repeat", "repeat"]),
+            lambda d: d["topics"][0].update(search_terms=["\x00bad"]),
+            lambda d: d["topics"][0].update(search_terms="winter"),
             lambda d: d["topics"][-1].update(active_from="01-01"),
             lambda d: d["topics"][-1].pop("legacy_terms"),
         ]

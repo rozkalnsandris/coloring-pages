@@ -17,6 +17,7 @@ const assert = require("node:assert/strict");
         icon: "🚜",
         kind: "evergreen",
         legacy_terms: ["bauernhof", "traktor"],
+        search_terms: ["bauernhof"],
       },
       {
         id: "weihnachten",
@@ -32,6 +33,21 @@ const assert = require("node:assert/strict");
 
   assert.deepEqual(api.parse(fixture).map((topic) => topic.id), ["bauernhof", "weihnachten"]);
   assert.equal(api.toMap(fixture).get("bauernhof").legacy_terms[1], "traktor");
+  assert.deepEqual(api.toMap(fixture).get("bauernhof").search_terms, ["bauernhof"]);
+  assert.throws(
+    () => api.parse({
+      ...fixture,
+      topics: [{ ...fixture.topics[0], search_terms: "bauernhof" }],
+    }),
+    /invalid topic registry/
+  );
+  assert.throws(
+    () => api.parse({
+      ...fixture,
+      topics: [{ ...fixture.topics[0], search_terms: [42] }],
+    }),
+    /invalid topic registry/
+  );
 
   assert.throws(
     () => api.parse({ ...fixture, schema: "rozkalns.coloring-pages.topics.v1" }),
