@@ -627,6 +627,12 @@ function selectTopic(topicId, { toggle = true, moveFocus = true } = {}) {
 }
 
 // One native topic selector next to age and difficulty; no duplicate badge.
+// Canonical routes for Topics with their own approved landing page.
+const TOPIC_LANDING_ROUTES = Object.freeze({
+  herbst: "/herbst",
+  halloween: "/halloween",
+});
+
 function renderTopicOptions() {
   if (!topicFilter) return;
   const all = document.createElement("option");
@@ -641,20 +647,20 @@ function renderTopicOptions() {
   topicFilter.replaceChildren(all, ...options);
   topicFilter.disabled = options.length === 0;
   updateTopicButtons();
-  // Forewarn before the only Topic that opens its own canonical page.
-  const hasHerbst = topicRegistry.some((topic) => topic.id === "herbst");
+  // Forewarn before Topics that open their own canonical page.
+  const hasLandingTopic = topicRegistry.some((topic) => TOPIC_LANDING_ROUTES[topic.id]);
   let hint = topicField?.querySelector("[data-topic-nav-hint]");
-  if (hasHerbst && topicField && !hint) {
+  if (hasLandingTopic && topicField && !hint) {
     hint = document.createElement("p");
     hint.id = "topic-nav-hint";
     hint.dataset.topicNavHint = "";
     hint.className = "metadata-filter-hint";
-    hint.textContent = "Herbst öffnet eine eigene Themenseite.";
+    hint.textContent = "Herbst und Halloween öffnen eigene Themenseiten.";
     topicField.append(hint);
-  } else if (!hasHerbst) {
+  } else if (!hasLandingTopic) {
     hint?.remove();
   }
-  if (hasHerbst) topicFilter.setAttribute("aria-describedby", "topic-nav-hint");
+  if (hasLandingTopic) topicFilter.setAttribute("aria-describedby", "topic-nav-hint");
   else topicFilter.removeAttribute("aria-describedby");
 }
 
@@ -1381,10 +1387,11 @@ window.addEventListener("popstate", () => {
 });
 
 topicFilter?.addEventListener("change", () => {
-  // /herbst is the single approved canonical Topic route. All other
-  // managed Topics stay on the existing homepage filter URL.
-  if (topicFilter.value === "herbst" && topicRegistry.some((topic) => topic.id === "herbst")) {
-    const url = new URL("/herbst", window.location.origin);
+  // /herbst and /halloween are the approved canonical Topic routes. All
+  // other managed Topics stay on the existing homepage filter URL.
+  const landingRoute = TOPIC_LANDING_ROUTES[topicFilter.value];
+  if (landingRoute && topicRegistry.some((topic) => topic.id === topicFilter.value)) {
+    const url = new URL(landingRoute, window.location.origin);
     if (AGE_FILTER_VALUES.has(ageFilter?.value)) url.searchParams.set("age", ageFilter.value);
     if (DIFFICULTY_LABELS[difficultyFilter?.value]) url.searchParams.set("difficulty", difficultyFilter.value);
     const campaign = new URLSearchParams(location.search).get("campaign");

@@ -11,7 +11,8 @@ PAGES = {
     "index": "/", "detail": "/detail.html", "print": "/print.html",
     "tiere": "/tiere", "fahrzeuge": "/fahrzeuge", "figuren": "/figuren",
     "alphabet": "/alphabet", "lernen": "/lernen", "essen-natur": "/essen-natur",
-    "jahreszeiten": "/jahreszeiten", "herbst": "/herbst", "kita": "/kita",
+    "jahreszeiten": "/jahreszeiten", "herbst": "/herbst", "halloween": "/halloween",
+    "kita": "/kita",
     "kita-herbst": "/kita/herbst", "kalender": "/kalender.html",
     "datenschutz": "/datenschutz.html", "impressum": "/impressum.html",
 }
@@ -57,6 +58,14 @@ def english_html(source, path):
     source = source.replace('"url": "https://ausmalwiese.de/"',
                             '"url": "https://ausmalwiese.de/en/"')
     source = source.replace('"inLanguage": "de-DE"', '"inLanguage": "en"')
+    # BreadcrumbList JSON-LD: localize item URLs and names like the visible
+    # breadcrumb navigation; the text-node pass cannot see inside JSON.
+    source = re.sub(r'("item":\s*")' + re.escape(ORIGIN) + r'(?=/|")',
+                    r'\g<1>' + ORIGIN + '/en', source)
+    source = re.sub(r'("name":\s*")([^"]+)(")',
+                    lambda m: m[1] + COPY.get(
+                        " ".join(html.unescape(m[2]).split()), m[2]) + m[3],
+                    source)
     if 'rel="canonical"' not in source and path not in ("/detail.html", "/print.html"):
         source = source.replace("</head>", f'  <link rel="canonical" href="{ORIGIN}/en{path}">\n</head>')
     return source

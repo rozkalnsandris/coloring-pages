@@ -1,4 +1,4 @@
-"""#590: deterministic full-section source Hero template, two approved pages."""
+"""#590: deterministic full-section source Hero template, three approved pages."""
 from __future__ import annotations
 
 from copy import deepcopy
@@ -21,7 +21,8 @@ SOURCE = ROOT / "metadata/landing-hero-sections.v1.json"
 APPROVED = ROOT / "metadata/landing-hero.v1.json"
 BASELINE_BLOBS = {
     "fahrzeuge.html": "9e582194a7949f11683f6f91bccff07452bf5e65",
-    "herbst.html": "6601eb7b24e8b00207bab8b8523031c0f86c9900",
+    "herbst.html": "12ddc69be6ccfb5fc1ed8d9a23f71f0ad95f1543",
+    "halloween.html": "3ce13243346db2250c10851f16dfd44a7209bcca",
 }
 
 
@@ -54,6 +55,9 @@ class StaticHeroSections590Tests(unittest.TestCase):
         self.assertEqual(
             output["herbst.html"].count('<article class="coloring-card">'), 6
         )
+        self.assertEqual(
+            output["halloween.html"].count('<article class="coloring-card">'), 6
+        )
 
     def test_cli_check_is_read_only_and_passes(self):
         paths = [ROOT / name for name in BASELINE_BLOBS]
@@ -70,7 +74,7 @@ class StaticHeroSections590Tests(unittest.TestCase):
 
     def test_approved_art_is_single_authority_not_duplicate_metadata(self):
         self.assertEqual(self.content["schema"], SCHEMA)
-        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst"})
+        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween"})
         for slug, variant in ROUTES.items():
             section = render_section(
                 slug, self.content["pages"][slug],
@@ -144,7 +148,7 @@ class StaticHeroSections590Tests(unittest.TestCase):
                     replace_section(malformed, slug, generated)
 
     def test_no_new_routes_or_unreviewed_editorial_copy(self):
-        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst"})
+        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween"})
         self.assertNotIn("tanzen", self.content["pages"])
         self.assertNotIn("bauernhof", self.content["pages"])
         self.assertEqual(

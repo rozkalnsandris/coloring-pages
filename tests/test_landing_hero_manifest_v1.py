@@ -290,10 +290,10 @@ class LandingHeroManifestV1Tests(unittest.TestCase):
         self.assertFalse((ROOT / "ostern.html").exists())
         self.assertFalse((ROOT / "muttertag.html").exists())
         self.assertFalse((ROOT / "sommer.html").exists())
-        self.assertFalse((ROOT / "halloween.html").exists())
+        self.assertTrue((ROOT / "halloween.html").exists())
         self.assertNotIn("zahlen-lernen", self.records["topics"])
         self.assertEqual(set(self.records["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween"})
-        for page in ("herbst.html", "fahrzeuge.html"):
+        for page in ("herbst.html", "fahrzeuge.html", "halloween.html"):
             html = (ROOT / page).read_text(encoding="utf-8")
             self.assertNotIn("landing-hero.v1.json", html)
         self.assertNotIn("landing-hero.v1.json",

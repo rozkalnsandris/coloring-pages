@@ -32,6 +32,24 @@
           "label": "Herbst"
         }
       ]
+    },
+    "halloween": {
+      "namespace": "topics",
+      "heading": "Kostenlose Halloween-Ausmalbilder zum Ausdrucken",
+      "intro": "Halloween-Ausmalbilder für Kinder: Entdecke freundliche Geister, grinsende Kürbislaternen, Fledermäuse, kleine Hexen und Vampire – spannend, aber nicht zu gruselig. Wähle ein Motiv aus, öffne die Vorschau und drucke die Malvorlage kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/jahreszeiten",
+          "label": "Jahreszeiten & Feste"
+        },
+        {
+          "label": "Halloween"
+        }
+      ]
     }
   }
 }

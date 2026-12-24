@@ -43,7 +43,7 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
             "assets/muttertag-topic-hero.webp",
             "assets/sommer-topic-hero.webp",
             "assets/halloween-topic-hero.webp",
-            "fahrzeuge.html", "herbst.html",
+            "fahrzeuge.html", "herbst.html", "halloween.html",
         ):
             target = root / path
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -90,7 +90,7 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
             self.assertIn("Object.prototype.hasOwnProperty.call", js)
             self.assertNotIn("fetch(", js)
             self.assertEqual(
-                set(build_pages(root)), {"fahrzeuge.html", "herbst.html"}
+                set(build_pages(root)), {"fahrzeuge.html", "herbst.html", "halloween.html"}
             )
             for name, output in build_pages(root).items():
                 self.assertEqual(
@@ -189,6 +189,7 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
         self.assertEqual(actual["topics"]["muttertag"]["approval_ref"], "coloring-pages#655")
         self.assertEqual(actual["topics"]["sommer"]["approval_ref"], "coloring-pages#657")
         self.assertEqual(actual["topics"]["halloween"]["approval_ref"], "coloring-pages#705")
+        self.assertTrue((ROOT / "halloween.html").exists())
         self.assertFalse((ROOT / "advent.html").exists())
         self.assertFalse((ROOT / "obst.html").exists())
         self.assertFalse((ROOT / "gemuese.html").exists())
@@ -197,7 +198,6 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
         self.assertFalse((ROOT / "ostern.html").exists())
         self.assertFalse((ROOT / "muttertag.html").exists())
         self.assertFalse((ROOT / "sommer.html").exists())
-        self.assertFalse((ROOT / "halloween.html").exists())
         self.assertNotIn("tanzen", actual["categories"])
 
 

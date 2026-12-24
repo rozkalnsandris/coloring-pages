@@ -62,6 +62,9 @@ class HerbstLandingTests(unittest.TestCase):
         self.assertNotIn('topic=herbst#neu', index)
         helper = read("js/category-topic-discovery.js")
         self.assertIn('herbst: "/herbst"', helper)
+        self.assertIn('halloween: "/halloween"', helper)
+        self.assertIn('<a href="/halloween"><span class="category-subtopic-icon" aria-hidden="true">🎃</span><span class="category-subtopic-label">Halloween</span></a>', index)
+        self.assertIn('data-static-topic="halloween"', index)
         self.assertIn('index.html?topic=', helper)
         for topic in ("winter", "sommer", "dinosaurier", "sport", "weihnachten"):
             self.assertNotIn(f"topic={topic}#neu", index)
@@ -70,7 +73,8 @@ class HerbstLandingTests(unittest.TestCase):
         docker = read("Dockerfile")
         nginx = read("deploy/nginx.conf")
         self.assertIn("herbst.html", docker)
-        self.assertIn("essen-natur|herbst)$", nginx)
+        self.assertIn("halloween.html", docker)
+        self.assertIn("essen-natur|herbst|halloween)$", nginx)
         self.assertNotIn("dinosaurier.html", docker)
         self.assertNotIn("weihnachten.html", docker)
 
@@ -79,8 +83,10 @@ class HerbstLandingTests(unittest.TestCase):
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         urls = [loc.text for loc in root.findall("sm:url/sm:loc", ns)]
         self.assertEqual(urls.count(f"{ORIGIN}/herbst"), 1)
+        self.assertEqual(urls.count(f"{ORIGIN}/halloween"), 1)
+        self.assertEqual(urls.count(f"{ORIGIN}/en/halloween"), 1)
         generator = read("tools/coloring-pages-sitemap")
-        self.assertIn('PILOT_TOPIC_ROUTES = ("herbst",)', generator)
+        self.assertIn('PILOT_TOPIC_ROUTES = ("herbst", "halloween")', generator)
         self.assertNotIn("topics.json", generator)
 
 if __name__ == "__main__":

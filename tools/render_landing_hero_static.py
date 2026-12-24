@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the two source-visible static Hero image fragments from approved art.
+"""Generate the source-visible static Hero image fragments from approved art.
 
 This is not a route generator. The reviewed HTML owns editorial copy, SEO,
 breadcrumbs and gallery content. The validated source manifest owns art (#584).
@@ -20,6 +20,8 @@ TARGETS = (
     ("categories", "fahrzeuge", "fahrzeuge.html",
      '        <div class="page-hero-art">\n'),
     ("topics", "herbst", "herbst.html",
+     '        <div class="topic-landing-art page-hero-art" data-topic-landing-art>\n'),
+    ("topics", "halloween", "halloween.html",
      '        <div class="topic-landing-art page-hero-art" data-topic-landing-art>\n'),
 )
 
@@ -64,18 +66,18 @@ def render_page(markup: str, namespace: str, slug: str,
 
 
 def build_pages(root: Path = ROOT) -> dict[str, str]:
-    """Validate complete reviewed metadata and both existing static pages."""
+    """Validate complete reviewed metadata and all existing static pages."""
     root = Path(root)
     data = validate_manifest_text(
         (root / "metadata/landing-hero.v1.json").read_text(encoding="utf-8"),
         root,
     )
-    if set(data["categories"]) != {"fahrzeuge"} or "herbst" not in data["topics"]:
+    if set(data["categories"]) != {"fahrzeuge"} or not {"herbst", "halloween"} <= set(data["topics"]):
         raise ManifestValidationError("missing approved indexed Hero records")
     # Other source-approved Topics may be browse-only. This generator must
     # never infer or create their indexable HTML routes.
     for slug in data["topics"]:
-        if slug == "herbst":
+        if slug in ("herbst", "halloween"):
             continue
         page = root / (slug + ".html")
         if page.exists() or page.is_symlink():

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render two reviewed initial-HTML Hero sections, without generating routes (#590).
+"""Render reviewed initial-HTML Hero sections, without generating routes (#590).
 
 Editorial H1/intro/ancestors are source-reviewed separately from approved art.
 Only the two existing indexed pages are in scope. All other page HTML is kept.
@@ -45,6 +45,20 @@ ROUTES = {
         "nav_indent": "          ",
         "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
     },
+    "halloween": {
+        "namespace": "topics",
+        "ancestors": (("/", "Startseite"), ("/jahreszeiten", "Jahreszeiten & Feste")),
+        "final": "Halloween",
+        "section": ("category-hero topic-landing-hero topic-landing-hero--static "
+                    "topic-landing-hero--with-art page-hero page-hero--static "
+                    "page-hero--with-art"),
+        "grid": "container topic-landing-grid page-hero-grid",
+        "copy": "category-hero-copy topic-landing-copy page-hero-copy",
+        "nav": ("breadcrumbs category-breadcrumbs topic-landing-breadcrumbs "
+                "page-hero-breadcrumbs"),
+        "nav_indent": "          ",
+        "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
+    }
 }
 
 
