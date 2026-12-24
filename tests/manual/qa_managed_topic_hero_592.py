@@ -187,6 +187,22 @@ CATALOG = [
 ]
 
 
+def art_overlaps_title(page) -> bool:
+    # Measure both rects in one evaluate: two bounding_box() calls can run
+    # at different scroll offsets while a smooth scrollIntoView animation
+    # from the topic change is still settling, which fakes an overlap.
+    return page.evaluate(
+        """() => {
+          const title = document.querySelector('[data-focused-topic-title]');
+          const art = document.querySelector('[data-focused-topic-art] img');
+          if (!title || !art) return true;
+          const t = title.getBoundingClientRect();
+          const a = art.getBoundingClientRect();
+          return a.y < t.y + t.height - 1;
+        }"""
+    )
+
+
 def topic_control(page):
     button = page.locator("[data-topic-picker-button]")
     if button.count() and button.is_visible():
@@ -268,9 +284,7 @@ def assert_reviewed_herbst(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art = image.bounding_box()
-        if not title or not art or art["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px art overlaps mobile H1")
     assert_layout(page, width, "herbst")
 
@@ -309,9 +323,7 @@ def assert_reviewed_bauernhof(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Bauernhof art overlaps mobile heading")
     assert_layout(page, width, "bauernhof")
 
@@ -350,9 +362,7 @@ def assert_reviewed_weihnachten(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Weihnachten art overlaps mobile heading")
     assert_layout(page, width, "weihnachten")
 
@@ -391,9 +401,7 @@ def assert_reviewed_dinosaurier(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Dinosaurier art overlaps mobile heading")
     assert_layout(page, width, "dinosaurier")
 
@@ -432,9 +440,7 @@ def assert_reviewed_weltraum(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Weltraum art overlaps mobile heading")
     assert_layout(page, width, "weltraum")
 
@@ -473,9 +479,7 @@ def assert_reviewed_blumen(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Blumen art overlaps mobile heading")
     assert_layout(page, width, "blumen")
 
@@ -514,9 +518,7 @@ def assert_reviewed_meerestiere(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Meerestiere art overlaps mobile heading")
     assert_layout(page, width, "meerestiere")
 
@@ -555,9 +557,7 @@ def assert_reviewed_sport(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Sport art overlaps mobile heading")
     assert_layout(page, width, "sport")
 
@@ -596,9 +596,7 @@ def assert_reviewed_einhoerner(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Einhörner art overlaps mobile heading")
     assert_layout(page, width, "einhoerner")
 
@@ -637,9 +635,7 @@ def assert_reviewed_winter(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Winter art overlaps mobile heading")
     assert_layout(page, width, "winter")
 
@@ -678,9 +674,7 @@ def assert_reviewed_advent(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Advent art overlaps mobile heading")
     assert_layout(page, width, "advent")
 
@@ -719,9 +713,7 @@ def assert_reviewed_obst(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Obst art overlaps mobile heading")
     assert_layout(page, width, "obst")
 
@@ -760,9 +752,7 @@ def assert_reviewed_gemuese(page, width: int) -> None:
         "[data-focused-topic-art] img", width,
     )
     if width <= 720:
-        title = page.locator("[data-focused-topic-title]").bounding_box()
-        art_box = image.bounding_box()
-        if not title or not art_box or art_box["y"] < title["y"] + title["height"] - 1:
+        if art_overlaps_title(page):
             raise AssertionError(f"{width}px Gemüse art overlaps mobile heading")
     assert_layout(page, width, "gemuese")
 
