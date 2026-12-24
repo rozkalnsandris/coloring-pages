@@ -52,7 +52,7 @@ const topicPickerParts = (() => {
   close.className = "topic-picker-close";
   close.dataset.topicPickerClose = "";
   close.setAttribute("aria-label", "Schließen");
-  close.textContent = "✕";
+  close.textContent = "✕ Schließen";
   head.append(title, close);
   const searchLabel = document.createElement("label");
   searchLabel.className = "topic-picker-search-label";
@@ -65,12 +65,25 @@ const topicPickerParts = (() => {
   search.dataset.topicPickerSearch = "";
   search.placeholder = "Thema suchen...";
   search.autocomplete = "off";
-  searchLabel.append(searchText, search);
+  const searchWrap = document.createElement("span");
+  searchWrap.className = "topic-picker-search-wrap";
+  const searchIcon = document.createElement("span");
+  searchIcon.className = "topic-picker-search-icon";
+  searchIcon.setAttribute("aria-hidden", "true");
+  searchIcon.textContent = "🔍";
+  searchWrap.append(searchIcon, search);
+  searchLabel.append(searchText, searchWrap);
   const groups = document.createElement("div");
   groups.className = "topic-picker-groups";
   groups.dataset.topicPickerGroups = "";
   panel.append(head, searchLabel, groups);
-  topicField.append(button, panel);
+  topicField.append(button);
+  const fieldsWrap = topicField.closest(".metadata-filters");
+  if (fieldsWrap && fieldsWrap.parentElement?.classList.contains("gallery-filter-panel")) {
+    fieldsWrap.after(panel);
+  } else {
+    topicField.append(panel);
+  }
   return { button, label, panel, search, groups, close };
 })();
 const topicPickerButton = topicPickerParts.button || null;
@@ -714,10 +727,18 @@ function enhanceCategoryTopicLists() {
   categoryBrowser.querySelectorAll(".category-subtopics").forEach((list) => {
     const items = [...list.children];
     const topicItems = items.filter((item) => categoryTopicItemId(item));
+    const alleItem = items.find((item) =>
+      item.querySelector("a .category-subtopic-label")?.textContent.trim().startsWith("Alle "));
+    if (alleItem) alleItem.classList.add("category-subtopic-alle-item");
+    const hiddenPopular = [];
     for (const item of topicItems) {
       const topicId = categoryTopicItemId(item);
       const total = counts.get(topicId) || 0;
-      if (popularIds.has(topicId) || total === 0) item.hidden = true;
+      if (popularIds.has(topicId)) {
+        item.hidden = true;
+        const label = item.querySelector("a .category-subtopic-label")?.textContent.trim();
+        if (label) hiddenPopular.push(label);
+      } else if (total === 0) item.hidden = true;
       const link = item.querySelector("a");
       if (link && !link.querySelector(".category-subtopic-count")) {
         const badge = document.createElement("span");
@@ -730,6 +751,17 @@ function enhanceCategoryTopicLists() {
       (counts.get(categoryTopicItemId(b)) || 0) - (counts.get(categoryTopicItemId(a)) || 0));
     let cursor = 0;
     list.replaceChildren(...items.map((item) => (topicItems.includes(item) ? sorted[cursor++] : item)));
+    if (hiddenPopular.length) {
+      const names = hiddenPopular.length > 1
+        ? hiddenPopular.slice(0, -1).join(", ") + " und " + hiddenPopular[hiddenPopular.length - 1]
+        : hiddenPopular[0];
+      const note = document.createElement("li");
+      note.className = "category-panel-note";
+      note.textContent = "Sortiert nach Anzahl. " + names + (hiddenPopular.length > 1
+        ? " stehen oben bei den beliebten Themen — jedes Thema erscheint nur einmal."
+        : " steht oben bei den beliebten Themen — jedes Thema erscheint nur einmal.");
+      list.append(note);
+    }
   });
 }
 
@@ -739,6 +771,14 @@ function topicPickerRow(topic, counts) {
   row.className = "topic-picker-row";
   row.dataset.topicPickerValue = topic ? topic.id : "";
   if ((topic ? topic.id : "") === activeTopic) row.classList.add("is-active");
+  if (!topic) row.classList.add("topic-picker-row-all");
+  if (topic?.icon) {
+    const icon = document.createElement("span");
+    icon.className = "topic-picker-row-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = topic.icon;
+    row.append(icon);
+  }
   const label = document.createElement("span");
   label.className = "topic-picker-row-label";
   label.textContent = topic ? topic.label : "Alle Themen";
@@ -780,8 +820,8 @@ function renderTopicPicker() {
     .sort(byLabel);
   const sections = [
     topicPickerRow(null, counts),
-    topicPickerSection("Beliebt", popularTopics, counts),
-    topicPickerSection("Jahreszeiten & Feste", seasonal, counts),
+    topicPickerSection("⭐ Beliebt", popularTopics, counts),
+    topicPickerSection("🍂 Jahreszeiten & Feste", seasonal, counts),
     topicPickerSection("Alle Themen A–Z", evergreen, counts),
   ].filter(Boolean);
   topicPickerGroups.replaceChildren(...sections);
