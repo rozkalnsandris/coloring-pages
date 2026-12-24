@@ -557,7 +557,9 @@
 .topic-picker-row-count { margin-left: auto; font-size: 12px; font-weight: 800; color: var(--muted); }
 
 /* Equal-height cards in the homepage galleries: fixed two-line titles,
-   a reserved badge row and the basket action pinned to the bottom. */
+   the badge row pinned to the bottom above the basket action, so a card
+   whose badges wrap to two lines (e.g. an extra page-count badge) stays
+   aligned with its neighbours instead of pushing its content down. */
 .gallery { align-items: stretch; }
 .coloring-card { height: 100%; }
 .coloring-card h3 {
@@ -567,5 +569,5 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.coloring-card .badges { min-height: 24px; }
-.coloring-card .basket-toggle { margin-top: auto; }
+.coloring-card .badges { min-height: 24px; margin-top: auto; }
+.coloring-card .basket-toggle { margin-top: 10px; }

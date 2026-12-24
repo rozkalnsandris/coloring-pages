@@ -146,6 +146,7 @@ let categoriesExpanded = window.location.hash === "#kategorien";
 let categoryRegistry = [];
 let topicRegistry = [];
 let catalogEntries = null;
+let discoveryPickIds = new Set();
 let visibleLimit = CATALOG_PAGE_SIZE;
 let catalogIssueText = "";
 
@@ -1029,7 +1030,13 @@ function matchesFilters(titleValue, categoryValues, topicValues = [], ageValue =
 function renderCatalog() {
   if (!gallery || !Array.isArray(catalogEntries)) return;
 
-  const matches = catalogEntries.filter((entry) => matchesFilters(entry.title, entryCategoryIds(entry), entryTopicIds(entry), entry.age, entry.difficulty));
+  const filtered = catalogEntries.filter((entry) => matchesFilters(entry.title, entryCategoryIds(entry), entryTopicIds(entry), entry.age, entry.difficulty));
+  // The discovery picks above the gallery already show these entries; do not
+  // repeat them at the top of the unfiltered gallery. With any active filter
+  // the picks section is hidden, so the gallery then lists every match.
+  const matches = !hasActiveCatalogFilters() && discoveryPickIds.size
+    ? filtered.filter((entry) => !discoveryPickIds.has(entry.id))
+    : filtered;
   const visibleEntries = matches.slice(0, visibleLimit);
   const fragment = document.createDocumentFragment();
 
@@ -1059,6 +1066,7 @@ function updateDiscoveryPicksVisibility() {
 function renderDiscoveryPicks(entries) {
   if (!discoveryPicksRoot || !discoveryPicksGallery) return;
   const picks = globalThis.AusmalDiscoveryPicks?.choose(entries, 4) || [];
+  discoveryPickIds = new Set(picks.map((entry) => entry.id));
   discoveryPicksGallery.replaceChildren(...picks.map((entry) => createCatalogCard(entry)));
   updateDiscoveryPicksVisibility();
 }
@@ -1102,13 +1110,19 @@ function formatMetric(value) {
 }
 function createMetricRow(stats) {
   const row=document.createElement("div"); row.className="card-metrics";
-  const likes=document.createElement("span");
-  likes.setAttribute("aria-label",`${Number(stats?.like_count||0)} Likes`);
-  likes.textContent=`♥ ${formatMetric(stats?.like_count)}`;
   const prints=document.createElement("span");
   prints.setAttribute("aria-label",`${Number(stats?.print_count||0)} Druckaktionen`);
   prints.textContent=`🖨 ${formatMetric(stats?.print_count)}`;
-  row.append(likes,prints); return row;
+  row.append(prints);
+  // Almost every page has zero likes; a "♥ 0" on every ranking card is noise.
+  // Show the like count only when a page actually has likes.
+  if (Number(stats?.like_count) > 0) {
+    const likes=document.createElement("span");
+    likes.setAttribute("aria-label",`${Number(stats.like_count)} Likes`);
+    likes.textContent=`♥ ${formatMetric(stats.like_count)}`;
+    row.prepend(likes);
+  }
+  return row;
 }
 function detailHref(pageId) {
   const params = new URLSearchParams({id:String(pageId)});
@@ -1302,14 +1316,19 @@ async function hydrateCatalog() {
     renderTopicOptions();
     syncFocusedTopicView();
 
-    const entries = catalog.filter((entry) => entry && entry.id && entry.title && entry.thumb);
+    const seenEntryIds = new Set();
+    const entries = catalog.filter((entry) => {
+      if (!entry || !entry.id || !entry.title || !entry.thumb || seenEntryIds.has(entry.id)) return false;
+      seenEntryIds.add(entry.id);
+      return true;
+    });
     catalogIssueText = entries.length ? "" : "Zurzeit sind keine Malvorlagen verfügbar.";
     catalogEntries = entries;
     updateSurpriseButton(entries.length ? "" : "Zurzeit sind keine Malvorlagen für die Zufallsauswahl verfügbar.");
     visibleLimit = CATALOG_PAGE_SIZE;
     updateCatalogCounts(catalogEntries);
-    renderCatalog();
     renderDiscoveryPicks(catalogEntries);
+    renderCatalog();
     try {
       // Editorial feature is optional; never interrupt browse/preview/print.
       window.AusmalWeekly?.render(catalogEntries);
@@ -1326,8 +1345,8 @@ async function hydrateCatalog() {
     updateSurpriseButton("Die Zufallsauswahl ist gerade nicht verfügbar.");
     visibleLimit = CATALOG_PAGE_SIZE;
     updateCatalogCounts(catalogEntries);
-    renderCatalog();
     renderDiscoveryPicks(catalogEntries);
+    renderCatalog();
     rankingsUnavailable();
   }
 }
