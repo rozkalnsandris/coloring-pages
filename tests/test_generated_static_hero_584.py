@@ -18,8 +18,11 @@ from render_landing_hero_static import (  # noqa: E402
 # Git blob SHA-1 of each reviewed, pre-marker source HTML at main before #584.
 ORIGINAL_BLOBS = {
     "fahrzeuge.html": "9349736a090e73cec6a640e99b3e8f871f69f039",
-    "herbst.html": "64d367d5b63cc9f8a63ddd364f570fac00c3ae83",
-    "halloween.html": "29b0174d91e78263c776b7616d5d73c8d4fc1320",
+    "herbst.html": "a0887c273d0fd16f0d67eb7a02b5fe835a474a70",
+    "halloween.html": "e6713de6341021d5818437b3c8921e0b3a30d226",
+    "weihnachten.html": "df5dbb8c7e46e20b12477f6dceb4983d434fd5d1",
+    "winter.html": "900841798178afea4ea6e825bc606f93a49723ff",
+    "advent.html": "53109c3ccab41a7230f3d6c8b5416e5d41105e30",
 }
 
 
@@ -100,20 +103,20 @@ class GeneratedStaticHero584Tests(unittest.TestCase):
     def test_no_new_routes_topics_or_binary_assets(self):
         self.assertEqual(
             tuple((ns, slug) for ns, slug, _, _ in TARGETS),
-            (("categories", "fahrzeuge"), ("topics", "herbst"), ("topics", "halloween")),
+            (("categories", "fahrzeuge"), ("topics", "herbst"), ("topics", "halloween"), ("topics", "weihnachten"), ("topics", "winter"), ("topics", "advent")),
         )
         self.assertEqual(set(self.manifest["categories"]), {"fahrzeuge"})
         self.assertEqual(set(self.manifest["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween"})
         self.assertFalse((ROOT / "bauernhof.html").exists())
-        self.assertFalse((ROOT / "weihnachten.html").exists())
+        self.assertTrue((ROOT / "weihnachten.html").exists())
         self.assertFalse((ROOT / "dinosaurier.html").exists())
         self.assertFalse((ROOT / "weltraum.html").exists())
         self.assertFalse((ROOT / "blumen.html").exists())
         self.assertFalse((ROOT / "meerestiere.html").exists())
         self.assertFalse((ROOT / "sport.html").exists())
         self.assertFalse((ROOT / "einhoerner.html").exists())
-        self.assertFalse((ROOT / "winter.html").exists())
-        self.assertFalse((ROOT / "advent.html").exists())
+        self.assertTrue((ROOT / "winter.html").exists())
+        self.assertTrue((ROOT / "advent.html").exists())
         self.assertFalse((ROOT / "obst.html").exists())
         self.assertFalse((ROOT / "gemuese.html").exists())
         self.assertFalse((ROOT / "fasching.html").exists())

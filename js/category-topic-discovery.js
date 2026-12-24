@@ -7,6 +7,9 @@
   const TOPIC_ROUTE_OVERRIDES = Object.freeze({
     herbst: "/herbst",
     halloween: "/halloween",
+    weihnachten: "/weihnachten",
+    winter: "/winter",
+    advent: "/advent",
   });
 
   function fail(message) {

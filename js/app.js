@@ -631,6 +631,9 @@ function selectTopic(topicId, { toggle = true, moveFocus = true } = {}) {
 const TOPIC_LANDING_ROUTES = Object.freeze({
   herbst: "/herbst",
   halloween: "/halloween",
+  weihnachten: "/weihnachten",
+  winter: "/winter",
+  advent: "/advent",
 });
 
 function renderTopicOptions() {
@@ -655,7 +658,7 @@ function renderTopicOptions() {
     hint.id = "topic-nav-hint";
     hint.dataset.topicNavHint = "";
     hint.className = "metadata-filter-hint";
-    hint.textContent = "Herbst und Halloween öffnen eigene Themenseiten.";
+    hint.textContent = "Viele Themen öffnen eigene Themenseiten.";
     topicField.append(hint);
   } else if (!hasLandingTopic) {
     hint?.remove();

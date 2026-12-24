@@ -50,6 +50,60 @@
           "label": "Halloween"
         }
       ]
+    },
+    "weihnachten": {
+      "namespace": "topics",
+      "heading": "Kostenlose Weihnachten-Ausmalbilder zum Ausdrucken",
+      "intro": "Weihnachten-Ausmalbilder für Kinder: Entdecke den Weihnachtsmann, geschmückte Christbäume, Lebkuchenhäuser, Rentiere und viele weitere festliche Motive. Ob als Zeitvertreib im Advent, als selbst gemachte Weihnachtskarte oder als Dekoration fürs Fenster – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/jahreszeiten",
+          "label": "Jahreszeiten & Feste"
+        },
+        {
+          "label": "Weihnachten"
+        }
+      ]
+    },
+    "winter": {
+      "namespace": "topics",
+      "heading": "Kostenlose Winter-Ausmalbilder zum Ausdrucken",
+      "intro": "Winter-Ausmalbilder für Kinder: Entdecke fröhliche Schneemänner, glitzernde Eiskristalle, ein Iglu unter dem Nordlicht und Tiere im Schnee. Wenn es draußen kalt ist, wird es drinnen kreativ – wähle ein Motiv aus, öffne die Vorschau und drucke die Malvorlage kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/jahreszeiten",
+          "label": "Jahreszeiten & Feste"
+        },
+        {
+          "label": "Winter"
+        }
+      ]
+    },
+    "advent": {
+      "namespace": "topics",
+      "heading": "Kostenlose Advent-Ausmalbilder zum Ausdrucken",
+      "intro": "Advent-Ausmalbilder für Kinder: Entdecke einen Adventskranz mit vier Kerzen, einen Adventskalender mit vielen Türchen und ein Kind mit Adventskerze. Die kurzen Tage bis Weihnachten werden mit jedem ausgemalten Bild bunter – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/jahreszeiten",
+          "label": "Jahreszeiten & Feste"
+        },
+        {
+          "label": "Advent"
+        }
+      ]
     }
   }
 }

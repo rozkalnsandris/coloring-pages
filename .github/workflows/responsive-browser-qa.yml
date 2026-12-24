@@ -40,6 +40,9 @@ on:
       - essen-natur.html
       - herbst.html
       - halloween.html
+      - weihnachten.html
+      - winter.html
+      - advent.html
       - css/**
       - js/category-mobile-rows.js
       - js/print-basket-ui.mjs

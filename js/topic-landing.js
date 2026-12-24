@@ -17,6 +17,9 @@ const DIFFICULTY_LABELS = { easy: "Einfach", normal: "Mittel", detailed: "Detail
 const TOPIC_LANDING_ROUTES = Object.freeze({
   herbst: "/herbst",
   halloween: "/halloween",
+  weihnachten: "/weihnachten",
+  winter: "/winter",
+  advent: "/advent",
 });
 
 function entryTopicIds(entry) {

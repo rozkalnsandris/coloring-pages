@@ -1116,12 +1116,10 @@ def case(browser, origin: str, width: int) -> None:
         assert_reviewed_blumen(page, width)
         choose_topic(page, "meerestiere")
         assert_reviewed_meerestiere(page, width)
-        choose_topic(page, "weihnachten")
-        assert_reviewed_weihnachten(page, width)
+        # Selecting Weihnachten navigates to the separate canonical
+        # /weihnachten route (#709); it has its own case below.
         # Selecting Herbst navigates to the separate canonical /herbst route.
         # Test the managed browse Hero using same-document history instead.
-        page.go_back()
-        assert_reviewed_meerestiere(page, width)
         page.go_back()
         assert_reviewed_blumen(page, width)
         page.go_back()
@@ -1142,8 +1140,6 @@ def case(browser, origin: str, width: int) -> None:
         assert_reviewed_blumen(page, width)
         page.go_forward()
         assert_reviewed_meerestiere(page, width)
-        page.go_forward()
-        assert_reviewed_weihnachten(page, width)
         choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
         if "topic=tanzen" not in page.url or "campaign=hero-qa" not in page.url:
@@ -1155,8 +1151,6 @@ def case(browser, origin: str, width: int) -> None:
         page.go_back()
         assert_label_only(page, width, "tanzen", "Tanzen")
         page.go_back()
-        assert_reviewed_weihnachten(page, width)
-        page.go_back()
         assert_reviewed_meerestiere(page, width)
         page.go_back()
         assert_reviewed_blumen(page, width)
@@ -1178,8 +1172,6 @@ def case(browser, origin: str, width: int) -> None:
         assert_reviewed_blumen(page, width)
         page.go_forward()
         assert_reviewed_meerestiere(page, width)
-        page.go_forward()
-        assert_reviewed_weihnachten(page, width)
         page.go_forward()
         assert_label_only(page, width, "tanzen", "Tanzen")
 
@@ -1333,6 +1325,82 @@ def einhoerner_case(browser, origin: str, width: int) -> None:
         print(f"Einhörner Topic Hero {width}px: approved/history/fallback PASS")
     finally:
         page.close()
+
+def weihnachten_case(browser, origin: str, width: int) -> None:
+    """#709: verified Weihnachten art, browsing and Back/Forward transitions."""
+    page = browser.new_page(viewport={"width": width, "height": 1000})
+    try:
+        for suffix, payload in (
+            ("catalog.json", CATALOG),
+            ("categories.json", CATEGORIES_FIXTURE),
+            ("topics.json", TOPICS),
+        ):
+            page.route("**/" + suffix, lambda route, _request, data=payload: route.fulfill(
+                status=200, content_type="application/json",
+                body=json.dumps(data, ensure_ascii=False),
+            ))
+        page.goto(origin + "/index.html?topic=weihnachten&campaign=hero-qa",
+                  wait_until="domcontentloaded")
+        assert_reviewed_weihnachten(page, width)
+        chooser = page.locator("[data-filter-topic]")
+        label = page.locator('label[for="filter-topic"]')
+        if (not label.is_visible() or label.inner_text().strip() != "Thema"
+                or chooser.evaluate("el => el.tagName") != "SELECT"):
+            raise AssertionError(f"{width}px Weihnachten native Thema selector missing")
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
+            raise AssertionError(f"{width}px Weihnachten keyboard focus missing")
+        choose_topic(page, "tanzen")
+        assert_label_only(page, width, "tanzen", "Tanzen")
+        page.go_back()
+        assert_reviewed_weihnachten(page, width)
+        page.go_forward()
+        assert_label_only(page, width, "tanzen", "Tanzen")
+        choose_topic(page, "meerestiere")
+        assert_reviewed_meerestiere(page, width)
+        page.go_back()
+        assert_label_only(page, width, "tanzen", "Tanzen")
+        page.go_back()
+        assert_reviewed_weihnachten(page, width)
+        choose_topic(page, "")
+        if (page.locator("[data-focused-topic-art] img").count()
+                or page.locator("[data-focused-topic-hero]").is_visible()
+                or not page.locator("#hero").is_visible()):
+            raise AssertionError(f"{width}px Weihnachten art leaked into unfiltered home")
+        page.goto(origin + "/index.html?topic=unknown-weihnachten",
+                  wait_until="domcontentloaded")
+        page.wait_for_function(
+            "() => document.querySelector('[data-filter-topic]')?.disabled === false"
+        )
+        if (page.locator("[data-focused-topic-art] img").count()
+                or page.locator("[data-focused-topic-hero]").is_visible()
+                or not page.locator("#hero").is_visible()):
+            raise AssertionError(f"{width}px invalid Weihnachten topic fabricated a Hero")
+        # Source-approved art cannot register a Topic absent from runtime.
+        page.unroute("**/topics.json")
+        no_weihnachten = dict(TOPICS)
+        no_weihnachten["topics"] = [
+            item for item in TOPICS["topics"] if item["id"] != "weihnachten"
+        ]
+        page.route("**/topics.json", lambda route, _request: route.fulfill(
+            status=200, content_type="application/json",
+            body=json.dumps(no_weihnachten, ensure_ascii=False),
+        ))
+        page.goto(origin + "/index.html?topic=weihnachten",
+                  wait_until="domcontentloaded")
+        page.wait_for_function(
+            "() => document.querySelector('[data-filter-topic]')?.disabled === false"
+        )
+        if (page.locator("[data-focused-topic-art] img").count()
+                or page.locator("[data-focused-topic-hero]").is_visible()
+                or not page.locator("#hero").is_visible()
+                or page.locator("[data-filter-topic]").input_value()):
+            raise AssertionError(f"{width}px unregistered Weihnachten Topic created art")
+        print(f"Weihnachten Topic Hero {width}px: approved/history/fallback PASS")
+    finally:
+        page.close()
+
 
 def winter_case(browser, origin: str, width: int) -> None:
     """#617: verified Winter art, browsing and Back/Forward transitions."""
@@ -2314,6 +2382,8 @@ def main() -> None:
                 sport_case(browser, origin, width)
             for width in (320, 390, 412, 768, 1440):
                 einhoerner_case(browser, origin, width)
+            for width in (320, 390, 412, 768, 1440):
+                weihnachten_case(browser, origin, width)
             for width in (320, 390, 412, 768, 1440):
                 winter_case(browser, origin, width)
             for width in (320, 390, 412, 768, 1440):
