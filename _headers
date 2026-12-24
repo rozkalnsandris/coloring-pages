@@ -1,0 +1,37 @@
+# Ausmalwiese Pages - cache rules
+#
+# HTML documents are the version manifest for every asset: each page
+# references its JS/CSS by content-hash URLs. A browser that keeps an
+# old HTML document therefore keeps executing the old asset chain (this
+# is how the pre-#717 EN basket module survived the #717/#719 deploys in
+# real browsers: the zone served HTML with a 4-hour browser TTL). HTML
+# must revalidate on every navigation; the content-hash asset rules
+# below keep their long immutable lifetimes. More specific path rules
+# win over this catch-all for their own Cache-Control.
+/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/media/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*
+  Cache-Control: public, max-age=86400
+/css/*
+  Cache-Control: public, max-age=604800
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/en/css/*
+  Cache-Control: public, max-age=604800
+/en/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/catalog.json
+  Cache-Control: public, max-age=0, must-revalidate
+/topics.json
+  Cache-Control: public, max-age=0, must-revalidate
+/categories.json
+  Cache-Control: public, max-age=0, must-revalidate
+/category-topics.json
+  Cache-Control: public, max-age=0, must-revalidate
+/sitemap.xml
+  Cache-Control: public, max-age=3600

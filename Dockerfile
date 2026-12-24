@@ -32,7 +32,7 @@ COPY index.html detail.html print.html /usr/share/nginx/html/
 COPY tiere.html fahrzeuge.html alphabet.html lernen.html figuren.html jahreszeiten.html essen-natur.html herbst.html halloween.html weihnachten.html winter.html advent.html sommer.html fruehling.html ostern.html blumen.html sport.html einhoerner.html dinosaurier.html bauernhof.html obst.html gemuese.html meerestiere.html weltraum.html /usr/share/nginx/html/
 COPY stats.html traffic.html kita.html kalender.html impressum.html datenschutz.html /usr/share/nginx/html/
 COPY kita-herbst.html /usr/share/nginx/html/
-COPY robots.txt sitemap.xml /usr/share/nginx/html/
+COPY robots.txt sitemap.xml _headers /usr/share/nginx/html/
 COPY google7e69cee667102729.html /usr/share/nginx/html/
 COPY css /usr/share/nginx/html/css
 COPY js /usr/share/nginx/html/js
