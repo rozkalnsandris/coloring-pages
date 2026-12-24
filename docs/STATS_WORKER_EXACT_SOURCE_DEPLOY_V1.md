@@ -18,6 +18,18 @@ The revised Worker digest below identifies source only, not an approved deployme
 
 Cookie/legacy compatibility and their historical data remain unchanged.
 
+## Overview 30-day window addition (homepage popular topics)
+
+This source candidate adds an optional `days` query parameter to
+`GET /api/stats/overview`: with `days` in the existing allowlist {7, 30},
+each page entry gains `window_prints` (prints summed from `daily_prints`
+over exactly that many UTC days, today included) and the response gains
+`print_window_days`. Without the parameter the response is byte-identical
+to before, so existing consumers (admin dashboards, traffic readers) are
+unaffected. It adds no migration, route or binding. The revised Worker
+digest in `deploy/stats-worker-exact-source-v2.json` identifies source
+only, not an approved deployment.
+
 ## Immutable source set
 
 Canonical repository: `rozkalnsandris/coloring-pages`.

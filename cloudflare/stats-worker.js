@@ -142,7 +142,12 @@ async function rankings(env, request) {
   ).bind(limit).all();
   return json({popular:popular.results||[],trending:trending.results||[],window_days:7});
 }
-async function overviewStats(env) {
+async function overviewStats(env, request) {
+  // Optional additive window: ?days=7|30 adds per-page window_prints summed
+  // from daily_prints over exactly that many UTC days (today included).
+  // Without a valid days parameter the response is unchanged.
+  const requestedWindow = Number(new URL(request.url).searchParams.get("days"));
+  const windowDays = ANALYTICS_RANGE_DAYS.has(requestedWindow) ? requestedWindow : 0;
   const totals = await env.DB.prepare(
     `SELECT COALESCE(SUM(p.print_count),0) AS print_count,
             COALESCE(SUM(p.like_count+COALESCE(a.like_count,0)),0) AS like_count,
@@ -181,6 +186,16 @@ async function overviewStats(env) {
       view_count: 0,
       recent_views: 0,
     });
+  }
+  if (windowDays) {
+    const windowPrints = await env.DB.prepare(
+      `SELECT page_id, SUM(print_count) AS window_prints
+       FROM daily_prints
+       WHERE day >= date('now', ?)
+       GROUP BY page_id`
+    ).bind("-" + String(windowDays - 1) + " days").all();
+    const byPage = new Map((windowPrints.results || []).map((row) => [String(row.page_id), Number(row.window_prints || 0)]));
+    for (const page of pageMap.values()) page.window_prints = byPage.get(page.page_id) || 0;
   }
   for (const row of views.results || []) {
     const pageId = String(row.page_id);
@@ -221,6 +236,7 @@ async function overviewStats(env) {
     },
     pages,
     window_days: 7,
+    ...(windowDays ? { print_window_days: windowDays } : {}),
   });
 }
 
@@ -715,7 +731,7 @@ export default {
     if (path.startsWith("/api/stats/like/")) return cookieLikeRoutes(env,request,path);
     if (request.method==="POST" && path==="/api/stats/print-aggregate") return recordAggregatePrint(env,request);
     if (request.method==="GET" && path==="/api/stats/rankings") return rankings(env,request);
-    if (request.method==="GET" && path==="/api/stats/overview") return overviewStats(env);
+    if (request.method==="GET" && path==="/api/stats/overview") return overviewStats(env,request);
     if (request.method==="GET" && path==="/api/stats/campaigns") return campaignStats(env,request);
     if (request.method==="GET" && path==="/api/stats/traffic") return trafficStats(env,request);
     if (request.method==="GET" && path==="/api/stats/page") return pageStats(env,request);

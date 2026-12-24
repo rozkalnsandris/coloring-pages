@@ -57,8 +57,11 @@
     return requestJson(`/rankings?limit=${safeLimit}`);
   }
 
-  async function getOverview() {
-    return requestJson("/overview");
+  async function getOverview(days) {
+    // Optional additive 7/30-day window; without a valid window the plain
+    // overview request (and its response) stays exactly as before.
+    const safeDays = [7, 30].includes(Number(days)) ? Number(days) : 0;
+    return safeDays ? requestJson(`/overview?days=${safeDays}`) : requestJson("/overview");
   }
 
   async function getTraffic(days = 7) {
