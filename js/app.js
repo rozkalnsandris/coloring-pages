@@ -720,11 +720,45 @@ function categoryTopicItemId(item) {
     item.querySelector("a[data-browse-topic]")?.dataset.browseTopic || "";
 }
 
+// The <details> whose panel currently displays the list, or null when the
+// list is not on screen. In mobile-rows mode the list lives in the shared
+// row panel, whose aria-labelledby points at the open card's summary.
+function openPanelOwner(list) {
+  const rowPanel = list.closest(".category-row-topics");
+  if (rowPanel) {
+    if (rowPanel.hidden) return null;
+    const summary = document.getElementById(rowPanel.getAttribute("aria-labelledby") || "");
+    return summary?.closest("details") || null;
+  }
+  const details = list.closest("details");
+  return details?.open ? details : null;
+}
+
 function enhanceCategoryTopicLists() {
   if (!categoryBrowser) return;
   const counts = topicCounts(catalogEntries);
   const popularIds = new Set(popularTopics.map((topic) => topic.id));
   categoryBrowser.querySelectorAll(".category-subtopics").forEach((list) => {
+    // A list the reader is looking at inside the open panel must not change
+    // under them when the catalogue/stats pass lands (counts appear, topics
+    // re-sort, strip topics leave, the note arrives): that late reshuffle is
+    // the visible jerk on open. Enhance that one list when its panel
+    // closes instead; closed lists enhance immediately as before.
+    const owner = openPanelOwner(list);
+    if (owner) {
+      owner.addEventListener("toggle", () => {
+        if (!owner.open) enhanceCategoryTopicList(list, counts, popularIds);
+      }, { once: true });
+      return;
+    }
+    enhanceCategoryTopicList(list, counts, popularIds);
+  });
+}
+
+function enhanceCategoryTopicList(list, counts, popularIds) {
+  if (list.dataset.topicEnhanced) return;
+  list.dataset.topicEnhanced = "1";
+  {
     const items = [...list.children];
     const topicItems = items.filter((item) => categoryTopicItemId(item));
     const alleItem = items.find((item) =>
@@ -762,7 +796,7 @@ function enhanceCategoryTopicLists() {
         : " steht oben bei den beliebten Themen — jedes Thema erscheint nur einmal.");
       list.append(note);
     }
-  });
+  }
 }
 
 function topicPickerRow(topic, counts) {

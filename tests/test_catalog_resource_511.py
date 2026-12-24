@@ -38,6 +38,14 @@ class CatalogResource511Tests(unittest.TestCase):
         self.assertIn("catalogPromise,", self.app)
         self.assertIn('fetch("catalog.json", { cache: "no-store" })', self.app)
 
+    def test_open_panel_enhancement_is_deferred_until_close(self):
+        # The list inside the open panel must not be re-sorted/hidden/badged
+        # under the reader when the catalogue pass lands; it is enhanced on
+        # close instead (panel-jerk fix).
+        self.assertIn("function openPanelOwner(list)", self.app)
+        self.assertIn("if (!owner.open) enhanceCategoryTopicList(list, counts, popularIds);", self.app)
+        self.assertIn("function enhanceCategoryTopicList(list, counts, popularIds)", self.app)
+
     def test_detail_category_and_basket_keep_isolated_fetch_fallbacks(self):
         self.assertIn('fetch("catalog.json", { cache: "no-store" })', self.detail)
         self.assertIn('fetch("/catalog.json", { cache: "no-store" })', self.category)
