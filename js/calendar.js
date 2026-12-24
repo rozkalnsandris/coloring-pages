@@ -388,8 +388,8 @@ function renderMonth(month) {
 async function populateCalendar() {
   try {
     const [catalogResponse, topicsResponse] = await Promise.all([
-      fetch("catalog.json", { cache: "no-store" }),
-      fetch("/topics.json", { cache: "no-store" }).catch(() => null)
+      fetch("catalog.json"),
+      fetch("/topics.json").catch(() => null)
     ]);
     if (!catalogResponse.ok) throw new Error("catalog unavailable");
     const entries = await catalogResponse.json();

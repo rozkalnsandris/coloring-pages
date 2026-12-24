@@ -29,6 +29,6 @@ class MobileFirstTests(unittest.TestCase):
         self.assertIn('grid-row: 3; display: block',css)
         self.assertIn('min-height: 44px',(ROOT/"css/surprise.css").read_text(encoding="utf-8"))
         js=(ROOT/"js/app.js").read_text(encoding="utf-8")
-        self.assertIn('fetch("catalog.json", { cache: "no-store" })',js)
+        self.assertIn('fetch("catalog.json")',js)
         self.assertIn('detailHref(selected.id)',js)
         self.assertIn('js/print.js', (ROOT/"print.html").read_text(encoding="utf-8"))

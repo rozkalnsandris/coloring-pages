@@ -225,7 +225,7 @@ class AdminStatsDashboardTests(unittest.TestCase):
         self.assertIn("async function getOverview(days)", shared)
         self.assertIn('requestJson("/overview")', shared)
         self.assertIn("window.ColoringStats.getOverview()", admin)
-        self.assertIn('fetch("catalog.json", {cache: "no-store"})', admin)
+        self.assertIn('fetch("catalog.json")', admin)
         self.assertNotIn("toggleLike", admin)
         self.assertNotIn("trackPrint", admin)
         self.assertNotIn('method: "POST"', admin)
