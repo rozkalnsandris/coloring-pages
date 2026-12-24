@@ -30,12 +30,20 @@ def parse_rules():
     return rules
 
 
-def test_catch_all_documents_must_revalidate():
+def test_document_rules_must_revalidate():
     rules = parse_rules()
-    assert "/*" in rules, "missing catch-all rule for HTML documents"
-    cc = rules["/*"]["cache-control"]
-    assert "max-age=0" in cc or "no-cache" in cc, cc
-    assert "must-revalidate" in cc or "no-cache" in cc, cc
+    for pattern in ("/", "/en/", "/:page", "/en/:page", "/kita/herbst", "/en/kita/herbst"):
+        assert pattern in rules, f"missing document rule {pattern}"
+        cc = rules[pattern]["cache-control"]
+        assert "max-age=0" in cc or "no-cache" in cc, (pattern, cc)
+        assert "must-revalidate" in cc or "no-cache" in cc, (pattern, cc)
+
+
+def test_no_catch_all_rule():
+    # Pages merges Cache-Control from every matching rule; a /* rule
+    # would append a second max-age to the immutable asset rules.
+    rules = parse_rules()
+    assert "/*" not in rules
 
 
 def test_no_document_rule_allows_positive_browser_ttl():

@@ -6,9 +6,21 @@
 # is how the pre-#717 EN basket module survived the #717/#719 deploys in
 # real browsers: the zone served HTML with a 4-hour browser TTL). HTML
 # must revalidate on every navigation; the content-hash asset rules
-# below keep their long immutable lifetimes. More specific path rules
-# win over this catch-all for their own Cache-Control.
-/*
+# below keep their long immutable lifetimes. Pages merges the
+# Cache-Control values of ALL matching _headers rules, so there is
+# deliberately no /* catch-all here (it would pollute the asset rules
+# with a second max-age); documents are listed by shape instead.
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/en/
+  Cache-Control: public, max-age=0, must-revalidate
+/:page
+  Cache-Control: public, max-age=0, must-revalidate
+/en/:page
+  Cache-Control: public, max-age=0, must-revalidate
+/kita/herbst
+  Cache-Control: public, max-age=0, must-revalidate
+/en/kita/herbst
   Cache-Control: public, max-age=0, must-revalidate
 
 /media/*
