@@ -10,7 +10,11 @@
     weihnachten: "/weihnachten",
     winter: "/winter",
     advent: "/advent",
-  });
+  
+  sommer: "/sommer",
+  fruehling: "/fruehling",
+  ostern: "/ostern",
+});
 
   function fail(message) {
     throw new Error(message);

@@ -20,6 +20,9 @@ const TOPIC_LANDING_ROUTES = Object.freeze({
   weihnachten: "/weihnachten",
   winter: "/winter",
   advent: "/advent",
+  sommer: "/sommer",
+  fruehling: "/fruehling",
+  ostern: "/ostern",
 });
 
 function entryTopicIds(entry) {
