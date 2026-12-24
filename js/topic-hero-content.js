@@ -101,6 +101,18 @@
           approval_ref: "coloring-pages#647"
         })
       }),
+      "halloween": Object.freeze({
+        intro: "Halloween-Ausmalbilder f\u00fcr Kinder: Entdecke freundliche Malvorlagen rund um Halloween und drucke sie kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/halloween-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund neben einer freundlichen K\u00fcrbislaterne und einem kleinen Geist zu Halloween",
+          sha256: "13dc3294182420063c13a17876780a74d8b63bba4f85606c950a025e22f26fc5",
+          provenance: "docs/TOPIC_HERO_ARTWORK_705.md",
+          approval_ref: "coloring-pages#705"
+        })
+      }),
       "herbst": Object.freeze({
         intro: "Herbst-Ausmalbilder f\u00fcr Kinder: Entdecke K\u00fcrbisse, buntes Laub, Ernte-Motive, Laternen und weitere Ideen f\u00fcr gem\u00fctliche Herbsttage.",
         image: Object.freeze({
