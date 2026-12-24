@@ -700,5 +700,12 @@
   "Thema suchen": "Search topics",
   "Thema suchen...": "Search topics...",
   "Beliebt": "Popular",
-  "Alle Themen A–Z": "All topics A–Z"
+  "Alle Themen A–Z": "All topics A–Z",
+  "⭐ Beliebt": "⭐ Popular",
+  "🍂 Jahreszeiten & Feste": "🍂 Seasons & holidays",
+  "✕ Schließen": "✕ Close",
+  "Sortiert nach Anzahl. ": "Sorted by count. ",
+  " und ": " and ",
+  " steht oben bei den beliebten Themen — jedes Thema erscheint nur einmal.": " is in the popular topics above — each topic appears only once.",
+  " stehen oben bei den beliebten Themen — jedes Thema erscheint nur einmal.": " are in the popular topics above — each topic appears only once."
 }
