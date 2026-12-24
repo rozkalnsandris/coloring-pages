@@ -197,6 +197,13 @@
   .category-browser[data-category-mobile-rows] > details[open] {
     grid-column: auto;
   }
+  /* The row panel is the only display home of an open group's topic list in
+     mobile-rows mode. Without this the list first paints inside the narrow
+     card when the <details> opens and the toggle handler then moves it into
+     the panel: two painted layouts that read as a jerk on open. */
+  .category-browser[data-category-mobile-rows] > details > .category-subtopics {
+    display: none;
+  }
   .category-browser[data-category-mobile-rows] > .category-row-topics {
     grid-column: 1 / -1;
     min-width: 0;

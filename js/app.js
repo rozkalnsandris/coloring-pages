@@ -663,13 +663,13 @@ function renderTopicOptions() {
 // The same top topics leave the category panels, whose remaining topics
 // gain counts and a size order, and the native topic <select> gains a
 // searchable picker that drives the very same filter state.
-async function loadPopularTopics(entries) {
+async function loadPopularTopics(entries, overviewPromise = null) {
   const helper = globalThis.AusmalPopularTopics;
   const counts = topicCounts(entries);
   let prints = null;
   try {
     if (helper && window.ColoringStats?.getOverview) {
-      const data = await window.ColoringStats.getOverview(30);
+      const data = overviewPromise ? await overviewPromise : await window.ColoringStats.getOverview(30);
       if (data && data.print_window_days === 30 && Array.isArray(data.pages)) {
         const topicsByPage = new Map(entries.map((entry) => [String(entry.id), entryTopicIds(entry)]));
         prints = helper.aggregateTopicPrints(data.pages, topicsByPage);
@@ -1214,24 +1214,43 @@ async function hydrateCatalog() {
 
   try {
     const catalogPromise = loadSharedCatalog();
-    const [categoryResource, topicResource, catalog] = await Promise.all([
+    // Start the 30-day stats request alongside the catalogue download so the
+    // popular-topics pass is not queued behind the gallery render;
+    // loadPopularTopics consumes this promise when it gets there.
+    const overviewPromise = window.ColoringStats?.getOverview
+      ? window.ColoringStats.getOverview(30).catch(() => null)
+      : null;
+    const registriesPromise = Promise.all([
       loadCategoryRegistry(),
       loadTopicRegistry(),
+    ]);
+    // Category panels need only the two small registries and their
+    // projection. Render them as soon as those land instead of waiting for
+    // the full catalogue download, so a panel opened early already lists its
+    // topics instead of growing them in about a second later.
+    const discoveryPromise = registriesPromise.then(
+      async ([categoryResource, topicResource]) => {
+        let categoryTopics = new Map();
+        if (topicResource) {
+          try {
+            categoryTopics = await loadCategoryTopicProjection(categoryResource, topicResource);
+          } catch {
+            // Invalid/missing relationships must not block gallery → detail → print.
+          }
+        }
+        renderCategoryDiscovery(categoryTopics);
+      },
+      () => {},
+    );
+    const [[categoryResource, topicResource], catalog] = await Promise.all([
+      registriesPromise,
       catalogPromise,
     ]);
+    await discoveryPromise;
     readCategoryFilterFromUrl();
     readTopicFilterFromUrl();
     renderTopicOptions();
     syncFocusedTopicView();
-    let categoryTopics = new Map();
-    if (topicResource) {
-      try {
-        categoryTopics = await loadCategoryTopicProjection(categoryResource, topicResource);
-      } catch {
-        // Invalid/missing relationships must not block gallery → detail → print.
-      }
-    }
-    renderCategoryDiscovery(categoryTopics);
 
     const entries = catalog.filter((entry) => entry && entry.id && entry.title && entry.thumb);
     catalogIssueText = entries.length ? "" : "Zurzeit sind keine Malvorlagen verfügbar.";
@@ -1247,7 +1266,7 @@ async function hydrateCatalog() {
     } catch {
       // A missing/broken optional feature must not block the catalogue.
     }
-    await loadPopularTopics(catalogEntries);
+    await loadPopularTopics(catalogEntries, overviewPromise);
     if (entries.length) await hydrateRankings(catalogEntries);
     else rankingsUnavailable();
   } catch {
