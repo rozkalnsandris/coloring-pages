@@ -320,6 +320,24 @@
           "label": "Weltraum"
         }
       ]
+    },
+    "zahlen-lernen": {
+      "namespace": "topics",
+      "heading": "Kostenlose Zahlen lernen-Ausmalbilder zum Ausdrucken",
+      "intro": "Zahlen lernen-Ausmalbilder für Kinder: Entdecke Übungsblätter zu den Zahlen 1 bis 5 – Zahlen schreiben, Äpfel, Blumen und Pilze zählen, Mengen vergleichen und Zahlen zerlegen. Dazu kommen Zählaufgaben zu den Jahreszeiten, von Frühlingsblumen bis zu Weihnachtsmotiven. Wähle ein Blatt aus, öffne die Vorschau und drucke die Malvorlage kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/lernen",
+          "label": "Lernen"
+        },
+        {
+          "label": "Zahlen lernen"
+        }
+      ]
     }
   }
 }

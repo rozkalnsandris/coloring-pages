@@ -23,6 +23,7 @@
   gemuese: "/gemuese",
   meerestiere: "/meerestiere",
   weltraum: "/weltraum",
+  "zahlen-lernen": "/zahlen-lernen",
 });
 
   function fail(message) {

@@ -647,6 +647,7 @@ const TOPIC_LANDING_ROUTES = Object.freeze({
   gemuese: "/gemuese",
   meerestiere: "/meerestiere",
   weltraum: "/weltraum",
+  "zahlen-lernen": "/zahlen-lernen",
 });
 
 function renderTopicOptions() {

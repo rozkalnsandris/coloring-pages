@@ -232,6 +232,18 @@
           provenance: "docs/TOPIC_HERO_ARTWORK_617.md",
           approval_ref: "coloring-pages#617"
         })
+      }),
+      "zahlen-lernen": Object.freeze({
+        intro: "Zahlen lernen-Ausmalbilder f\u00fcr Kinder: Zahlen schreiben, z\u00e4hlen und Mengen entdecken \u2013 w\u00e4hle ein \u00dcbungsblatt aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/zahlen-lernen-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund mit bunten Zahlen, \u00c4pfeln und Baukl\u00f6tzen auf einer gr\u00fcnen Wiese",
+          sha256: "f4fa7f4e560e2e2180282a8e2d4d025734b9a2a4f734b76c455129ecfa2d2e11",
+          provenance: "docs/TOPIC_HERO_ARTWORK_722.md",
+          approval_ref: "coloring-pages#722"
+        })
       })
     })
   });
