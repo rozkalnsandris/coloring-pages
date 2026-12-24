@@ -2,12 +2,12 @@
 // Caller MUST first use prepareBasketPrintMedia with a fresh catalog and
 // unchanged session selection. Nothing here fetches, mounts or prints sheets.
 // Up to five native-resolution canvases may consume roughly 174 MiB.
-import { decodeBasketPrintMedia } from "./print-basket-print-decode.mjs";
-import { stageBasketPrintCanvases } from "./print-basket-print-canvas.mjs";
+import { decodeBasketPrintMedia } from "./print-basket-print-decode.mjs?v=13ab49917b3df240";
+import { stageBasketPrintCanvases } from "./print-basket-print-canvas.mjs?v=82f815201e500f56";
 import {
   settleStagedBasketPrintQr,
   stageBasketPrintTextFooters,
-} from "./print-basket-print-footer.mjs";
+} from "./print-basket-print-footer.mjs?v=35048dcfc9aa450b";
 
 // Compose one complete, ordered set of detached A4 sections with safe
 // branding. The caller supplies QR readiness/URL only after preloading the

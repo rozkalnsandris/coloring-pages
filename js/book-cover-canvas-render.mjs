@@ -2,12 +2,12 @@
 // User title/name stay in caller memory and are painted locally only. This
 // module does not attach DOM, persist/log/transmit text, encode PNG, build ZIP,
 // enable printing, or prove visual/physical-print quality.
-import { BOOK_COVER_A4_CONTRACT } from "./book-cover-a4-contract.mjs";
+import { BOOK_COVER_A4_CONTRACT } from "./book-cover-a4-contract.mjs?v=357308915d5d8abd";
 import {
   BOOK_COVER_FONT_SPEC,
   preflightBookCoverFont,
-} from "./book-cover-font-preflight.mjs";
-import { planBookCoverTextLayout } from "./book-cover-text-layout.mjs";
+} from "./book-cover-font-preflight.mjs?v=417607d7f005acad";
+import { planBookCoverTextLayout } from "./book-cover-text-layout.mjs?v=c1ba71a19c3d8e6b";
 
 function checkedDocument(documentRef) {
   if (!documentRef || typeof documentRef.createElement !== "function") {

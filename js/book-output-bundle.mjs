@@ -3,14 +3,14 @@
 // personalized cover stays in memory and is never sent to fetch/network APIs.
 // This module does not create Blob URLs, attach DOM, download, print, persist,
 // log, publish, or enable any visitor-facing control.
-import { buildBookExportPlan } from "./book-export-plan.mjs";
-import { buildBookCoverPng } from "./book-cover-png-pipeline.mjs";
-import { fetchBasketPrintPngBytes } from "./print-basket-zip-fetch.mjs";
+import { buildBookExportPlan } from "./book-export-plan.mjs?v=af95c71238bf3551";
+import { buildBookCoverPng } from "./book-cover-png-pipeline.mjs?v=30d0274968aacea8";
+import { fetchBasketPrintPngBytes } from "./print-basket-zip-fetch.mjs?v=f276c580bc991c80";
 import {
   BOOK_COVER_ZIP_FILENAME,
   buildBookPrintPngZip,
   buildPrintPngZip,
-} from "./print-zip-store.mjs";
+} from "./print-zip-store.mjs?v=7eb6ce153d0369a8";
 
 function checkedServices(services) {
   if (!services || typeof services !== "object" ||

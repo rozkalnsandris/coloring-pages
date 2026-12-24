@@ -1,9 +1,9 @@
 // #199 adapter from the verified book output bundle into the shared #206
 // print decode/canvas/footer pipeline. It does not fetch, render a new cover,
 // attach DOM, persist personal text, download, print, or record analytics.
-import { BOOK_COVER_A4_CONTRACT, validateBookCoverPngStructure } from "./book-cover-a4-contract.mjs";
-import { parseBookCoverPngStructure } from "./book-cover-png-parser.mjs";
-import { assertCanonicalA4Png, MAX_ZIP_INPUT_BYTES } from "./print-zip-store.mjs";
+import { BOOK_COVER_A4_CONTRACT, validateBookCoverPngStructure } from "./book-cover-a4-contract.mjs?v=357308915d5d8abd";
+import { parseBookCoverPngStructure } from "./book-cover-png-parser.mjs?v=a029c39190334a0d";
+import { assertCanonicalA4Png, MAX_ZIP_INPUT_BYTES } from "./print-zip-store.mjs?v=7eb6ce153d0369a8";
 
 export const LOCAL_BOOK_COVER_PRINT_URL = "local:book-cover";
 const MAX_SHEETS = 5;

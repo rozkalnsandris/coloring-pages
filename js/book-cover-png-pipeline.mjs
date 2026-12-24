@@ -2,10 +2,10 @@
 // Composes the already reviewed render -> RGB -> encode -> independent decode
 // verification gates. It does not attach DOM, download, persist, transmit, ZIP,
 // print, publish, log visitor text, or enable any visitor-facing action.
-import { renderBookCoverCanvas } from "./book-cover-canvas-render.mjs";
-import { extractBookCoverRgb } from "./book-cover-canvas-rgb.mjs";
-import { encodeBookCoverRgbPng } from "./book-cover-rgb-png-encoder.mjs";
-import { verifyBookCoverPngDecodedRgb } from "./book-cover-png-decoded-verify.mjs";
+import { renderBookCoverCanvas } from "./book-cover-canvas-render.mjs?v=5373327e863e0ef1";
+import { extractBookCoverRgb } from "./book-cover-canvas-rgb.mjs?v=cb661f4796e718bc";
+import { encodeBookCoverRgbPng } from "./book-cover-rgb-png-encoder.mjs?v=8f23f02e1d99878e";
+import { verifyBookCoverPngDecodedRgb } from "./book-cover-png-decoded-verify.mjs?v=6453b22b3d58f514";
 
 function checkedServices(services) {
   if (!services || typeof services !== "object" ||

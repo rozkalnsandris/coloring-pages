@@ -1,6 +1,6 @@
 // #199 pure in-memory cover draft state for "Mein Malbuch erstellen".
 // Deliberately no DOM, storage, network, rendering, ZIP, or print side effects.
-import { planBookSheetCapacity } from "./book-cover-capacity.mjs";
+import { planBookSheetCapacity } from "./book-cover-capacity.mjs?v=274d8f2213ff1c17";
 
 export const DEFAULT_BOOK_COVER_TITLE = "Mein Ausmalbuch";
 

@@ -1,7 +1,7 @@
 // #199 inert, source-only cover capacity model for "Mein Malbuch erstellen".
 // Reuse #206's canonical catalogue validation and five-physical-A4-sheet limit.
 // No cover rendering, personal text, storage, download or visitor print action.
-import { MAX_BASKET_SHEETS, reconcileBasket } from "./print-basket-selection.mjs";
+import { MAX_BASKET_SHEETS, reconcileBasket } from "./print-basket-selection.mjs?v=5381a943042c4360";
 
 export function planBookSheetCapacity(savedIds, freshCatalog, { coverEnabled = false } = {}) {
   if (typeof coverEnabled !== "boolean") {

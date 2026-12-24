@@ -1,8 +1,8 @@
 // #199 pure ordered preview plan for "Mein Malbuch erstellen".
 // Reuses the canonical #206 published-page expansion and #199 five-sheet cover capacity.
 // No DOM, fetch, storage, rendering, ZIP, download, or print side effects.
-import { expandBasketForExport } from "./print-basket-selection.mjs";
-import { planBookSheetCapacity } from "./book-cover-capacity.mjs";
+import { expandBasketForExport } from "./print-basket-selection.mjs?v=5381a943042c4360";
+import { planBookSheetCapacity } from "./book-cover-capacity.mjs?v=274d8f2213ff1c17";
 
 function checkedCoverState(state) {
   if (!state || typeof state !== "object" || Array.isArray(state) ||

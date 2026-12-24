@@ -293,10 +293,22 @@ def make_handler(
 
         def do_GET(self):
             parsed = urllib.parse.urlsplit(self.path)
-            if parsed.query or parsed.fragment:
+            if parsed.fragment:
                 self._bytes(404, "text/plain; charset=utf-8", b"not found\n")
                 return
             path = parsed.path
+            if parsed.query:
+                # Production js modules import each other through
+                # content-hashed URLs ("./x.mjs?v=<sha256[:16]>"), so the
+                # staging server accepts exactly that query shape on
+                # static js files; every other query stays rejected.
+                if not (
+                    path.startswith("/js/")
+                    and re.fullmatch(r"v=[0-9a-f]{16}", parsed.query)
+                    and safe_repo_file(repo_root, path) is not None
+                ):
+                    self._bytes(404, "text/plain; charset=utf-8", b"not found\n")
+                    return
 
             if path == QA_HTML:
                 self._file(qa_html, "text/html; charset=utf-8")

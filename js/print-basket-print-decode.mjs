@@ -1,7 +1,7 @@
 // #206 source-only decode gate for a previously validated 1–5-sheet print set.
 // This neither renders paper sheets nor enables any print or download action.
 // Caller must first use prepareBasketPrintMedia with the fresh catalogue.
-import { assertCanonicalA4Png, MAX_ZIP_INPUT_BYTES } from "./print-zip-store.mjs";
+import { assertCanonicalA4Png, MAX_ZIP_INPUT_BYTES } from "./print-zip-store.mjs?v=7eb6ce153d0369a8";
 
 const MAX_SHEETS = 5;
 const validA4 = (width, height) =>

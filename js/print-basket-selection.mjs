@@ -3,7 +3,7 @@
 export const MAX_BASKET_SHEETS = 5;
 const MAX_ACTIVITY_PAGES = 12;
 const ACTIVITY_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-import { printMedia } from "./activity-media.mjs";
+import { printMedia } from "./activity-media.mjs?v=ed9b2f97f7f8b094";
 
 function safeId(value) {
   return typeof value === "string" && ACTIVITY_ID.test(value);

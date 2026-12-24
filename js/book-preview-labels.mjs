@@ -1,7 +1,7 @@
 // #199 pure German status/label model for "Mein Malbuch erstellen".
 // Consumes the validated preview plan + cursor only. No DOM, storage, network,
 // rendering, ZIP, download, analytics, personal-text output, or print effects.
-import { MAX_BASKET_SHEETS } from "./print-basket-selection.mjs";
+import { MAX_BASKET_SHEETS } from "./print-basket-selection.mjs?v=5381a943042c4360";
 
 function checkedPlan(plan) {
   if (!plan || typeof plan !== "object" || Array.isArray(plan) ||

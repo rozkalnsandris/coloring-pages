@@ -3,8 +3,8 @@
 // This is a transport/PNG-structure preflight, NOT decoded print sheets.
 // A later renderer must decode all images and verify actual A4 pagination,
 // mixed orientations, footer/QR and browser printing before enabling a click.
-import { buildBasketPrintPlan } from "./print-basket-print-plan.mjs";
-import { fetchBasketPrintPngBytes } from "./print-basket-zip-fetch.mjs";
+import { buildBasketPrintPlan } from "./print-basket-print-plan.mjs?v=7b50565ad94cbb09";
+import { fetchBasketPrintPngBytes } from "./print-basket-zip-fetch.mjs?v=f276c580bc991c80";
 
 export async function prepareBasketPrintMedia(
   savedIds, freshCatalog, previousBasket, { origin, fetcher, signal } = {},

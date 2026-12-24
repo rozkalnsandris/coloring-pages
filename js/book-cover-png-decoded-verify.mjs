@@ -2,9 +2,9 @@
 // This restricted gate accepts only unfiltered (filter 0), noninterlaced RGB8
 // scanlines produced by the reviewed cover encoder. It does not render glyphs,
 // print, export ZIPs or prove browser/device quality.
-import { BOOK_COVER_A4_CONTRACT, validateBookCoverPngStructure } from "./book-cover-a4-contract.mjs";
-import { parseBookCoverPngStructure } from "./book-cover-png-parser.mjs";
-import { validateBookCoverRgbSafeFrame } from "./book-cover-rgb-safe-frame.mjs";
+import { BOOK_COVER_A4_CONTRACT, validateBookCoverPngStructure } from "./book-cover-a4-contract.mjs?v=357308915d5d8abd";
+import { parseBookCoverPngStructure } from "./book-cover-png-parser.mjs?v=a029c39190334a0d";
+import { validateBookCoverRgbSafeFrame } from "./book-cover-rgb-safe-frame.mjs?v=d357b41f43bf0639";
 
 const { width: WIDTH, height: HEIGHT, safeFramePx: MARGIN } = BOOK_COVER_A4_CONTRACT;
 const ROW_BYTES = WIDTH * 3;

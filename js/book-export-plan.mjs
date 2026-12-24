@@ -2,8 +2,8 @@
 // Reuses #206's fresh-catalogue basket print plan and #199 five-sheet capacity.
 // It deliberately omits visitor title/name and performs no rendering, fetch,
 // storage, ZIP creation, DOM work, download, printing or telemetry.
-import { planBookSheetCapacity } from "./book-cover-capacity.mjs";
-import { buildBasketPrintPlan } from "./print-basket-print-plan.mjs";
+import { planBookSheetCapacity } from "./book-cover-capacity.mjs?v=274d8f2213ff1c17";
+import { buildBasketPrintPlan } from "./print-basket-print-plan.mjs?v=7b50565ad94cbb09";
 
 function checkedCoverState(state) {
   if (!state || typeof state !== "object" || Array.isArray(state) ||

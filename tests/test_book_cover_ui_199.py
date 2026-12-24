@@ -31,7 +31,7 @@ class BookCoverUi199Tests(unittest.TestCase):
     def test_cover_zip_is_released_with_the_gate(self):
         source = (ROOT / "js" / "print-basket-ui.mjs").read_text(encoding="utf-8")
         gate = (ROOT / "js" / "book-output-release-gate.mjs").read_text(encoding="utf-8")
-        self.assertIn('from "./book-output-release-gate.mjs"', source)
+        self.assertIn('from "./book-output-release-gate.mjs?v=', source)
         self.assertIn("planBookOutputControls", source)
         self.assertIn("if (!BOOK_OUTPUT_RELEASE.coveredZip)", source)
         self.assertIn("coveredZip: true", gate)
