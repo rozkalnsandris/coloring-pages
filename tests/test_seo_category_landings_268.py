@@ -82,7 +82,7 @@ class SeoCategoryLandingTests(unittest.TestCase):
         self.assertNotIn(OLD, js)
 
     def test_static_and_generated_sitemaps_include_landings_once(self):
-        paths = ["/", "/kita", *(f"/{x}" for x in self.ids), "/essen-natur", "/herbst", "/halloween", "/kalender.html"]
+        paths = ["/", "/kita", *(f"/{x}" for x in self.ids), "/essen-natur", "/herbst", "/halloween", "/weihnachten", "/winter", "/advent", "/kalender.html"]
         expected = [f"{ORIGIN}{prefix}{path}" for prefix in ("", "/en") for path in paths]
         root = ET.fromstring(read("sitemap.xml"))
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}

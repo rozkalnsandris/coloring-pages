@@ -23,6 +23,12 @@ TARGETS = (
      '        <div class="topic-landing-art page-hero-art" data-topic-landing-art>\n'),
     ("topics", "halloween", "halloween.html",
      '        <div class="topic-landing-art page-hero-art" data-topic-landing-art>\n'),
+    ("topics", "weihnachten", "weihnachten.html",
+     '        <div class="topic-landing-art page-hero-art" data-topic-landing-art>\n'),
+    ("topics", "winter", "winter.html",
+     '        <div class="topic-landing-art page-hero-art" data-topic-landing-art>\n'),
+    ("topics", "advent", "advent.html",
+     '        <div class="topic-landing-art page-hero-art" data-topic-landing-art>\n'),
 )
 
 
@@ -72,12 +78,12 @@ def build_pages(root: Path = ROOT) -> dict[str, str]:
         (root / "metadata/landing-hero.v1.json").read_text(encoding="utf-8"),
         root,
     )
-    if set(data["categories"]) != {"fahrzeuge"} or not {"herbst", "halloween"} <= set(data["topics"]):
+    if set(data["categories"]) != {"fahrzeuge"} or not {"herbst", "halloween", "weihnachten", "winter", "advent"} <= set(data["topics"]):
         raise ManifestValidationError("missing approved indexed Hero records")
     # Other source-approved Topics may be browse-only. This generator must
     # never infer or create their indexable HTML routes.
     for slug in data["topics"]:
-        if slug in ("herbst", "halloween"):
+        if slug in ("herbst", "halloween", "weihnachten", "winter", "advent"):
             continue
         page = root / (slug + ".html")
         if page.exists() or page.is_symlink():

@@ -121,7 +121,7 @@ class HalloweenLandingTests(unittest.TestCase):
     def test_container_and_clean_route_include_halloween(self):
         self.assertIn("halloween.html", read("Dockerfile"))
         nginx = read("deploy/nginx.conf")
-        self.assertIn("essen-natur|herbst|halloween)$", nginx)
+        self.assertIn("essen-natur|herbst|halloween", nginx)
         self.assertEqual(nginx.count("herbst|halloween"), 2)
 
     def test_sitemap_includes_halloween_once_per_locale(self):

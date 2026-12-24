@@ -43,7 +43,7 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
             "assets/muttertag-topic-hero.webp",
             "assets/sommer-topic-hero.webp",
             "assets/halloween-topic-hero.webp",
-            "fahrzeuge.html", "herbst.html", "halloween.html",
+            "fahrzeuge.html", "herbst.html", "halloween.html", "weihnachten.html", "winter.html", "advent.html",
         ):
             target = root / path
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -90,7 +90,7 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
             self.assertIn("Object.prototype.hasOwnProperty.call", js)
             self.assertNotIn("fetch(", js)
             self.assertEqual(
-                set(build_pages(root)), {"fahrzeuge.html", "herbst.html", "halloween.html"}
+                set(build_pages(root)), {"fahrzeuge.html", "herbst.html", "halloween.html", "weihnachten.html", "winter.html", "advent.html"}
             )
             for name, output in build_pages(root).items():
                 self.assertEqual(
@@ -165,7 +165,7 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
         self.assertEqual(actual["topics"]["bauernhof"]["approval_ref"], "coloring-pages#594")
         self.assertFalse((ROOT / "bauernhof.html").exists())
         self.assertEqual(actual["topics"]["weihnachten"]["approval_ref"], "coloring-pages#596")
-        self.assertFalse((ROOT / "weihnachten.html").exists())
+        self.assertTrue((ROOT / "weihnachten.html").exists())
         self.assertEqual(actual["topics"]["dinosaurier"]["approval_ref"], "coloring-pages#598")
         self.assertFalse((ROOT / "dinosaurier.html").exists())
         self.assertEqual(actual["topics"]["weltraum"]["approval_ref"], "coloring-pages#600")
@@ -179,7 +179,7 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
         self.assertEqual(actual["topics"]["einhoerner"]["approval_ref"], "coloring-pages#615")
         self.assertFalse((ROOT / "einhoerner.html").exists())
         self.assertEqual(actual["topics"]["winter"]["approval_ref"], "coloring-pages#617")
-        self.assertFalse((ROOT / "winter.html").exists())
+        self.assertTrue((ROOT / "winter.html").exists())
         self.assertEqual(actual["topics"]["advent"]["approval_ref"], "coloring-pages#619")
         self.assertEqual(actual["topics"]["obst"]["approval_ref"], "coloring-pages#645")
         self.assertEqual(actual["topics"]["gemuese"]["approval_ref"], "coloring-pages#647")
@@ -190,7 +190,7 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
         self.assertEqual(actual["topics"]["sommer"]["approval_ref"], "coloring-pages#657")
         self.assertEqual(actual["topics"]["halloween"]["approval_ref"], "coloring-pages#705")
         self.assertTrue((ROOT / "halloween.html").exists())
-        self.assertFalse((ROOT / "advent.html").exists())
+        self.assertTrue((ROOT / "advent.html").exists())
         self.assertFalse((ROOT / "obst.html").exists())
         self.assertFalse((ROOT / "gemuese.html").exists())
         self.assertFalse((ROOT / "fasching.html").exists())

@@ -69,14 +69,17 @@ class HerbstLandingTests(unittest.TestCase):
         for topic in ("winter", "sommer", "dinosaurier", "sport", "weihnachten"):
             self.assertNotIn(f"topic={topic}#neu", index)
 
-    def test_container_and_clean_route_include_only_single_topic_pilot(self):
+    def test_container_and_clean_route_include_approved_landings_only(self):
         docker = read("Dockerfile")
         nginx = read("deploy/nginx.conf")
         self.assertIn("herbst.html", docker)
         self.assertIn("halloween.html", docker)
-        self.assertIn("essen-natur|herbst|halloween)$", nginx)
-        self.assertNotIn("dinosaurier.html", docker)
-        self.assertNotIn("weihnachten.html", docker)
+        self.assertIn("weihnachten.html", docker)
+        self.assertIn("winter.html", docker)
+        self.assertIn("advent.html", docker)
+        self.assertNotIn("fasching.html", docker)
+        self.assertNotIn("muttertag.html", docker)
+        self.assertIn("herbst|halloween", nginx)
 
     def test_static_and_generated_sitemap_include_herbst_once(self):
         root = ET.fromstring(read("sitemap.xml"))
@@ -86,7 +89,7 @@ class HerbstLandingTests(unittest.TestCase):
         self.assertEqual(urls.count(f"{ORIGIN}/halloween"), 1)
         self.assertEqual(urls.count(f"{ORIGIN}/en/halloween"), 1)
         generator = read("tools/coloring-pages-sitemap")
-        self.assertIn('PILOT_TOPIC_ROUTES = ("herbst", "halloween")', generator)
+        self.assertIn('PILOT_TOPIC_ROUTES = ("herbst", "halloween", "weihnachten", "winter", "advent")', generator)
         self.assertNotIn("topics.json", generator)
 
 if __name__ == "__main__":

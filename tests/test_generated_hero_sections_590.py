@@ -21,8 +21,11 @@ SOURCE = ROOT / "metadata/landing-hero-sections.v1.json"
 APPROVED = ROOT / "metadata/landing-hero.v1.json"
 BASELINE_BLOBS = {
     "fahrzeuge.html": "9e582194a7949f11683f6f91bccff07452bf5e65",
-    "herbst.html": "12ddc69be6ccfb5fc1ed8d9a23f71f0ad95f1543",
-    "halloween.html": "3ce13243346db2250c10851f16dfd44a7209bcca",
+    "herbst.html": "fd78c7d16c71459d3193b2329a580a353c87f791",
+    "halloween.html": "bc0616a85e5b123c20313da1ee4ceb8b38c82e0e",
+    "weihnachten.html": "43bd78f77cd8911b1378e89d53a907ed137e560a",
+    "winter.html": "f8f4a6db5bb4c025fd097b7eb05257e16447a424",
+    "advent.html": "d6d8a22ed24bee86972708220dd5bf639bdf77df",
 }
 
 
@@ -74,7 +77,7 @@ class StaticHeroSections590Tests(unittest.TestCase):
 
     def test_approved_art_is_single_authority_not_duplicate_metadata(self):
         self.assertEqual(self.content["schema"], SCHEMA)
-        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween"})
+        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent"})
         for slug, variant in ROUTES.items():
             section = render_section(
                 slug, self.content["pages"][slug],
@@ -148,7 +151,7 @@ class StaticHeroSections590Tests(unittest.TestCase):
                     replace_section(malformed, slug, generated)
 
     def test_no_new_routes_or_unreviewed_editorial_copy(self):
-        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween"})
+        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent"})
         self.assertNotIn("tanzen", self.content["pages"])
         self.assertNotIn("bauernhof", self.content["pages"])
         self.assertEqual(
