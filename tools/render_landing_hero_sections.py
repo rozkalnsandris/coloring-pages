@@ -143,6 +143,62 @@ ROUTES = {
         "nav_indent": "          ",
         "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
     },
+    "blumen": {
+        "namespace": "topics",
+        "ancestors": ((("/", "Startseite"), ("/essen-natur", "Essen & Natur"))),
+        "final": "Blumen",
+        "section": ("category-hero topic-landing-hero topic-landing-hero--static "
+                    "topic-landing-hero--with-art page-hero page-hero--static "
+                    "page-hero--with-art"),
+        "grid": "container topic-landing-grid page-hero-grid",
+        "copy": "category-hero-copy topic-landing-copy page-hero-copy",
+        "nav": ("breadcrumbs category-breadcrumbs topic-landing-breadcrumbs "
+                "page-hero-breadcrumbs"),
+        "nav_indent": "          ",
+        "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
+    },
+    "sport": {
+        "namespace": "topics",
+        "ancestors": ((("/", "Startseite"), ("/lernen", "Lernen"))),
+        "final": "Sport",
+        "section": ("category-hero topic-landing-hero topic-landing-hero--static "
+                    "topic-landing-hero--with-art page-hero page-hero--static "
+                    "page-hero--with-art"),
+        "grid": "container topic-landing-grid page-hero-grid",
+        "copy": "category-hero-copy topic-landing-copy page-hero-copy",
+        "nav": ("breadcrumbs category-breadcrumbs topic-landing-breadcrumbs "
+                "page-hero-breadcrumbs"),
+        "nav_indent": "          ",
+        "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
+    },
+    "einhoerner": {
+        "namespace": "topics",
+        "ancestors": ((("/", "Startseite"), ("/figuren", "Figuren & Helden"))),
+        "final": "Einhörner",
+        "section": ("category-hero topic-landing-hero topic-landing-hero--static "
+                    "topic-landing-hero--with-art page-hero page-hero--static "
+                    "page-hero--with-art"),
+        "grid": "container topic-landing-grid page-hero-grid",
+        "copy": "category-hero-copy topic-landing-copy page-hero-copy",
+        "nav": ("breadcrumbs category-breadcrumbs topic-landing-breadcrumbs "
+                "page-hero-breadcrumbs"),
+        "nav_indent": "          ",
+        "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
+    },
+    "dinosaurier": {
+        "namespace": "topics",
+        "ancestors": ((("/", "Startseite"), ("/tiere", "Tiere"))),
+        "final": "Dinosaurier",
+        "section": ("category-hero topic-landing-hero topic-landing-hero--static "
+                    "topic-landing-hero--with-art page-hero page-hero--static "
+                    "page-hero--with-art"),
+        "grid": "container topic-landing-grid page-hero-grid",
+        "copy": "category-hero-copy topic-landing-copy page-hero-copy",
+        "nav": ("breadcrumbs category-breadcrumbs topic-landing-breadcrumbs "
+                "page-hero-breadcrumbs"),
+        "nav_indent": "          ",
+        "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
+    },
 }
 
 

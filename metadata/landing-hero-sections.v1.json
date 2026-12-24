@@ -158,6 +158,78 @@
           "label": "Ostern"
         }
       ]
+    },
+    "blumen": {
+      "namespace": "topics",
+      "heading": "Kostenlose Blumen-Ausmalbilder zum Ausdrucken",
+      "intro": "Blumen-Ausmalbilder für Kinder: Entdecke Sonnenblumen, Tulpen, Rosen, Lilien und viele weitere Blüten – von der einzelnen Blume bis zum Blumenkorb. Jede Blüte darf in deinen Lieblingsfarben leuchten: Wähle ein Motiv aus und drucke die Malvorlage kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/essen-natur",
+          "label": "Essen & Natur"
+        },
+        {
+          "label": "Blumen"
+        }
+      ]
+    },
+    "sport": {
+      "namespace": "topics",
+      "heading": "Kostenlose Sport-Ausmalbilder zum Ausdrucken",
+      "intro": "Sport-Ausmalbilder für Kinder: Entdecke Fußballspieler in Aktion, Eishockeyspieler auf dem Eis, ein Einhorn auf dem Skateboard und Kinder beim Ballspielen. Für alle, die Bewegung lieben – wähle ein Motiv aus und drucke die Malvorlage kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/lernen",
+          "label": "Lernen"
+        },
+        {
+          "label": "Sport"
+        }
+      ]
+    },
+    "einhoerner": {
+      "namespace": "topics",
+      "heading": "Kostenlose Einhörner-Ausmalbilder zum Ausdrucken",
+      "intro": "Einhörner-Ausmalbilder für Kinder: Entdecke Einhörner in vielen Rollen – als Ballerina, Superheld, Detektiv, Bäcker oder Feuerwehrmann. Dazu kommen ein Einhorn mit Gitarre, eines auf dem Skateboard und eines mit Eis: Wähle dein Lieblingsmotiv und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/figuren",
+          "label": "Figuren & Helden"
+        },
+        {
+          "label": "Einhörner"
+        }
+      ]
+    },
+    "dinosaurier": {
+      "namespace": "topics",
+      "heading": "Kostenlose Dinosaurier-Ausmalbilder zum Ausdrucken",
+      "intro": "Dinosaurier-Ausmalbilder für Kinder: Entdecke fröhliche Dinos vom T-Rex über Triceratops und Stegosaurus bis zum Langhals-Dinosaurier – dazu ein Dino-Baby, das gerade aus dem Ei schlüpft. Wähle ein Motiv aus, öffne die Vorschau und drucke die Malvorlage kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/tiere",
+          "label": "Tiere"
+        },
+        {
+          "label": "Dinosaurier"
+        }
+      ]
     }
   }
 }

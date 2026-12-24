@@ -58,7 +58,9 @@ class TopicFilterTests(unittest.TestCase):
         self.assertIn('data-static-topic="herbst"', page)
         self.assertIn('<a href="/herbst"><span class="category-subtopic-icon" aria-hidden="true">🍂</span><span class="category-subtopic-label">Herbst</span></a>', page)
         links = re.findall(r'href="([^"]+)" data-browse-topic="([^"]+)"', page)
-        self.assertEqual({topic for _, topic in links}, {"obst", "gemuese", "blumen", "bauernhof", "weltraum"})
+        self.assertEqual({topic for _, topic in links}, {"obst", "gemuese", "bauernhof", "weltraum"})
+        self.assertIn('data-static-topic="blumen"', page)
+        self.assertIn('<a href="/blumen">', page)
         for href, topic in links:
             self.assertEqual(parse_qs(urlsplit(href).query), {"topic": [topic]})
             self.assertEqual(urlsplit(href).fragment, "")
