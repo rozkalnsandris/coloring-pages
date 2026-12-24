@@ -1316,14 +1316,16 @@ topicPickerGroups?.addEventListener("click", (event) => {
   topicFilter.dispatchEvent(new Event("change"));
   topicPickerButton?.focus();
 });
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeTopicPicker();
-});
-document.addEventListener("click", (event) => {
-  if (topicPickerPanel && !topicPickerPanel.hidden && topicField && !topicField.contains(event.target)) {
-    closeTopicPicker({ refocus: false });
-  }
-});
+if (topicPickerButton && topicPickerPanel) {
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeTopicPicker();
+  });
+  document.addEventListener("click", (event) => {
+    if (!topicPickerPanel.hidden && topicField && !topicField.contains(event.target)) {
+      closeTopicPicker({ refocus: false });
+    }
+  });
+}
 
 showCategoriesButton?.addEventListener("click", () => {
   categoriesExpanded = true;
