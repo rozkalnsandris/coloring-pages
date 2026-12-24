@@ -187,6 +187,13 @@ CATALOG = [
 ]
 
 
+def topic_control(page):
+    button = page.locator("[data-topic-picker-button]")
+    if button.count() and button.is_visible():
+        return button
+    return page.locator("[data-filter-topic]")
+
+
 def choose_topic(page, value: str) -> None:
     button = page.locator("[data-topic-picker-button]")
     if button.count() and button.is_visible():
@@ -1225,8 +1232,9 @@ def einhoerner_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Einhörner native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Einhörner keyboard focus missing")
         choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
@@ -1299,8 +1307,9 @@ def winter_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Winter native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Winter keyboard focus missing")
         choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
@@ -1373,8 +1382,9 @@ def advent_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Advent native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Advent keyboard focus missing")
         choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
@@ -1460,8 +1470,9 @@ def obst_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Obst native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Obst keyboard focus missing")
         choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
@@ -1547,8 +1558,9 @@ def gemuese_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Gemüse native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Gemüse keyboard focus missing")
         choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
@@ -1636,8 +1648,9 @@ def fasching_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Fasching native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Fasching keyboard focus missing")
         choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
@@ -1725,8 +1738,9 @@ def fruehling_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Frühling native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Frühling keyboard focus missing")
         choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
@@ -1814,8 +1828,9 @@ def ostern_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Ostern native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Ostern keyboard focus missing")
         choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
@@ -1903,8 +1918,9 @@ def muttertag_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Muttertag native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Muttertag keyboard focus missing")
         choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
@@ -1992,8 +2008,9 @@ def sommer_case(browser, origin: str, width: int) -> None:
         if (not label.is_visible() or label.inner_text().strip() != "Thema"
                 or chooser.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{width}px Sommer native Thema selector missing")
-        chooser.focus()
-        if not chooser.evaluate("el => document.activeElement === el"):
+        control = topic_control(page)
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{width}px Sommer keyboard focus missing")
         choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
@@ -2124,17 +2141,20 @@ def assert_accessibility_context(browser, origin: str, width: int,
         check_page("[data-focused-topic-art] img")
         selector = page.locator("[data-filter-topic]")
         label = page.locator('label[for="filter-topic"]')
-        if (not selector.is_visible() or not label.is_visible()
+        if (not label.is_visible()
                 or label.inner_text().strip() != "Thema"
                 or selector.evaluate("el => el.tagName") != "SELECT"):
             raise AssertionError(f"{mode}: native Thema control/label missing")
-        bounds = selector.bounding_box()
+        control = topic_control(page)
+        if not control.is_visible():
+            raise AssertionError(f"{mode}: Thema control not visible")
+        bounds = control.bounding_box()
         if not bounds or bounds["height"] < 44:
             raise AssertionError(f"{mode}: Thema touch target below 44px")
-        selector.focus()
-        if not selector.evaluate("el => document.activeElement === el"):
+        control.focus()
+        if not control.evaluate("el => document.activeElement === el"):
             raise AssertionError(f"{mode}: Thema keyboard focus missing")
-        selector.select_option("tanzen")
+        choose_topic(page, "tanzen")
         assert_label_only(page, width, "tanzen", "Tanzen")
         if page.locator("[data-focused-topic-art] img").count():
             raise AssertionError(f"{mode}: stale image in label-only fallback")
