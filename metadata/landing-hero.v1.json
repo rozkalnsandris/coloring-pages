@@ -221,6 +221,17 @@
       "intro": "Halloween-Ausmalbilder für Kinder: Entdecke freundliche Malvorlagen rund um Halloween und drucke sie kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_705.md",
       "approval_ref": "coloring-pages#705"
+    },
+    "zahlen-lernen": {
+      "image": "/assets/zahlen-lernen-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 179072,
+      "sha256": "f4fa7f4e560e2e2180282a8e2d4d025734b9a2a4f734b76c455129ecfa2d2e11",
+      "alt": "Ausmalwiese-Hund mit bunten Zahlen, Äpfeln und Bauklötzen auf einer grünen Wiese",
+      "intro": "Zahlen lernen-Ausmalbilder für Kinder: Zahlen schreiben, zählen und Mengen entdecken – wähle ein Übungsblatt aus und drucke es kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_722.md",
+      "approval_ref": "coloring-pages#722"
     }
   }
 }

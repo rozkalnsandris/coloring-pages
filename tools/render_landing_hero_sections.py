@@ -269,6 +269,20 @@ ROUTES = {
         "nav_indent": "          ",
         "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
     },
+    "zahlen-lernen": {
+        "namespace": "topics",
+        "ancestors": ((("/", "Startseite"), ("/lernen", "Lernen"))),
+        "final": "Zahlen lernen",
+        "section": ("category-hero topic-landing-hero topic-landing-hero--static "
+                    "topic-landing-hero--with-art page-hero page-hero--static "
+                    "page-hero--with-art"),
+        "grid": "container topic-landing-grid page-hero-grid",
+        "copy": "category-hero-copy topic-landing-copy page-hero-copy",
+        "nav": ("breadcrumbs category-breadcrumbs topic-landing-breadcrumbs "
+                "page-hero-breadcrumbs"),
+        "nav_indent": "          ",
+        "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
+    },
 }
 
 

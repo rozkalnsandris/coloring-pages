@@ -6,7 +6,7 @@
   "canonical_origin": "https://ausmalwiese.de",
   "generator": {
     "source_path": "tools/coloring-pages-sitemap",
-    "git_blob_sha1": "ce69f1eca79ab37076943ee6a685ba377ff5c7ec",
+    "git_blob_sha1": "5a8a26df27398df1ca6027910e25670b4d0c853f",
     "input_argument": "--catalog",
     "snapshot_argument": "--expected-catalog-sha256",
     "candidate_verify_argument": "--verify-sitemap",
@@ -39,6 +39,7 @@
     "https://ausmalwiese.de/gemuese",
     "https://ausmalwiese.de/meerestiere",
     "https://ausmalwiese.de/weltraum",
+    "https://ausmalwiese.de/zahlen-lernen",
     "https://ausmalwiese.de/kalender.html",
     "https://ausmalwiese.de/en/",
     "https://ausmalwiese.de/en/kita",
@@ -66,6 +67,7 @@
     "https://ausmalwiese.de/en/gemuese",
     "https://ausmalwiese.de/en/meerestiere",
     "https://ausmalwiese.de/en/weltraum",
+    "https://ausmalwiese.de/en/zahlen-lernen",
     "https://ausmalwiese.de/en/kalender.html"
   ],
   "publisher_requirements": [
