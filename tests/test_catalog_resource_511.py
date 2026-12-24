@@ -30,7 +30,9 @@ class CatalogResource511Tests(unittest.TestCase):
 
     def test_home_starts_independent_registries_and_catalogue_together(self):
         self.assertIn("const catalogPromise = loadSharedCatalog();", self.app)
-        self.assertIn("const [categoryResource, topicResource, catalog] = await Promise.all([", self.app)
+        self.assertIn("const registriesPromise = Promise.all([", self.app)
+        self.assertIn("const [[categoryResource, topicResource], catalog] = await Promise.all([", self.app)
+        self.assertIn("registriesPromise,", self.app)
         self.assertIn("loadCategoryRegistry(),", self.app)
         self.assertIn("loadTopicRegistry(),", self.app)
         self.assertIn("catalogPromise,", self.app)
