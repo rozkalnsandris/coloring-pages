@@ -41,7 +41,7 @@ class TopicFilterTests(unittest.TestCase):
         from urllib.parse import parse_qs, urlsplit
         page = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn("Was möchtest du ausmalen?", page)
-        self.assertNotIn("Beliebte Themen", page)
+        self.assertIn("Beliebte Themen", page)
         self.assertEqual(page.count('name="category-browser"'), 7)
         groups = dict(re.findall(
             r'<details class="category-group category-group-([^"]+)"[^>]*>(.*?)</details>',
