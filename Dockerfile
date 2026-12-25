@@ -41,7 +41,7 @@ COPY metadata/legacy-id-aliases.json /usr/share/nginx/html/legacy-id-aliases.jso
 COPY assets /usr/share/nginx/html/assets
 
 # Render both locales from the same public templates, without runtime writes.
-COPY tools/build_english.py tools/en.json /usr/local/share/coloring-pages/
+COPY tools/build_english.py tools/en.json tools/coloring-pages-sitemap /usr/local/share/coloring-pages/
 RUN python3 /usr/local/share/coloring-pages/build_english.py /usr/share/nginx/html
 USER 101
 

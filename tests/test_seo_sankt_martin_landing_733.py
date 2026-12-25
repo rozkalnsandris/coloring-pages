@@ -132,12 +132,12 @@ class SanktMartinLandingTests(unittest.TestCase):
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         urls = [loc.text for loc in root.findall("sm:url/sm:loc", ns)]
         self.assertEqual(urls.count(f"{ORIGIN}/sankt-martin"), 1)
-        self.assertEqual(urls.count(f"{ORIGIN}/en/sankt-martin"), 1)
+        self.assertEqual(urls.count(f"{ORIGIN}/en/st-martins-day"), 1)
         self.assertEqual(
             urls.index(f"{ORIGIN}/sankt-martin"), urls.index(f"{ORIGIN}/buchstaben") + 1)
         self.assertEqual(
-            urls.index(f"{ORIGIN}/en/sankt-martin"),
-            urls.index(f"{ORIGIN}/en/buchstaben") + 1)
+            urls.index(f"{ORIGIN}/en/st-martins-day"),
+            urls.index(f"{ORIGIN}/en/letters") + 1)
 
 
 class SanktMartinEnglishBuildTests(unittest.TestCase):
@@ -156,14 +156,14 @@ class SanktMartinEnglishBuildTests(unittest.TestCase):
         shutil.copytree(ROOT / "js", cls.root / "js")
         build(cls.root)
         cls.de = (cls.root / "sankt-martin.html").read_text(encoding="utf-8")
-        cls.en = (cls.root / "en" / "sankt-martin.html").read_text(encoding="utf-8")
+        cls.en = (cls.root / "en" / "st-martins-day.html").read_text(encoding="utf-8")
 
     def alternates(self, page):
         return re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">', page)
 
     def test_hreflang_set_is_identical_and_reciprocal_in_both_locales(self):
         expected = [("de", f"{ORIGIN}/sankt-martin"),
-                    ("en", f"{ORIGIN}/en/sankt-martin"),
+                    ("en", f"{ORIGIN}/en/st-martins-day"),
                     ("x-default", f"{ORIGIN}/sankt-martin")]
         self.assertEqual(self.alternates(self.de), expected)
         self.assertEqual(self.alternates(self.en), expected)
@@ -174,7 +174,7 @@ class SanktMartinEnglishBuildTests(unittest.TestCase):
             "<title>Free printable St. Martin’s Day coloring pages | Ausmalwiese</title>",
             self.en)
         self.assertIn(
-            f'<link rel="canonical" href="{ORIGIN}/en/sankt-martin">', self.en)
+            f'<link rel="canonical" href="{ORIGIN}/en/st-martins-day">', self.en)
         self.assertIn(
             '<h1 id="category-title">Free printable St. Martin’s Day coloring pages</h1>',
             self.en)
@@ -195,8 +195,8 @@ class SanktMartinEnglishBuildTests(unittest.TestCase):
         self.assertEqual(
             [(item["name"], item["item"]) for item in items],
             [("Home", f"{ORIGIN}/en/"),
-             ("Seasons & holidays", f"{ORIGIN}/en/jahreszeiten"),
-             ("St. Martin’s Day", f"{ORIGIN}/en/sankt-martin")])
+             ("Seasons & holidays", f"{ORIGIN}/en/seasons"),
+             ("St. Martin’s Day", f"{ORIGIN}/en/st-martins-day")])
 
 
 if __name__ == "__main__":

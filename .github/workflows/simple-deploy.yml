@@ -7,6 +7,7 @@ on:
       - "Dockerfile"
       - "_headers"
       - "tools/build_english.py"
+      - "tools/coloring-pages-sitemap"
       - "tools/coloring-pages-import"
       - "tools/coloring-pages-legacy-id-compat"
       - "tools/coloring-pages-print-master"

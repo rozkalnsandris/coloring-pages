@@ -131,12 +131,12 @@ class MenschenLandingTests(unittest.TestCase):
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         urls = [loc.text for loc in root.findall("sm:url/sm:loc", ns)]
         self.assertEqual(urls.count(f"{ORIGIN}/menschen"), 1)
-        self.assertEqual(urls.count(f"{ORIGIN}/en/menschen"), 1)
+        self.assertEqual(urls.count(f"{ORIGIN}/en/people"), 1)
         self.assertEqual(
             urls.index(f"{ORIGIN}/menschen"), urls.index(f"{ORIGIN}/sankt-martin") + 1)
         self.assertEqual(
-            urls.index(f"{ORIGIN}/en/menschen"),
-            urls.index(f"{ORIGIN}/en/sankt-martin") + 1)
+            urls.index(f"{ORIGIN}/en/people"),
+            urls.index(f"{ORIGIN}/en/st-martins-day") + 1)
 
 
 class MenschenEnglishBuildTests(unittest.TestCase):
@@ -155,14 +155,14 @@ class MenschenEnglishBuildTests(unittest.TestCase):
         shutil.copytree(ROOT / "js", cls.root / "js")
         build(cls.root)
         cls.de = (cls.root / "menschen.html").read_text(encoding="utf-8")
-        cls.en = (cls.root / "en" / "menschen.html").read_text(encoding="utf-8")
+        cls.en = (cls.root / "en" / "people.html").read_text(encoding="utf-8")
 
     def alternates(self, page):
         return re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">', page)
 
     def test_hreflang_set_is_identical_and_reciprocal_in_both_locales(self):
         expected = [("de", f"{ORIGIN}/menschen"),
-                    ("en", f"{ORIGIN}/en/menschen"),
+                    ("en", f"{ORIGIN}/en/people"),
                     ("x-default", f"{ORIGIN}/menschen")]
         self.assertEqual(self.alternates(self.de), expected)
         self.assertEqual(self.alternates(self.en), expected)
@@ -173,7 +173,7 @@ class MenschenEnglishBuildTests(unittest.TestCase):
             "<title>Free printable people coloring pages | Ausmalwiese</title>",
             self.en)
         self.assertIn(
-            f'<link rel="canonical" href="{ORIGIN}/en/menschen">', self.en)
+            f'<link rel="canonical" href="{ORIGIN}/en/people">', self.en)
         self.assertIn(
             '<h1 id="category-title">Free printable people coloring pages</h1>',
             self.en)
@@ -194,8 +194,8 @@ class MenschenEnglishBuildTests(unittest.TestCase):
         self.assertEqual(
             [(item["name"], item["item"]) for item in items],
             [("Home", f"{ORIGIN}/en/"),
-             ("Characters & heroes", f"{ORIGIN}/en/figuren"),
-             ("People", f"{ORIGIN}/en/menschen")])
+             ("Characters & heroes", f"{ORIGIN}/en/characters"),
+             ("People", f"{ORIGIN}/en/people")])
 
 
 if __name__ == "__main__":

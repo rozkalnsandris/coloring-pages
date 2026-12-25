@@ -133,12 +133,12 @@ class ZahlenLernenLandingTests(unittest.TestCase):
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         urls = [loc.text for loc in root.findall("sm:url/sm:loc", ns)]
         self.assertEqual(urls.count(f"{ORIGIN}/zahlen-lernen"), 1)
-        self.assertEqual(urls.count(f"{ORIGIN}/en/zahlen-lernen"), 1)
+        self.assertEqual(urls.count(f"{ORIGIN}/en/numbers"), 1)
         self.assertEqual(
             urls.index(f"{ORIGIN}/zahlen-lernen"), urls.index(f"{ORIGIN}/weltraum") + 1)
         self.assertEqual(
-            urls.index(f"{ORIGIN}/en/zahlen-lernen"),
-            urls.index(f"{ORIGIN}/en/weltraum") + 1)
+            urls.index(f"{ORIGIN}/en/numbers"),
+            urls.index(f"{ORIGIN}/en/space") + 1)
 
 
 class ZahlenLernenEnglishBuildTests(unittest.TestCase):
@@ -157,14 +157,14 @@ class ZahlenLernenEnglishBuildTests(unittest.TestCase):
         shutil.copytree(ROOT / "js", cls.root / "js")
         build(cls.root)
         cls.de = (cls.root / "zahlen-lernen.html").read_text(encoding="utf-8")
-        cls.en = (cls.root / "en" / "zahlen-lernen.html").read_text(encoding="utf-8")
+        cls.en = (cls.root / "en" / "numbers.html").read_text(encoding="utf-8")
 
     def alternates(self, page):
         return re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">', page)
 
     def test_hreflang_set_is_identical_and_reciprocal_in_both_locales(self):
         expected = [("de", f"{ORIGIN}/zahlen-lernen"),
-                    ("en", f"{ORIGIN}/en/zahlen-lernen"),
+                    ("en", f"{ORIGIN}/en/numbers"),
                     ("x-default", f"{ORIGIN}/zahlen-lernen")]
         self.assertEqual(self.alternates(self.de), expected)
         self.assertEqual(self.alternates(self.en), expected)
@@ -175,7 +175,7 @@ class ZahlenLernenEnglishBuildTests(unittest.TestCase):
             "<title>Free printable numbers coloring pages | Ausmalwiese</title>",
             self.en)
         self.assertIn(
-            f'<link rel="canonical" href="{ORIGIN}/en/zahlen-lernen">', self.en)
+            f'<link rel="canonical" href="{ORIGIN}/en/numbers">', self.en)
         self.assertIn(
             '<h1 id="category-title">Free printable numbers coloring pages</h1>',
             self.en)
@@ -196,8 +196,8 @@ class ZahlenLernenEnglishBuildTests(unittest.TestCase):
         self.assertEqual(
             [(item["name"], item["item"]) for item in items],
             [("Home", f"{ORIGIN}/en/"),
-             ("Learning", f"{ORIGIN}/en/lernen"),
-             ("Learning numbers", f"{ORIGIN}/en/zahlen-lernen")])
+             ("Learning", f"{ORIGIN}/en/learning"),
+             ("Learning numbers", f"{ORIGIN}/en/numbers")])
 
 
 if __name__ == "__main__":

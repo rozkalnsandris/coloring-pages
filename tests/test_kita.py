@@ -116,6 +116,7 @@ class KitaTests(unittest.TestCase):
         redirects = {
             '/kita/': '/kita',
             '/kita/herbst/': '/kita/herbst',
+            '/en/preschool/autumn/': '/en/preschool/autumn',
             '/en': '/en/',
         }
         for path, target in redirects.items():

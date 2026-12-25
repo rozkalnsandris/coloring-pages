@@ -131,12 +131,12 @@ class HaustiereLandingTests(unittest.TestCase):
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         urls = [loc.text for loc in root.findall("sm:url/sm:loc", ns)]
         self.assertEqual(urls.count(f"{ORIGIN}/haustiere"), 1)
-        self.assertEqual(urls.count(f"{ORIGIN}/en/haustiere"), 1)
+        self.assertEqual(urls.count(f"{ORIGIN}/en/pets"), 1)
         self.assertEqual(
             urls.index(f"{ORIGIN}/haustiere"), urls.index(f"{ORIGIN}/menschen") + 1)
         self.assertEqual(
-            urls.index(f"{ORIGIN}/en/haustiere"),
-            urls.index(f"{ORIGIN}/en/menschen") + 1)
+            urls.index(f"{ORIGIN}/en/pets"),
+            urls.index(f"{ORIGIN}/en/people") + 1)
 
 
 class HaustiereEnglishBuildTests(unittest.TestCase):
@@ -155,14 +155,14 @@ class HaustiereEnglishBuildTests(unittest.TestCase):
         shutil.copytree(ROOT / "js", cls.root / "js")
         build(cls.root)
         cls.de = (cls.root / "haustiere.html").read_text(encoding="utf-8")
-        cls.en = (cls.root / "en" / "haustiere.html").read_text(encoding="utf-8")
+        cls.en = (cls.root / "en" / "pets.html").read_text(encoding="utf-8")
 
     def alternates(self, page):
         return re.findall(r"<link rel=\"alternate\" hreflang=\"([^\"]+)\" href=\"([^\"]+)\">", page)
 
     def test_hreflang_set_is_identical_and_reciprocal_in_both_locales(self):
         expected = [("de", f"{ORIGIN}/haustiere"),
-                    ("en", f"{ORIGIN}/en/haustiere"),
+                    ("en", f"{ORIGIN}/en/pets"),
                     ("x-default", f"{ORIGIN}/haustiere")]
         self.assertEqual(self.alternates(self.de), expected)
         self.assertEqual(self.alternates(self.en), expected)
@@ -173,7 +173,7 @@ class HaustiereEnglishBuildTests(unittest.TestCase):
             "<title>Free printable pet coloring pages | Ausmalwiese</title>",
             self.en)
         self.assertIn(
-            f"<link rel=\"canonical\" href=\"{ORIGIN}/en/haustiere\">", self.en)
+            f"<link rel=\"canonical\" href=\"{ORIGIN}/en/pets\">", self.en)
         self.assertIn(
             "<h1 id=\"category-title\">Free printable pet coloring pages</h1>",
             self.en)
@@ -194,8 +194,8 @@ class HaustiereEnglishBuildTests(unittest.TestCase):
         self.assertEqual(
             [(item["name"], item["item"]) for item in items],
             [("Home", f"{ORIGIN}/en/"),
-             ("Animals", f"{ORIGIN}/en/tiere"),
-             ("Pets", f"{ORIGIN}/en/haustiere")])
+             ("Animals", f"{ORIGIN}/en/animals"),
+             ("Pets", f"{ORIGIN}/en/pets")])
 
 
 if __name__ == "__main__":

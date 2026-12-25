@@ -16,7 +16,9 @@ ORIGIN = "https://ausmalwiese.de"
 CATEGORY_ROUTES = ("tiere", "fahrzeuge", "alphabet", "lernen", "figuren", "jahreszeiten", "essen-natur")
 PILOT_TOPIC_ROUTES = ("herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier", "bauernhof", "obst", "gemuese", "meerestiere", "weltraum", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden")
 STATIC_PATHS = ["/", "/kita", *(f"/{route}" for route in CATEGORY_ROUTES), *(f"/{route}" for route in PILOT_TOPIC_ROUTES), "/kalender.html"]
-STATIC_URLS = [f"{ORIGIN}{prefix}{path}" for prefix in ("", "/en") for path in STATIC_PATHS]
+STATIC_URLS = [f"{ORIGIN}{path}" for path in STATIC_PATHS]
+EN_PATHS = runpy.run_path(str(HELPER))["EN_PATHS"]
+STATIC_URLS += [f"{ORIGIN}/en{EN_PATHS.get(path, path)}" for path in STATIC_PATHS]
 
 
 def entry(activity_id):
@@ -137,9 +139,10 @@ class SitemapGeneratorTests(unittest.TestCase):
         self.assertIn(f'xmlns:xhtml="{XHTML_NS}"', result.stdout)
         alternates = sitemap_alternates(result.stdout)
         for path in STATIC_PATHS:
-            expected = pair_alternates(f"{ORIGIN}{path}", f"{ORIGIN}/en{path}")
+            en_url = f"{ORIGIN}/en{EN_PATHS.get(path, path)}"
+            expected = pair_alternates(f"{ORIGIN}{path}", en_url)
             self.assertEqual(alternates[f"{ORIGIN}{path}"], expected)
-            self.assertEqual(alternates[f"{ORIGIN}/en{path}"], expected)
+            self.assertEqual(alternates[en_url], expected)
         de_detail = f"{ORIGIN}/detail.html?id=9912254"
         en_detail = f"{ORIGIN}/en/detail.html?id=9912254"
         expected = pair_alternates(de_detail, en_detail)

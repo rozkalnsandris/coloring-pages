@@ -8,6 +8,10 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+import sys
+sys.path.insert(0, str(ROOT / "tools"))
+from build_english import EN_PATHS  # noqa: E402
 ORIGIN = "https://ausmalwiese.de"
 OLD = "https://coloring.rozkalns.net"
 
@@ -83,7 +87,8 @@ class SeoCategoryLandingTests(unittest.TestCase):
 
     def test_static_and_generated_sitemaps_include_landings_once(self):
         paths = ["/", "/kita", *(f"/{x}" for x in self.ids), "/essen-natur", "/herbst", "/halloween", "/weihnachten", "/winter", "/advent", "/sommer", "/fruehling", "/ostern", "/blumen", "/sport", "/einhoerner", "/dinosaurier", "/bauernhof", "/obst", "/gemuese", "/meerestiere", "/weltraum", "/zahlen-lernen", "/wildtiere", "/buchstaben", "/sankt-martin", "/menschen", "/haustiere", "/blockwelt", "/berufe", "/ausschneiden", "/kalender.html"]
-        expected = [f"{ORIGIN}{prefix}{path}" for prefix in ("", "/en") for path in paths]
+        expected = [f"{ORIGIN}{path}" for path in paths] + \
+            [f"{ORIGIN}/en{EN_PATHS.get(path, path)}" for path in paths]
         root = ET.fromstring(read("sitemap.xml"))
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         urls = [loc.text for loc in root.findall("sm:url/sm:loc", ns)]

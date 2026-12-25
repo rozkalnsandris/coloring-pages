@@ -131,12 +131,12 @@ class WildtiereLandingTests(unittest.TestCase):
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         urls = [loc.text for loc in root.findall("sm:url/sm:loc", ns)]
         self.assertEqual(urls.count(f"{ORIGIN}/wildtiere"), 1)
-        self.assertEqual(urls.count(f"{ORIGIN}/en/wildtiere"), 1)
+        self.assertEqual(urls.count(f"{ORIGIN}/en/wild-animals"), 1)
         self.assertEqual(
             urls.index(f"{ORIGIN}/wildtiere"), urls.index(f"{ORIGIN}/zahlen-lernen") + 1)
         self.assertEqual(
-            urls.index(f"{ORIGIN}/en/wildtiere"),
-            urls.index(f"{ORIGIN}/en/zahlen-lernen") + 1)
+            urls.index(f"{ORIGIN}/en/wild-animals"),
+            urls.index(f"{ORIGIN}/en/numbers") + 1)
 
 
 class WildtiereEnglishBuildTests(unittest.TestCase):
@@ -155,14 +155,14 @@ class WildtiereEnglishBuildTests(unittest.TestCase):
         shutil.copytree(ROOT / "js", cls.root / "js")
         build(cls.root)
         cls.de = (cls.root / "wildtiere.html").read_text(encoding="utf-8")
-        cls.en = (cls.root / "en" / "wildtiere.html").read_text(encoding="utf-8")
+        cls.en = (cls.root / "en" / "wild-animals.html").read_text(encoding="utf-8")
 
     def alternates(self, page):
         return re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">', page)
 
     def test_hreflang_set_is_identical_and_reciprocal_in_both_locales(self):
         expected = [("de", f"{ORIGIN}/wildtiere"),
-                    ("en", f"{ORIGIN}/en/wildtiere"),
+                    ("en", f"{ORIGIN}/en/wild-animals"),
                     ("x-default", f"{ORIGIN}/wildtiere")]
         self.assertEqual(self.alternates(self.de), expected)
         self.assertEqual(self.alternates(self.en), expected)
@@ -173,7 +173,7 @@ class WildtiereEnglishBuildTests(unittest.TestCase):
             "<title>Free printable wild animal coloring pages | Ausmalwiese</title>",
             self.en)
         self.assertIn(
-            f'<link rel="canonical" href="{ORIGIN}/en/wildtiere">', self.en)
+            f'<link rel="canonical" href="{ORIGIN}/en/wild-animals">', self.en)
         self.assertIn(
             '<h1 id="category-title">Free printable wild animal coloring pages</h1>',
             self.en)
@@ -194,8 +194,8 @@ class WildtiereEnglishBuildTests(unittest.TestCase):
         self.assertEqual(
             [(item["name"], item["item"]) for item in items],
             [("Home", f"{ORIGIN}/en/"),
-             ("Animals", f"{ORIGIN}/en/tiere"),
-             ("Wild animals", f"{ORIGIN}/en/wildtiere")])
+             ("Animals", f"{ORIGIN}/en/animals"),
+             ("Wild animals", f"{ORIGIN}/en/wild-animals")])
 
 
 if __name__ == "__main__":

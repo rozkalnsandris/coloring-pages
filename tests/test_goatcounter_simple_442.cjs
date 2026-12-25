@@ -115,7 +115,7 @@ function mount({choice="", pathname="/", search="", hostname="ausmalwiese.de", p
   const x=mount({choice:"granted",search:"?utm_source=instagram&utm_medium=social&utm_campaign=story&utm_campaign=private&token=secret"});
   assert.deepEqual(x.sent(),{p:"/"});
 }
-for (const pathname of ["/kita","/kita/herbst","/en/kita","/en/kita/herbst"]) {
+for (const pathname of ["/kita","/kita/herbst","/en/preschool","/en/preschool/autumn"]) {
   const x=mount({pathname,search:"?private=redacted"});
   assert.equal(x.requests.length,0);
   x.allow.click();

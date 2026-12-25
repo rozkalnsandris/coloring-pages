@@ -132,12 +132,12 @@ class BuchstabenLandingTests(unittest.TestCase):
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         urls = [loc.text for loc in root.findall("sm:url/sm:loc", ns)]
         self.assertEqual(urls.count(f"{ORIGIN}/buchstaben"), 1)
-        self.assertEqual(urls.count(f"{ORIGIN}/en/buchstaben"), 1)
+        self.assertEqual(urls.count(f"{ORIGIN}/en/letters"), 1)
         self.assertEqual(
             urls.index(f"{ORIGIN}/buchstaben"), urls.index(f"{ORIGIN}/wildtiere") + 1)
         self.assertEqual(
-            urls.index(f"{ORIGIN}/en/buchstaben"),
-            urls.index(f"{ORIGIN}/en/wildtiere") + 1)
+            urls.index(f"{ORIGIN}/en/letters"),
+            urls.index(f"{ORIGIN}/en/wild-animals") + 1)
 
 
 class BuchstabenEnglishBuildTests(unittest.TestCase):
@@ -156,14 +156,14 @@ class BuchstabenEnglishBuildTests(unittest.TestCase):
         shutil.copytree(ROOT / "js", cls.root / "js")
         build(cls.root)
         cls.de = (cls.root / "buchstaben.html").read_text(encoding="utf-8")
-        cls.en = (cls.root / "en" / "buchstaben.html").read_text(encoding="utf-8")
+        cls.en = (cls.root / "en" / "letters.html").read_text(encoding="utf-8")
 
     def alternates(self, page):
         return re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">', page)
 
     def test_hreflang_set_is_identical_and_reciprocal_in_both_locales(self):
         expected = [("de", f"{ORIGIN}/buchstaben"),
-                    ("en", f"{ORIGIN}/en/buchstaben"),
+                    ("en", f"{ORIGIN}/en/letters"),
                     ("x-default", f"{ORIGIN}/buchstaben")]
         self.assertEqual(self.alternates(self.de), expected)
         self.assertEqual(self.alternates(self.en), expected)
@@ -174,7 +174,7 @@ class BuchstabenEnglishBuildTests(unittest.TestCase):
             "<title>Free printable letter coloring pages | Ausmalwiese</title>",
             self.en)
         self.assertIn(
-            f'<link rel="canonical" href="{ORIGIN}/en/buchstaben">', self.en)
+            f'<link rel="canonical" href="{ORIGIN}/en/letters">', self.en)
         self.assertIn(
             '<h1 id="category-title">Free printable letter coloring pages</h1>',
             self.en)
@@ -195,8 +195,8 @@ class BuchstabenEnglishBuildTests(unittest.TestCase):
         self.assertEqual(
             [(item["name"], item["item"]) for item in items],
             [("Home", f"{ORIGIN}/en/"),
-             ("Learning", f"{ORIGIN}/en/lernen"),
-             ("Letters", f"{ORIGIN}/en/buchstaben")])
+             ("Learning", f"{ORIGIN}/en/learning"),
+             ("Letters", f"{ORIGIN}/en/letters")])
 
 
 if __name__ == "__main__":

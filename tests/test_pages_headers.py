@@ -32,7 +32,7 @@ def parse_rules():
 
 def test_document_rules_must_revalidate():
     rules = parse_rules()
-    for pattern in ("/", "/en/", "/:page", "/en/:page", "/kita/herbst", "/en/kita/herbst"):
+    for pattern in ("/", "/en/", "/:page", "/en/:page", "/kita/herbst", "/en/preschool/autumn"):
         assert pattern in rules, f"missing document rule {pattern}"
         cc = rules[pattern]["cache-control"]
         assert "max-age=0" in cc or "no-cache" in cc, (pattern, cc)

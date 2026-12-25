@@ -134,7 +134,7 @@
   if (choice) hideDecision();
   else showDecision();
 
-  const KITA_PATHS = new Set(["/kita", "/kita/herbst", "/en/kita", "/en/kita/herbst"]);
+  const KITA_PATHS = new Set(["/kita", "/kita/herbst", "/en/preschool", "/en/preschool/autumn"]);
   const HOME_PATHS = new Map([
     ["/", "/"], ["/index.html", "/"],
     ["/en/", "/en/"], ["/en/index.html", "/en/"],

@@ -132,12 +132,12 @@ class AusschneidenLandingTests(unittest.TestCase):
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         urls = [loc.text for loc in root.findall("sm:url/sm:loc", ns)]
         self.assertEqual(urls.count(f"{ORIGIN}/ausschneiden"), 1)
-        self.assertEqual(urls.count(f"{ORIGIN}/en/ausschneiden"), 1)
+        self.assertEqual(urls.count(f"{ORIGIN}/en/cutting-out"), 1)
         self.assertEqual(
             urls.index(f"{ORIGIN}/ausschneiden"), urls.index(f"{ORIGIN}/berufe") + 1)
         self.assertEqual(
-            urls.index(f"{ORIGIN}/en/ausschneiden"),
-            urls.index(f"{ORIGIN}/en/berufe") + 1)
+            urls.index(f"{ORIGIN}/en/cutting-out"),
+            urls.index(f"{ORIGIN}/en/jobs") + 1)
 
 
 class AusschneidenEnglishBuildTests(unittest.TestCase):
@@ -156,14 +156,14 @@ class AusschneidenEnglishBuildTests(unittest.TestCase):
         shutil.copytree(ROOT / "js", cls.root / "js")
         build(cls.root)
         cls.de = (cls.root / "ausschneiden.html").read_text(encoding="utf-8")
-        cls.en = (cls.root / "en" / "ausschneiden.html").read_text(encoding="utf-8")
+        cls.en = (cls.root / "en" / "cutting-out.html").read_text(encoding="utf-8")
 
     def alternates(self, page):
         return re.findall(r"<link rel=\"alternate\" hreflang=\"([^\"]+)\" href=\"([^\"]+)\">", page)
 
     def test_hreflang_set_is_identical_and_reciprocal_in_both_locales(self):
         expected = [("de", f"{ORIGIN}/ausschneiden"),
-                    ("en", f"{ORIGIN}/en/ausschneiden"),
+                    ("en", f"{ORIGIN}/en/cutting-out"),
                     ("x-default", f"{ORIGIN}/ausschneiden")]
         self.assertEqual(self.alternates(self.de), expected)
         self.assertEqual(self.alternates(self.en), expected)
@@ -174,7 +174,7 @@ class AusschneidenEnglishBuildTests(unittest.TestCase):
             "<title>Free printable cut-out coloring pages | Ausmalwiese</title>",
             self.en)
         self.assertIn(
-            f"<link rel=\"canonical\" href=\"{ORIGIN}/en/ausschneiden\">", self.en)
+            f"<link rel=\"canonical\" href=\"{ORIGIN}/en/cutting-out\">", self.en)
         self.assertIn(
             "<h1 id=\"category-title\">Free printable cut-out coloring pages</h1>",
             self.en)
@@ -195,8 +195,8 @@ class AusschneidenEnglishBuildTests(unittest.TestCase):
         self.assertEqual(
             [(item["name"], item["item"]) for item in items],
             [("Home", f"{ORIGIN}/en/"),
-             ("Learning", f"{ORIGIN}/en/lernen"),
-             ("Cutting Out", f"{ORIGIN}/en/ausschneiden")])
+             ("Learning", f"{ORIGIN}/en/learning"),
+             ("Cutting Out", f"{ORIGIN}/en/cutting-out")])
 
 
 if __name__ == "__main__":
