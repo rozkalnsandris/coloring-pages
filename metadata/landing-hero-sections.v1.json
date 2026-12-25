@@ -554,6 +554,24 @@
           "label": "Baufahrzeuge"
         }
       ]
+    },
+    "deutschland": {
+      "namespace": "topics",
+      "heading": "Kostenlose Deutschland-Ausmalbilder zum Ausdrucken",
+      "intro": "Deutschland-Ausmalbilder für Kinder: Entdecke das Dirndl-Mädchen, den Strandkorb und das Fachwerkhaus. Dazu kommen die Deutschland-Kuckucksuhr, das Brandenburger Tor und ein Mädchen mit Deutschland-Flagge. Auch ein Junge mit Deutschland-Flagge wartet aufs Ausmalen. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/figuren",
+          "label": "Figuren & Helden"
+        },
+        {
+          "label": "Deutschland"
+        }
+      ]
     }
   }
 }

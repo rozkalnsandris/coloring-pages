@@ -113,6 +113,18 @@
           approval_ref: "coloring-pages#730"
         })
       }),
+      "deutschland": Object.freeze({
+        intro: "Deutschland-Ausmalbilder f\u00fcr Kinder: Brandenburger Tor, Kuckucksuhr, Fachwerkhaus, Strandkorb, Dirndl und Deutschland-Flaggen entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/deutschland-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund auf einer Reise durch Deutschland mit Brandenburger Tor, Schloss Neuschwanstein, Alpen mit Seilbahn, Brezelstand und schwarz-rot-goldener Wimpelkette",
+          sha256: "a01975cdce8eb4a6574af130d266c88de6382bd4157ab2e6661c9ea832efcc75",
+          provenance: "docs/TOPIC_HERO_ARTWORK_767.md",
+          approval_ref: "coloring-pages#767"
+        })
+      }),
       "dinosaurier": Object.freeze({
         intro: "Dinosaurier-Ausmalbilder f\u00fcr Kinder: W\u00e4hle eine Malvorlage aus und drucke sie auf A4 aus.",
         image: Object.freeze({
