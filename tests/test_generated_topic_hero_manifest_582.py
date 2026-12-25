@@ -17,7 +17,7 @@ class GeneratedTopicHero582Tests(unittest.TestCase):
     def test_generated_file_is_exact_reviewed_manifest_projection(self):
         js = (ROOT / "js/topic-hero-content.js").read_text(encoding="utf-8")
         self.assertEqual(js, render(ROOT))
-        self.assertEqual(js.count("image: Object.freeze("), 27)
+        self.assertEqual(js.count("image: Object.freeze("), 28)
         self.assertIn("Object.prototype.hasOwnProperty.call", js)
         self.assertNotIn("fetch(", js)
         self.assertNotIn("landing-hero.v1.json", js)
@@ -70,6 +70,7 @@ console.log(JSON.stringify({
   haustiere: api.get("haustiere"),
   blockwelt: api.get("blockwelt"),
   berufe: api.get("berufe"),
+  ausschneiden: api.get("ausschneiden"),
   tanzen: api.get("tanzen"),
   invalid: api.get("../herbst"),
   prototype: api.get("constructor"),

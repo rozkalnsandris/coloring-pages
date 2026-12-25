@@ -40,6 +40,7 @@ const TOPIC_LANDING_ROUTES = Object.freeze({
   haustiere: "/haustiere",
   blockwelt: "/blockwelt",
   berufe: "/berufe",
+  ausschneiden: "/ausschneiden",
 });
 
 function entryTopicIds(entry) {

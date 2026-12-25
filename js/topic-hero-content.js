@@ -17,6 +17,18 @@
           approval_ref: "coloring-pages#619"
         })
       }),
+      "ausschneiden": Object.freeze({
+        intro: "Ausschneiden-Ausmalbilder f\u00fcr Kinder: Eulen, Schneemann, Monster, Pilz und K\u00fcrbisfigur zum Ausschneiden, Kleben und Zusammensetzen entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/ausschneiden-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund am Basteltisch mit Schere, buntem Papier, Papierkette, ausgeschnittenen Sternen und Herzen und einer Papierschneeflocke",
+          sha256: "963a1962bbf629e897945dc5d78fa623e43d05c379b1e9eef4ee457d70f992c6",
+          provenance: "docs/TOPIC_HERO_ARTWORK_749.md",
+          approval_ref: "coloring-pages#749"
+        })
+      }),
       "bauernhof": Object.freeze({
         intro: "Bauernhof-Ausmalbilder f\u00fcr Kinder: W\u00e4hle ein Motiv aus und drucke deine Malvorlage auf A4 aus.",
         image: Object.freeze({
