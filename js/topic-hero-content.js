@@ -389,6 +389,18 @@
           approval_ref: "coloring-pages#600"
         })
       }),
+      "wetter": Object.freeze({
+        intro: "Wetter-Ausmalbilder f\u00fcr Kinder: Regenbogen mit Wolken, Kind mit Regenschirm, Entchen im Herbstregen und Zuordnungsaufgaben rund ums Wetter entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/wetter-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund in gelbem Regenmantel und Gummistiefeln planscht in einer Pf\u00fctze, mit Regenbogen, Sonne, Regenwolke, Schneemann und Herbstbl\u00e4ttern unter einem Baum",
+          sha256: "ca1a8dc1e980b5a689dd1146687577a5b9dbf848bfea67f6915adedab52e8d80",
+          provenance: "docs/TOPIC_HERO_ARTWORK_776.md",
+          approval_ref: "coloring-pages#776"
+        })
+      }),
       "wildtiere": Object.freeze({
         intro: "Wildtiere-Ausmalbilder f\u00fcr Kinder: L\u00f6we, Tiger, Elefant und viele weitere wilde Tiere entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
         image: Object.freeze({

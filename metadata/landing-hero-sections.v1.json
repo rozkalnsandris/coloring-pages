@@ -608,6 +608,24 @@
           "label": "Märchen"
         }
       ]
+    },
+    "wetter": {
+      "namespace": "topics",
+      "heading": "Kostenlose Wetter-Ausmalbilder zum Ausdrucken",
+      "intro": "Wetter-Ausmalbilder für Kinder: Entdecke einen Regenbogen mit Wolken, ein Kind mit Regenschirm im Herbst und zwei Entchen im Herbstregen. Dazu kommen zwei Zuordnungsaufgaben, bei denen Kleidung und Dinge dem passenden Wetter zugeordnet werden. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/essen-natur",
+          "label": "Essen & Natur"
+        },
+        {
+          "label": "Wetter"
+        }
+      ]
     }
   }
 }

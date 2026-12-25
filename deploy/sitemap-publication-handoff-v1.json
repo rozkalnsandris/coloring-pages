@@ -6,7 +6,7 @@
   "canonical_origin": "https://ausmalwiese.de",
   "generator": {
     "source_path": "tools/coloring-pages-sitemap",
-    "git_blob_sha1": "a47c028944f2b9ea3f32223bdb41f6086090c368",
+    "git_blob_sha1": "081621e9e9364cdae0eddddea58844d3dc0a8244",
     "input_argument": "--catalog",
     "snapshot_argument": "--expected-catalog-sha256",
     "candidate_verify_argument": "--verify-sitemap",
@@ -55,6 +55,7 @@
     "https://ausmalwiese.de/deutschland",
     "https://ausmalwiese.de/babys",
     "https://ausmalwiese.de/maerchen",
+    "https://ausmalwiese.de/wetter",
     "https://ausmalwiese.de/kalender.html",
     "https://ausmalwiese.de/en/",
     "https://ausmalwiese.de/en/preschool",
@@ -98,6 +99,7 @@
     "https://ausmalwiese.de/en/germany",
     "https://ausmalwiese.de/en/babies",
     "https://ausmalwiese.de/en/fairy-tales",
+    "https://ausmalwiese.de/en/weather",
     "https://ausmalwiese.de/en/calendar.html"
   ],
   "publisher_requirements": [
