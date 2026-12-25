@@ -392,6 +392,24 @@
           "label": "Sankt Martin"
         }
       ]
+    },
+    "menschen": {
+      "namespace": "topics",
+      "heading": "Kostenlose Menschen-Ausmalbilder zum Ausdrucken",
+      "intro": "Menschen-Ausmalbilder für Kinder: Entdecke Jungen und Mädchen beim Spielen, Winken und Lachen – beim Fußballspielen, Fahrradfahren, Keksebacken, Malen und Bücherlesen. Ein Junge und ein Mädchen pflanzen einen Baum, lassen einen Drachen steigen und bauen eine Sandburg. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/figuren",
+          "label": "Figuren & Helden"
+        },
+        {
+          "label": "Menschen"
+        }
+      ]
     }
   }
 }

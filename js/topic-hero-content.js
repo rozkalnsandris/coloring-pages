@@ -149,6 +149,18 @@
           approval_ref: "coloring-pages#606"
         })
       }),
+      "menschen": Object.freeze({
+        intro: "Menschen-Ausmalbilder f\u00fcr Kinder: Jungen und M\u00e4dchen beim Spielen, Fahrradfahren, Keksebacken und Drachensteigen entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/menschen-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund mit Kindern auf einer Parkwiese: M\u00e4dchen mit Springseil, Junge mit Fu\u00dfball, Kind mit Drachen, Baby und Eltern beim Picknick unter einem Baum",
+          sha256: "971f6fc589bfd9d891e657a9e156bddddf7100f4a74b14b01d2e8c49ae23d965",
+          provenance: "docs/TOPIC_HERO_ARTWORK_736.md",
+          approval_ref: "coloring-pages#736"
+        })
+      }),
       "muttertag": Object.freeze({
         intro: "Entdecke liebevolle Malvorlagen zum Muttertag und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
         image: Object.freeze({
