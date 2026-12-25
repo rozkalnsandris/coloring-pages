@@ -656,6 +656,7 @@ const TOPIC_LANDING_ROUTES = Object.freeze({
   blockwelt: "/blockwelt",
   berufe: "/berufe",
   ausschneiden: "/ausschneiden",
+  tanzen: "/tanzen",
 });
 
 function renderTopicOptions() {

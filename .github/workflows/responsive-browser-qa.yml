@@ -23,6 +23,7 @@ on:
       - assets/blockwelt-topic-hero.webp
       - assets/berufe-topic-hero.webp
       - assets/ausschneiden-topic-hero.webp
+      - assets/tanzen-topic-hero.webp
       - assets/blumen-topic-hero.webp
       - assets/meerestiere-topic-hero.webp
       - assets/sport-topic-hero.webp
@@ -73,6 +74,7 @@ on:
       - blockwelt.html
       - berufe.html
       - ausschneiden.html
+      - tanzen.html
       - css/**
       - js/category-mobile-rows.js
       - js/print-basket-ui.mjs
