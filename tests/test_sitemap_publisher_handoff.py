@@ -107,8 +107,7 @@ class SitemapPublisherHandoffTests(unittest.TestCase):
                 "https://ausmalwiese.de/en/letters",
                 "https://ausmalwiese.de/en/st-martins-day",
                 "https://ausmalwiese.de/en/people",
-                                "https://ausmalwiese.de/en/pets","https://ausmalwiese.de/en/block-world","https://ausmalwiese.de/en/jobs","https://ausmalwiese.de/en/calendar.html",
-                                "https://ausmalwiese.de/en/pets","https://ausmalwiese.de/en/block-world","https://ausmalwiese.de/en/cutting-out","https://ausmalwiese.de/en/calendar.html",
+                                "https://ausmalwiese.de/en/pets","https://ausmalwiese.de/en/block-world","https://ausmalwiese.de/en/jobs","https://ausmalwiese.de/en/cutting-out","https://ausmalwiese.de/en/calendar.html",
             ],
         )
 

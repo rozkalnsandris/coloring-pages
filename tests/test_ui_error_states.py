@@ -491,8 +491,7 @@ class SEOPreflightTests(unittest.TestCase):
             "https://ausmalwiese.de/en/letters",
             "https://ausmalwiese.de/en/st-martins-day",
             "https://ausmalwiese.de/en/people",
-                        "https://ausmalwiese.de/en/pets","https://ausmalwiese.de/en/block-world","https://ausmalwiese.de/en/jobs","https://ausmalwiese.de/en/calendar.html",
-                        "https://ausmalwiese.de/en/pets","https://ausmalwiese.de/en/block-world","https://ausmalwiese.de/en/cutting-out","https://ausmalwiese.de/en/calendar.html",
+                        "https://ausmalwiese.de/en/pets","https://ausmalwiese.de/en/block-world","https://ausmalwiese.de/en/jobs","https://ausmalwiese.de/en/cutting-out","https://ausmalwiese.de/en/calendar.html",
         ])
         self.assertEqual(len(urls), len(set(urls)), "Duplicate URLs in sitemap")
         self.assertFalse(any("?" in item or "detail.html" in item for item in urls))
