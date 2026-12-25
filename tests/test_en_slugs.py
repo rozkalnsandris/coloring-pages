@@ -113,7 +113,7 @@ class EnSlugNginxTests(unittest.TestCase):
 
     def test_legacy_location_matches_the_map_keys(self):
         match = re.search(
-            r"location ~ \^/en/\(([^)]*)\)\$ \{\s*return 301 \$en_legacy_redirect;",
+            r"location ~ \^/en/\(([^)]*)\)\$ \{\s*absolute_redirect off;\s*return 301 \$en_legacy_redirect;",
             self.nginx)
         self.assertIsNotNone(match)
         group = {part.replace("\\", "") for part in match.group(1).split("|")}
