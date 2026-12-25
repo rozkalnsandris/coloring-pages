@@ -74,8 +74,9 @@ class TopicHero567Tests(unittest.TestCase):
         self.assertIn('"halloween": Object.freeze(', code)
         self.assertIn('"zahlen-lernen": Object.freeze(', code)
         self.assertIn('"wildtiere": Object.freeze(', code)
+        self.assertIn('"buchstaben": Object.freeze(', code)
         self.assertNotIn("tanzen: Object.freeze(", code)
-        self.assertEqual(code.count('image: Object.freeze('), 21)
+        self.assertEqual(code.count('image: Object.freeze('), 22)
         self.assertIn('d077de2efb5b291cf41140722958aa771fea6bd716da387a37458af700b0ad74', code)
         for file in ("js/topic-hero-content.js", "js/app.js"):
             subprocess.run(["node", "--check", str(ROOT / file)], check=True, timeout=15)

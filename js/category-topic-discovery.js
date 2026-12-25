@@ -25,6 +25,7 @@
   weltraum: "/weltraum",
   "zahlen-lernen": "/zahlen-lernen",
   wildtiere: "/wildtiere",
+  buchstaben: "/buchstaben",
 });
 
   function fail(message) {

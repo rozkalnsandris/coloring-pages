@@ -41,6 +41,18 @@
           approval_ref: "coloring-pages#602"
         })
       }),
+      "buchstaben": Object.freeze({
+        intro: "Buchstaben-Ausmalbilder f\u00fcr Kinder: Das Alphabet von A bis Z entdecken, Buchstaben nachspuren und schreiben \u00fcben \u2013 w\u00e4hle ein Blatt aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/buchstaben-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund mit gro\u00dfen bunten Buchstaben A, B und C, Alphabet-Baukl\u00f6tzen und Bilderbuch unter einem Baum",
+          sha256: "1f9e9dc50d7c728363d47ef9af01cd2dcf9d1ce7415452eebb6c047fc4b06500",
+          provenance: "docs/TOPIC_HERO_ARTWORK_730.md",
+          approval_ref: "coloring-pages#730"
+        })
+      }),
       "dinosaurier": Object.freeze({
         intro: "Dinosaurier-Ausmalbilder f\u00fcr Kinder: W\u00e4hle eine Malvorlage aus und drucke sie auf A4 aus.",
         image: Object.freeze({

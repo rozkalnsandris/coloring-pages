@@ -243,6 +243,17 @@
       "intro": "Wildtiere-Ausmalbilder für Kinder: Löwe, Tiger, Elefant und viele weitere wilde Tiere entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_727.md",
       "approval_ref": "coloring-pages#727"
+    },
+    "buchstaben": {
+      "image": "/assets/buchstaben-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 161160,
+      "sha256": "1f9e9dc50d7c728363d47ef9af01cd2dcf9d1ce7415452eebb6c047fc4b06500",
+      "alt": "Ausmalwiese-Hund mit großen bunten Buchstaben A, B und C, Alphabet-Bauklötzen und Bilderbuch unter einem Baum",
+      "intro": "Buchstaben-Ausmalbilder für Kinder: Das Alphabet von A bis Z entdecken, Buchstaben nachspuren und schreiben üben – wähle ein Blatt aus und drucke es kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_730.md",
+      "approval_ref": "coloring-pages#730"
     }
   }
 }
