@@ -34,6 +34,7 @@
   ausschneiden: "/ausschneiden",
   tanzen: "/tanzen",
   autos: "/autos",
+  drachen: "/drachen",
 });
 
   function fail(message) {

@@ -518,6 +518,24 @@
           "label": "Autos"
         }
       ]
+    },
+    "drachen": {
+      "namespace": "topics",
+      "heading": "Kostenlose Drachen-Ausmalbilder zum Ausdrucken",
+      "intro": "Drachen-Ausmalbilder für Kinder: Entdecke den freundlichen Drachen, das Drachenbaby mit Stern und das winkende Drachenbaby. Dazu kommen ein kleiner Drache mit Flamme, ein schlafendes Drachenbaby und ein Drachenbaby, das gerade aus dem Ei schlüpft. Auch die Drachenfamilie, ein sitzender kleiner Drache und ein kleiner Feuerdrache warten aufs Ausmalen. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/figuren",
+          "label": "Figuren & Helden"
+        },
+        {
+          "label": "Drachen"
+        }
+      ]
     }
   }
 }

@@ -113,6 +113,18 @@
           approval_ref: "coloring-pages#598"
         })
       }),
+      "drachen": Object.freeze({
+        intro: "Drachen-Ausmalbilder f\u00fcr Kinder: Freundlicher Drache, Drachenbaby mit Stern, winkendes Drachenbaby, kleiner Feuerdrache, Drachenfamilie und Drachenbaby im Ei entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/drachen-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund auf einer Blumenwiese mit drei Drachenbabys \u2013 einem gr\u00fcnen, einem lila fliegenden und einem rosa \u2013, M\u00e4rchenschloss, Regenbogen und See im Hintergrund",
+          sha256: "1b3b865abc731908cdfe87a9e5d3e524115fd1e55a62828e2deea93a278c3398",
+          provenance: "docs/TOPIC_HERO_ARTWORK_761.md",
+          approval_ref: "coloring-pages#761"
+        })
+      }),
       "einhoerner": Object.freeze({
         intro: "Einh\u00f6rner-Ausmalbilder f\u00fcr Kinder: W\u00e4hle eine Malvorlage aus und drucke sie kostenlos auf A4 aus.",
         image: Object.freeze({
