@@ -409,6 +409,20 @@ ROUTES = {
         "nav_indent": "          ",
         "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
     },
+    "autos": {
+        "namespace": "topics",
+        "ancestors": ((("/", "Startseite"), ("/fahrzeuge", "Fahrzeuge"))),
+        "final": "Autos",
+        "section": ("category-hero topic-landing-hero topic-landing-hero--static "
+                    "topic-landing-hero--with-art page-hero page-hero--static "
+                    "page-hero--with-art"),
+        "grid": "container topic-landing-grid page-hero-grid",
+        "copy": "category-hero-copy topic-landing-copy page-hero-copy",
+        "nav": ("breadcrumbs category-breadcrumbs topic-landing-breadcrumbs "
+                "page-hero-breadcrumbs"),
+        "nav_indent": "          ",
+        "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
+    },
 }
 
 

@@ -33,6 +33,7 @@
   berufe: "/berufe",
   ausschneiden: "/ausschneiden",
   tanzen: "/tanzen",
+  autos: "/autos",
 });
 
   function fail(message) {
