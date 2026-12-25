@@ -590,6 +590,24 @@
           "label": "Babys"
         }
       ]
+    },
+    "maerchen": {
+      "namespace": "topics",
+      "heading": "Kostenlose Märchen-Ausmalbilder zum Ausdrucken",
+      "intro": "Märchen-Ausmalbilder für Kinder: Entdecke den Froschkönig mit Krone, einen Gartenzwerg und den Hofnarr mit Eule. Dazu kommen der Rattenfänger, ein weiterer Gartenzwerg und ein Märchenschloss. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/figuren",
+          "label": "Figuren & Helden"
+        },
+        {
+          "label": "Märchen"
+        }
+      ]
     }
   }
 }

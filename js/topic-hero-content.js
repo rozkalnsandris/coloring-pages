@@ -245,6 +245,18 @@
           approval_ref: "coloring-pages#567"
         })
       }),
+      "maerchen": Object.freeze({
+        intro: "M\u00e4rchen-Ausmalbilder f\u00fcr Kinder: Froschk\u00f6nig mit Krone, Gartenzwerg, Hofnarr mit Eule, Rattenf\u00e4nger und M\u00e4rchenschloss entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/maerchen-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund in einer M\u00e4rchenwelt mit Fee mit Zauberstab, Froschk\u00f6nig mit Krone auf einem Seerosenblatt, Lebkuchenhaus, M\u00e4rchenschloss und offenem M\u00e4rchenbuch unter einem Baum",
+          sha256: "d278e22ead8ae6fbece9462d53478b6dde92c60a87f3ed44de4f7328c8d04972",
+          provenance: "docs/TOPIC_HERO_ARTWORK_773.md",
+          approval_ref: "coloring-pages#773"
+        })
+      }),
       "meerestiere": Object.freeze({
         intro: "Meerestiere-Ausmalbilder f\u00fcr Kinder: Entdecke Motive rund ums Meer und drucke deine Malvorlage kostenlos auf A4 aus.",
         image: Object.freeze({
