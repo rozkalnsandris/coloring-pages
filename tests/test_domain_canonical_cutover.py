@@ -72,6 +72,7 @@ class CanonicalDomainSourceTests(unittest.TestCase):
                 f"{NEW}/menschen",
                 f"{NEW}/haustiere",
                 f"{NEW}/blockwelt",
+                f"{NEW}/berufe",
                 f"{NEW}/kalender.html",
                 f"{NEW}/en/",
                 f"{NEW}/en/kita",
@@ -106,6 +107,7 @@ class CanonicalDomainSourceTests(unittest.TestCase):
                 f"{NEW}/en/menschen",
                 f"{NEW}/en/haustiere",
                 f"{NEW}/en/blockwelt",
+                f"{NEW}/en/berufe",
                 f"{NEW}/en/kalender.html",
             ],
         )

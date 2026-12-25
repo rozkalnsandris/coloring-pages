@@ -29,6 +29,18 @@
           approval_ref: "coloring-pages#594"
         })
       }),
+      "berufe": Object.freeze({
+        intro: "Berufe-Ausmalbilder f\u00fcr Kinder: Zahn\u00e4rztin, Nachtw\u00e4chter, Einh\u00f6rner in Traumberufen und fr\u00f6hliche Hunde bei Feuerwehr, Polizei und Rettungsdienst entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/berufe-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund mit Feuerwehrmann, \u00c4rztin, B\u00e4ckerin, Bauarbeiter und Polizistin vor Feuerwehrauto, B\u00e4ckerei und Polizeiauto",
+          sha256: "37ae663e613e93808a97e4e1e2cb7eea99bbd72383a4fabbaca5a7f489ec2d86",
+          provenance: "docs/TOPIC_HERO_ARTWORK_746.md",
+          approval_ref: "coloring-pages#746"
+        })
+      }),
       "blockwelt": Object.freeze({
         intro: "Blockwelt-Ausmalbilder f\u00fcr Kinder: Gro\u00dfe und kleine Blockfreunde, Steve und blockige Abenteurer mit Spitzhacke entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
         image: Object.freeze({
