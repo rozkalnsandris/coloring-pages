@@ -33,7 +33,7 @@ class LandingHeroManifestV1Tests(unittest.TestCase):
     def test_owner_approved_indexed_and_browse_records(self):
         self.assertEqual(set(self.records), {"schema", "categories", "topics"})
         self.assertEqual(set(self.records["categories"]), {"fahrzeuge"})
-        self.assertEqual(set(self.records["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden"})
+        self.assertEqual(set(self.records["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen"})
         fahrzeuge = self.records["categories"]["fahrzeuge"]
         herbst = self.records["topics"]["herbst"]
         self.assertEqual((fahrzeuge["width"], fahrzeuge["height"], fahrzeuge["bytes"]),
@@ -163,9 +163,9 @@ class LandingHeroManifestV1Tests(unittest.TestCase):
     def test_unapproved_or_unavailable_topic_never_creates_art(self):
         def add_unapproved(d):
             new = deepcopy(d["topics"]["herbst"])
-            new["image"] = "/assets/tanzen-topic-hero.webp"
+            new["image"] = "/assets/babys-topic-hero.webp"
             new["approval_ref"] = ""
-            d["topics"]["tanzen"] = new
+            d["topics"]["babys"] = new
         self.reject(add_unapproved)
 
     def test_asset_urls_and_slug_path_are_closed(self):
@@ -283,7 +283,7 @@ class LandingHeroManifestV1Tests(unittest.TestCase):
                 validate_data(self.records, root)
 
     def test_manifest_cannot_create_runtime_topic_or_seo_route(self):
-        self.assertNotIn("tanzen", self.records["topics"])
+        self.assertNotIn("babys", self.records["topics"])
         self.assertIn("bauernhof", self.records["topics"])
         self.assertTrue((ROOT / "bauernhof.html").exists())
         self.assertTrue((ROOT / "weihnachten.html").exists())
@@ -309,7 +309,7 @@ class LandingHeroManifestV1Tests(unittest.TestCase):
         self.assertTrue((ROOT / "sankt-martin.html").exists())
         self.assertTrue((ROOT / "menschen.html").exists())
         self.assertTrue((ROOT / "haustiere.html").exists())
-        self.assertEqual(set(self.records["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden"})
+        self.assertEqual(set(self.records["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen"})
         for page in ("herbst.html", "fahrzeuge.html", "halloween.html"):
             html = (ROOT / page).read_text(encoding="utf-8")
             self.assertNotIn("landing-hero.v1.json", html)

@@ -320,6 +320,17 @@
       "intro": "Ausschneiden-Ausmalbilder für Kinder: Eulen, Schneemann, Monster, Pilz und Kürbisfigur zum Ausschneiden, Kleben und Zusammensetzen entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_749.md",
       "approval_ref": "coloring-pages#749"
+    },
+    "tanzen": {
+      "image": "/assets/tanzen-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 181930,
+      "sha256": "e3984c3c728555036f2e28f5ada7eef2ec964ab2be2cd8741c41e4904e005e4f",
+      "alt": "Ausmalwiese-Hund tanzt mit einer kleinen Ballerina in rosa Tutu und einem tanzenden Jungen auf einer Blumenwiese, bunte Musiknoten in der Luft",
+      "intro": "Tanzen-Ausmalbilder für Kinder: Fröhliche Tänzer, coole Tanzbewegungen, eine kleine Ballerina und ein Einhorn als Ballerina entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_755.md",
+      "approval_ref": "coloring-pages#755"
     }
   }
 }

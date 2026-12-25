@@ -86,7 +86,7 @@ class SeoCategoryLandingTests(unittest.TestCase):
         self.assertNotIn(OLD, js)
 
     def test_static_and_generated_sitemaps_include_landings_once(self):
-        paths = ["/", "/kita", *(f"/{x}" for x in self.ids), "/essen-natur", "/herbst", "/halloween", "/weihnachten", "/winter", "/advent", "/sommer", "/fruehling", "/ostern", "/blumen", "/sport", "/einhoerner", "/dinosaurier", "/bauernhof", "/obst", "/gemuese", "/meerestiere", "/weltraum", "/zahlen-lernen", "/wildtiere", "/buchstaben", "/sankt-martin", "/menschen", "/haustiere", "/blockwelt", "/berufe", "/ausschneiden", "/kalender.html"]
+        paths = ["/", "/kita", *(f"/{x}" for x in self.ids), "/essen-natur", "/herbst", "/halloween", "/weihnachten", "/winter", "/advent", "/sommer", "/fruehling", "/ostern", "/blumen", "/sport", "/einhoerner", "/dinosaurier", "/bauernhof", "/obst", "/gemuese", "/meerestiere", "/weltraum", "/zahlen-lernen", "/wildtiere", "/buchstaben", "/sankt-martin", "/menschen", "/haustiere", "/blockwelt", "/berufe", "/ausschneiden", "/tanzen", "/kalender.html"]
         expected = [f"{ORIGIN}{path}" for path in paths] + \
             [f"{ORIGIN}/en{EN_PATHS.get(path, path)}" for path in paths]
         root = ET.fromstring(read("sitemap.xml"))

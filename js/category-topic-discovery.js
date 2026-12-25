@@ -32,6 +32,7 @@
   blockwelt: "/blockwelt",
   berufe: "/berufe",
   ausschneiden: "/ausschneiden",
+  tanzen: "/tanzen",
 });
 
   function fail(message) {

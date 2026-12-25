@@ -482,6 +482,24 @@
           "label": "Ausschneiden"
         }
       ]
+    },
+    "tanzen": {
+      "namespace": "topics",
+      "heading": "Kostenlose Tanzen-Ausmalbilder zum Ausdrucken",
+      "intro": "Tanzen-Ausmalbilder für Kinder: Entdecke den fröhlichen Tänzer, den tanzenden Jungen mit seinen Tanzschritten und die kleine Ballerina, die sich im Kreis dreht. Dazu kommen coole Tanzbewegungen, lustige Tanzsprünge und ein Einhorn als Ballerina. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/figuren",
+          "label": "Figuren & Helden"
+        },
+        {
+          "label": "Tanzen"
+        }
+      ]
     }
   }
 }

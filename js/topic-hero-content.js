@@ -281,6 +281,18 @@
           approval_ref: "coloring-pages#613"
         })
       }),
+      "tanzen": Object.freeze({
+        intro: "Tanzen-Ausmalbilder f\u00fcr Kinder: Fr\u00f6hliche T\u00e4nzer, coole Tanzbewegungen, eine kleine Ballerina und ein Einhorn als Ballerina entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/tanzen-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund tanzt mit einer kleinen Ballerina in rosa Tutu und einem tanzenden Jungen auf einer Blumenwiese, bunte Musiknoten in der Luft",
+          sha256: "e3984c3c728555036f2e28f5ada7eef2ec964ab2be2cd8741c41e4904e005e4f",
+          provenance: "docs/TOPIC_HERO_ARTWORK_755.md",
+          approval_ref: "coloring-pages#755"
+        })
+      }),
       "weihnachten": Object.freeze({
         intro: "Weihnachten-Ausmalbilder f\u00fcr Kinder: W\u00e4hle eine Malvorlage aus und drucke sie kostenlos auf A4 aus.",
         image: Object.freeze({

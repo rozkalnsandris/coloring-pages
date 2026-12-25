@@ -75,7 +75,7 @@ class SitemapPublisherHandoffTests(unittest.TestCase):
                 "https://ausmalwiese.de/buchstaben",
                 "https://ausmalwiese.de/sankt-martin",
                 "https://ausmalwiese.de/menschen",
-                                "https://ausmalwiese.de/haustiere","https://ausmalwiese.de/blockwelt","https://ausmalwiese.de/berufe","https://ausmalwiese.de/ausschneiden","https://ausmalwiese.de/kalender.html",
+                                "https://ausmalwiese.de/haustiere","https://ausmalwiese.de/blockwelt","https://ausmalwiese.de/berufe","https://ausmalwiese.de/ausschneiden","https://ausmalwiese.de/tanzen","https://ausmalwiese.de/kalender.html",
                 "https://ausmalwiese.de/en/",
                 "https://ausmalwiese.de/en/preschool",
                 "https://ausmalwiese.de/en/animals",
@@ -107,7 +107,7 @@ class SitemapPublisherHandoffTests(unittest.TestCase):
                 "https://ausmalwiese.de/en/letters",
                 "https://ausmalwiese.de/en/st-martins-day",
                 "https://ausmalwiese.de/en/people",
-                                "https://ausmalwiese.de/en/pets","https://ausmalwiese.de/en/block-world","https://ausmalwiese.de/en/jobs","https://ausmalwiese.de/en/cutting-out","https://ausmalwiese.de/en/calendar.html",
+                                "https://ausmalwiese.de/en/pets","https://ausmalwiese.de/en/block-world","https://ausmalwiese.de/en/jobs","https://ausmalwiese.de/en/cutting-out","https://ausmalwiese.de/en/dancing","https://ausmalwiese.de/en/calendar.html",
             ],
         )
 
