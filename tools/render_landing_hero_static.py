@@ -59,6 +59,8 @@ TARGETS = (
      '        <div class="topic-landing-art page-hero-art" data-topic-landing-art>\n'),
     ("topics", "buchstaben", "buchstaben.html",
      '        <div class="topic-landing-art page-hero-art" data-topic-landing-art>\n'),
+    ("topics", "sankt-martin", "sankt-martin.html",
+     '        <div class="topic-landing-art page-hero-art" data-topic-landing-art>\n'),
 )
 
 
@@ -108,12 +110,12 @@ def build_pages(root: Path = ROOT) -> dict[str, str]:
         (root / "metadata/landing-hero.v1.json").read_text(encoding="utf-8"),
         root,
     )
-    if set(data["categories"]) != {"fahrzeuge"} or not {"herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier", "bauernhof", "obst", "gemuese", "meerestiere", "weltraum", "zahlen-lernen", "wildtiere", "buchstaben"} <= set(data["topics"]):
+    if set(data["categories"]) != {"fahrzeuge"} or not {"herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier", "bauernhof", "obst", "gemuese", "meerestiere", "weltraum", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin"} <= set(data["topics"]):
         raise ManifestValidationError("missing approved indexed Hero records")
     # Other source-approved Topics may be browse-only. This generator must
     # never infer or create their indexable HTML routes.
     for slug in data["topics"]:
-        if slug in ("herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier", "bauernhof", "obst", "gemuese", "meerestiere", "weltraum", "zahlen-lernen", "wildtiere", "buchstaben"):
+        if slug in ("herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier", "bauernhof", "obst", "gemuese", "meerestiere", "weltraum", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin"):
             continue
         page = root / (slug + ".html")
         if page.exists() or page.is_symlink():

@@ -26,6 +26,7 @@
   "zahlen-lernen": "/zahlen-lernen",
   wildtiere: "/wildtiere",
   buchstaben: "/buchstaben",
+  "sankt-martin": "/sankt-martin",
 });
 
   function fail(message) {

@@ -374,6 +374,24 @@
           "label": "Buchstaben"
         }
       ]
+    },
+    "sankt-martin": {
+      "namespace": "topics",
+      "heading": "Kostenlose Sankt Martin-Ausmalbilder zum Ausdrucken",
+      "intro": "Sankt Martin-Ausmalbilder für Kinder: Entdecke Sankt Martin auf dem Pferd, der seinen Mantel mit dem frierenden Bettler teilt, Kinder mit leuchtenden Laternen beim Martinszug und die weiße Martinsgans. Dazu gibt es viele Laternen zum Ausmalen – mit Fuchs, Igel und Eule oder mit Mond und Sternen. Wähle ein Motiv aus, öffne die Vorschau und drucke die Malvorlage kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/jahreszeiten",
+          "label": "Jahreszeiten & Feste"
+        },
+        {
+          "label": "Sankt Martin"
+        }
+      ]
     }
   }
 }

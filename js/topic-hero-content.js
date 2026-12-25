@@ -185,6 +185,18 @@
           approval_ref: "coloring-pages#653"
         })
       }),
+      "sankt-martin": Object.freeze({
+        intro: "Sankt Martin-Ausmalbilder f\u00fcr Kinder: Den Laternenumzug mit bunten Martinslaternen, die Martinsgans und die Geschichte vom geteilten Mantel entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/sankt-martin-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund mit Sternlaterne, Sonne- und Mondlaterne, Sankt Martin auf dem Pferd und Gans unter einem Herbstbaum",
+          sha256: "bfcb7abd49c17a2922e810f4573b35622c8c823a2394c92c0029fe768b06d3b8",
+          provenance: "docs/TOPIC_HERO_ARTWORK_733.md",
+          approval_ref: "coloring-pages#733"
+        })
+      }),
       "sommer": Object.freeze({
         intro: "Entdecke sommerliche Malvorlagen f\u00fcr Kinder und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
         image: Object.freeze({

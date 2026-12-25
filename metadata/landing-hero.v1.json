@@ -254,6 +254,17 @@
       "intro": "Buchstaben-Ausmalbilder für Kinder: Das Alphabet von A bis Z entdecken, Buchstaben nachspuren und schreiben üben – wähle ein Blatt aus und drucke es kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_730.md",
       "approval_ref": "coloring-pages#730"
+    },
+    "sankt-martin": {
+      "image": "/assets/sankt-martin-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 162554,
+      "sha256": "bfcb7abd49c17a2922e810f4573b35622c8c823a2394c92c0029fe768b06d3b8",
+      "alt": "Ausmalwiese-Hund mit Sternlaterne, Sonne- und Mondlaterne, Sankt Martin auf dem Pferd und Gans unter einem Herbstbaum",
+      "intro": "Sankt Martin-Ausmalbilder für Kinder: Den Laternenumzug mit bunten Martinslaternen, die Martinsgans und die Geschichte vom geteilten Mantel entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_733.md",
+      "approval_ref": "coloring-pages#733"
     }
   }
 }

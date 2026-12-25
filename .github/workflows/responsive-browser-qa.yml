@@ -17,6 +17,7 @@ on:
       - assets/zahlen-lernen-topic-hero.webp
       - assets/wildtiere-topic-hero.webp
       - assets/buchstaben-topic-hero.webp
+      - assets/sankt-martin-topic-hero.webp
       - assets/blumen-topic-hero.webp
       - assets/meerestiere-topic-hero.webp
       - assets/sport-topic-hero.webp
@@ -61,6 +62,7 @@ on:
       - zahlen-lernen.html
       - wildtiere.html
       - buchstaben.html
+      - sankt-martin.html
       - css/**
       - js/category-mobile-rows.js
       - js/print-basket-ui.mjs
