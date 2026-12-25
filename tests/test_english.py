@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from urllib.parse import urljoin
 
-from tools.build_english import ORIGIN, PAGES, READERS, build
+from tools.build_english import EN_PAGES, ORIGIN, PAGES, READERS, build, en_file_name
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -26,24 +26,25 @@ class EnglishSiteTests(unittest.TestCase):
         for name, path in PAGES.items():
             with self.subTest(page=name):
                 de = (self.root / (name + ".html")).read_text()
-                en = (self.root / "en" / (name + ".html")).read_text()
+                en_path = EN_PAGES[name]
+                en = (self.root / "en" / en_file_name(en_path)).read_text()
                 self.assertIn('<html lang="en">', en)
                 self.assertIn(f'hreflang="de" href="{path}" aria-label="Deutsch"', en)
-                self.assertIn(f'hreflang="en" href="/en{path}" aria-label="English"', de)
+                self.assertIn(f'hreflang="en" href="{en_path}" aria-label="English"', de)
                 self.assertNotIn('src="/media/', en)
                 self.assertNotRegex(en, 'Malvorlagen|Drucken|Datenschutz|Startseite|Ausmalbilder|Vorschule')
                 if name not in ("detail", "print"):
                     for page in [de, en]:
-                        for locale, prefix in [('de', ''), ('en', '/en')]:
-                            self.assertIn(f'rel="alternate" hreflang="{locale}" href="{ORIGIN}{prefix}{path}"', page)
+                        for locale, target in [('de', path), ('en', en_path)]:
+                            self.assertIn(f'rel="alternate" hreflang="{locale}" href="{ORIGIN}{target}"', page)
                         self.assertIn(f'rel="alternate" hreflang="x-default" href="{ORIGIN}{path}"', page)
-                    self.assertIn(f'rel="canonical" href="{ORIGIN}/en{path}"', en)
+                    self.assertIn(f'rel="canonical" href="{ORIGIN}{en_path}"', en)
                 else:
                     self.assertNotIn('rel="canonical"', en)
                 for anchor in re.findall(r'<a\b[^>]*>', en):
                     href = re.search(r'href="([^"]+)"', anchor)
                     if href and 'data-language-link' not in anchor and not href[1].startswith('mailto:'):
-                        self.assertTrue(urljoin('/en' + path, href[1]).startswith('/en/'), anchor)
+                        self.assertTrue(urljoin(en_path, href[1]).startswith('/en/'), anchor)
                 for script in re.findall(r'<script[^>]+src="([^"?]+)', en):
                     self.assertTrue((self.root / script.lstrip('/')).is_file(), script)
                 # Deferred scripts run in document order, and a reader may

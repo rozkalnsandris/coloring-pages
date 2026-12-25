@@ -133,12 +133,12 @@ class BerufeLandingTests(unittest.TestCase):
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         urls = [loc.text for loc in root.findall("sm:url/sm:loc", ns)]
         self.assertEqual(urls.count(f"{ORIGIN}/berufe"), 1)
-        self.assertEqual(urls.count(f"{ORIGIN}/en/berufe"), 1)
+        self.assertEqual(urls.count(f"{ORIGIN}/en/jobs"), 1)
         self.assertEqual(
             urls.index(f"{ORIGIN}/berufe"), urls.index(f"{ORIGIN}/blockwelt") + 1)
         self.assertEqual(
-            urls.index(f"{ORIGIN}/en/berufe"),
-            urls.index(f"{ORIGIN}/en/blockwelt") + 1)
+            urls.index(f"{ORIGIN}/en/jobs"),
+            urls.index(f"{ORIGIN}/en/block-world") + 1)
 
 
 class BerufeEnglishBuildTests(unittest.TestCase):
@@ -157,14 +157,14 @@ class BerufeEnglishBuildTests(unittest.TestCase):
         shutil.copytree(ROOT / "js", cls.root / "js")
         build(cls.root)
         cls.de = (cls.root / "berufe.html").read_text(encoding="utf-8")
-        cls.en = (cls.root / "en" / "berufe.html").read_text(encoding="utf-8")
+        cls.en = (cls.root / "en" / "jobs.html").read_text(encoding="utf-8")
 
     def alternates(self, page):
         return re.findall(r"<link rel=\"alternate\" hreflang=\"([^\"]+)\" href=\"([^\"]+)\">", page)
 
     def test_hreflang_set_is_identical_and_reciprocal_in_both_locales(self):
         expected = [("de", f"{ORIGIN}/berufe"),
-                    ("en", f"{ORIGIN}/en/berufe"),
+                    ("en", f"{ORIGIN}/en/jobs"),
                     ("x-default", f"{ORIGIN}/berufe")]
         self.assertEqual(self.alternates(self.de), expected)
         self.assertEqual(self.alternates(self.en), expected)
@@ -175,7 +175,7 @@ class BerufeEnglishBuildTests(unittest.TestCase):
             "<title>Free printable jobs coloring pages | Ausmalwiese</title>",
             self.en)
         self.assertIn(
-            f"<link rel=\"canonical\" href=\"{ORIGIN}/en/berufe\">", self.en)
+            f"<link rel=\"canonical\" href=\"{ORIGIN}/en/jobs\">", self.en)
         self.assertIn(
             "<h1 id=\"category-title\">Free printable jobs coloring pages</h1>",
             self.en)
@@ -196,8 +196,8 @@ class BerufeEnglishBuildTests(unittest.TestCase):
         self.assertEqual(
             [(item["name"], item["item"]) for item in items],
             [("Home", f"{ORIGIN}/en/"),
-             ("Learning", f"{ORIGIN}/en/lernen"),
-             ("Jobs", f"{ORIGIN}/en/berufe")])
+             ("Learning", f"{ORIGIN}/en/learning"),
+             ("Jobs", f"{ORIGIN}/en/jobs")])
 
 
 if __name__ == "__main__":

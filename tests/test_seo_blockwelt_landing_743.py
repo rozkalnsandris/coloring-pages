@@ -131,12 +131,12 @@ class BlockweltLandingTests(unittest.TestCase):
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         urls = [loc.text for loc in root.findall("sm:url/sm:loc", ns)]
         self.assertEqual(urls.count(f"{ORIGIN}/blockwelt"), 1)
-        self.assertEqual(urls.count(f"{ORIGIN}/en/blockwelt"), 1)
+        self.assertEqual(urls.count(f"{ORIGIN}/en/block-world"), 1)
         self.assertEqual(
             urls.index(f"{ORIGIN}/blockwelt"), urls.index(f"{ORIGIN}/haustiere") + 1)
         self.assertEqual(
-            urls.index(f"{ORIGIN}/en/blockwelt"),
-            urls.index(f"{ORIGIN}/en/haustiere") + 1)
+            urls.index(f"{ORIGIN}/en/block-world"),
+            urls.index(f"{ORIGIN}/en/pets") + 1)
 
 
 class BlockweltEnglishBuildTests(unittest.TestCase):
@@ -155,14 +155,14 @@ class BlockweltEnglishBuildTests(unittest.TestCase):
         shutil.copytree(ROOT / "js", cls.root / "js")
         build(cls.root)
         cls.de = (cls.root / "blockwelt.html").read_text(encoding="utf-8")
-        cls.en = (cls.root / "en" / "blockwelt.html").read_text(encoding="utf-8")
+        cls.en = (cls.root / "en" / "block-world.html").read_text(encoding="utf-8")
 
     def alternates(self, page):
         return re.findall(r"<link rel=\"alternate\" hreflang=\"([^\"]+)\" href=\"([^\"]+)\">", page)
 
     def test_hreflang_set_is_identical_and_reciprocal_in_both_locales(self):
         expected = [("de", f"{ORIGIN}/blockwelt"),
-                    ("en", f"{ORIGIN}/en/blockwelt"),
+                    ("en", f"{ORIGIN}/en/block-world"),
                     ("x-default", f"{ORIGIN}/blockwelt")]
         self.assertEqual(self.alternates(self.de), expected)
         self.assertEqual(self.alternates(self.en), expected)
@@ -173,7 +173,7 @@ class BlockweltEnglishBuildTests(unittest.TestCase):
             "<title>Free printable block world coloring pages | Ausmalwiese</title>",
             self.en)
         self.assertIn(
-            f"<link rel=\"canonical\" href=\"{ORIGIN}/en/blockwelt\">", self.en)
+            f"<link rel=\"canonical\" href=\"{ORIGIN}/en/block-world\">", self.en)
         self.assertIn(
             "<h1 id=\"category-title\">Free printable block world coloring pages</h1>",
             self.en)
@@ -194,8 +194,8 @@ class BlockweltEnglishBuildTests(unittest.TestCase):
         self.assertEqual(
             [(item["name"], item["item"]) for item in items],
             [("Home", f"{ORIGIN}/en/"),
-             ("Characters & heroes", f"{ORIGIN}/en/figuren"),
-             ("Block world", f"{ORIGIN}/en/blockwelt")])
+             ("Characters & heroes", f"{ORIGIN}/en/characters"),
+             ("Block world", f"{ORIGIN}/en/block-world")])
 
 
 if __name__ == "__main__":

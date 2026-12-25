@@ -18,6 +18,31 @@ PAGES = {
     "datenschutz": "/datenschutz.html", "impressum": "/impressum.html",
 }
 COPY = json.loads(Path(__file__).with_name("en.json").read_text(encoding="utf-8"))
+
+
+def _load_en_paths():
+    # The sitemap generator owns the route table; its EN_PATHS mapping is the
+    # single source of truth for English public paths (domain-independent:
+    # only the path below /en changes, never the origin).
+    import importlib.machinery
+    import importlib.util
+    source = Path(__file__).with_name("coloring-pages-sitemap")
+    loader = importlib.machinery.SourceFileLoader("coloring_pages_sitemap", str(source))
+    spec = importlib.util.spec_from_loader(loader.name, loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module.EN_PATHS
+
+
+EN_PATHS = _load_en_paths()
+
+
+def en_url_path(path):
+    """Public English URL path (with the /en prefix) for a German page path."""
+    return "/en" + EN_PATHS.get(path, path)
+
+
+EN_PAGES = {name: en_url_path(path) for name, path in PAGES.items()}
 # Only these clients consume the public registries/catalogue. Analytics, aliases
 # and reports keep their original response handling and endpoints.
 READERS = {
@@ -34,7 +59,7 @@ def translate(value):
     return value.replace(value.strip(), html.escape(COPY[key], quote=True))
 
 
-def english_html(source, path):
+def english_html(source, path, en_path):
     source = source.replace('lang="de"', 'lang="en"')
     # The home title is styled one letter at a time.
     for word in ("Entdecker", "Kinder"):
@@ -52,9 +77,9 @@ def english_html(source, path):
     source = re.sub(r'(src|href)="(assets|css)/', r'\1="/\2/', source)
     source = re.sub(r'(src|href)="/?js/', r'\1="/en/js/', source)
     source = re.sub(r'(<a\b[^>]*\bhref=")/(?!(?:media|assets)/|/)', r'\1/en/', source)
-    source = source.replace(f'href="{ORIGIN}{path}"', f'href="{ORIGIN}/en{path}"')
+    source = source.replace(f'href="{ORIGIN}{path}"', f'href="{ORIGIN}{en_path}"')
     # Open Graph URLs live in content=, not href=; point og:url at /en.
-    source = source.replace(f'content="{ORIGIN}{path}"', f'content="{ORIGIN}/en{path}"')
+    source = source.replace(f'content="{ORIGIN}{path}"', f'content="{ORIGIN}{en_path}"')
     # The homepage WebSite JSON-LD describes the English site on /en/.
     source = source.replace('"url": "https://ausmalwiese.de/"',
                             '"url": "https://ausmalwiese.de/en/"')
@@ -68,7 +93,16 @@ def english_html(source, path):
                         " ".join(html.unescape(m[2]).split()), m[2]) + m[3],
                     source)
     if 'rel="canonical"' not in source and path not in ("/detail.html", "/print.html"):
-        source = source.replace("</head>", f'  <link rel="canonical" href="{ORIGIN}/en{path}">\n</head>')
+        source = source.replace("</head>", f'  <link rel="canonical" href="{ORIGIN}{en_path}">\n</head>')
+    # Links to other pages were prefixed with /en above (and in JSON-LD);
+    # translate the German slug of every mapped route to its English path,
+    # longest first so /kita/herbst wins over /kita.
+    for de_path, slug in sorted(EN_PATHS.items(), key=lambda item: -len(item[0])):
+        if de_path == slug:
+            continue
+        source = source.replace(f'href="/en{de_path}"', f'href="/en{slug}"')
+        source = source.replace(f'href="/en{de_path}/"', f'href="/en{slug}/"')
+        source = source.replace(f'"{ORIGIN}/en{de_path}"', f'"{ORIGIN}/en{slug}"')
     return source
 
 
@@ -88,8 +122,8 @@ def asset_versions(root):
             for name in VERSIONED_ASSETS}
 
 
-def controls(source, path, english, versions):
-    code, label, href = ("de", "Deutsch", path) if english else ("en", "English", "/en" + path)
+def controls(source, path, en_path, english, versions):
+    code, label, href = ("de", "Deutsch", path) if english else ("en", "English", en_path)
     marker = '<div class="print-toolbar">' if path == "/print.html" else '<div class="header-actions">'
     if source.count(marker) != 1:
         raise ValueError(f"Missing language switch location for {path}")
@@ -109,7 +143,7 @@ def controls(source, path, english, versions):
         head.append(f'<script src="/js/english.js?v={versions["js/english.js"]}" defer></script>')
     if path not in ("/detail.html", "/print.html"):
         head.extend([f'<link rel="alternate" hreflang="de" href="{ORIGIN}{path}">',
-                     f'<link rel="alternate" hreflang="en" href="{ORIGIN}/en{path}">',
+                     f'<link rel="alternate" hreflang="en" href="{ORIGIN}{en_path}">',
                      f'<link rel="alternate" hreflang="x-default" href="{ORIGIN}{path}">'])
     # Deferred scripts run in document order. The calendar loads its reader
     # from the head, so the language scripts must precede any head script,
@@ -142,7 +176,7 @@ def english_js(name, source):
                 "category-topic-discovery.js", "kita.js", "print-basket-ui.mjs"):
         for route in [*PAGES.values(), "/#hero", "/index.html"]:
             if route != "/" or name == "topic-landing.js":
-                source = source.replace(f'"{route}"', f'"/en{route}"')
+                source = source.replace(f'"{route}"', f'"{en_url_path(route)}"')
         source = source.replace("/detail.html?id=", "/en/detail.html?id=")
         # Cards rendered on a nested preschool page also need a rooted link.
         source = source.replace('`detail.html?', '`/en/detail.html?')
@@ -162,6 +196,14 @@ def english_js(name, source):
     return source
 
 
+def en_file_name(en_path):
+    """Staged file name for an English URL path (/en/jobs -> jobs.html)."""
+    rel = en_path[len("/en"):].lstrip("/")
+    if not rel:
+        return "index.html"
+    return rel if rel.endswith(".html") else rel + ".html"
+
+
 def build(root):
     versions = asset_versions(root)
     target = root / "en"
@@ -169,8 +211,11 @@ def build(root):
     for name, path in PAGES.items():
         page = root / (name + ".html")
         source = page.read_text(encoding="utf-8")
-        (target / page.name).write_text(controls(english_html(source, path), path, True, versions), encoding="utf-8")
-        page.write_text(controls(source, path, False, versions), encoding="utf-8")
+        en_path = EN_PAGES[name]
+        target_file = target / en_file_name(en_path)
+        target_file.parent.mkdir(parents=True, exist_ok=True)
+        target_file.write_text(controls(english_html(source, path, en_path), path, en_path, True, versions), encoding="utf-8")
+        page.write_text(controls(source, path, en_path, False, versions), encoding="utf-8")
     for script in (root / "js").glob("*.*js"):
         if script.name.endswith("-admin.js") or script.name in {"english.js", "english-titles.js", "language.js"}:
             continue

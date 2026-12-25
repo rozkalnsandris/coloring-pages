@@ -134,7 +134,7 @@ class HalloweenLandingTests(unittest.TestCase):
             urls.index(f"{ORIGIN}/halloween"), urls.index(f"{ORIGIN}/herbst") + 1)
         self.assertEqual(
             urls.index(f"{ORIGIN}/en/halloween"),
-            urls.index(f"{ORIGIN}/en/herbst") + 1)
+            urls.index(f"{ORIGIN}/en/autumn") + 1)
 
 
 class HalloweenEnglishBuildTests(unittest.TestCase):
@@ -192,7 +192,7 @@ class HalloweenEnglishBuildTests(unittest.TestCase):
         self.assertEqual(
             [(item["name"], item["item"]) for item in items],
             [("Home", f"{ORIGIN}/en/"),
-             ("Seasons & holidays", f"{ORIGIN}/en/jahreszeiten"),
+             ("Seasons & holidays", f"{ORIGIN}/en/seasons"),
              ("Halloween", f"{ORIGIN}/en/halloween")])
 
 
