@@ -31,6 +31,7 @@
   haustiere: "/haustiere",
   blockwelt: "/blockwelt",
   berufe: "/berufe",
+  ausschneiden: "/ausschneiden",
 });
 
   function fail(message) {

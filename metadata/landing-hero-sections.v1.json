@@ -464,6 +464,24 @@
           "label": "Berufe"
         }
       ]
+    },
+    "ausschneiden": {
+      "namespace": "topics",
+      "heading": "Kostenlose Ausschneiden-Ausmalbilder zum Ausdrucken",
+      "intro": "Ausschneiden-Ausmalbilder für Kinder: Entdecke die Eulen zum Ausschneiden und Kleben, den Schneemann und das Monster zum Zusammensetzen und den Pilz, die Eichel und die Kürbisfigur zum Ausschneiden und Zusammenbauen. Dazu kommen Wintertiere und ein Vogelscheuchen-Bär zum Ausschneiden. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/lernen",
+          "label": "Lernen"
+        },
+        {
+          "label": "Ausschneiden"
+        }
+      ]
     }
   }
 }

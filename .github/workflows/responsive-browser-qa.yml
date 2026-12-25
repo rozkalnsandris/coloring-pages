@@ -22,6 +22,7 @@ on:
       - assets/haustiere-topic-hero.webp
       - assets/blockwelt-topic-hero.webp
       - assets/berufe-topic-hero.webp
+      - assets/ausschneiden-topic-hero.webp
       - assets/blumen-topic-hero.webp
       - assets/meerestiere-topic-hero.webp
       - assets/sport-topic-hero.webp
@@ -71,6 +72,7 @@ on:
       - haustiere.html
       - blockwelt.html
       - berufe.html
+      - ausschneiden.html
       - css/**
       - js/category-mobile-rows.js
       - js/print-basket-ui.mjs
