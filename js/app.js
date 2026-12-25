@@ -652,6 +652,7 @@ const TOPIC_LANDING_ROUTES = Object.freeze({
   buchstaben: "/buchstaben",
   "sankt-martin": "/sankt-martin",
   menschen: "/menschen",
+  haustiere: "/haustiere",
 });
 
 function renderTopicOptions() {

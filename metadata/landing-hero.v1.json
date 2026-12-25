@@ -276,6 +276,17 @@
       "intro": "Menschen-Ausmalbilder für Kinder: Jungen und Mädchen beim Spielen, Fahrradfahren, Keksebacken und Drachensteigen entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_736.md",
       "approval_ref": "coloring-pages#736"
+    },
+    "haustiere": {
+      "image": "/assets/haustiere-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 186070,
+      "sha256": "b21b04a97c2db13941b574c9795c37d40abddaaaf18cdc3a8cda272506bdad64",
+      "alt": "Ausmalwiese-Hund mit Haustieren auf einer Gartenwiese: Kätzchen, Kaninchen, Hamster, Meerschweinchen, Goldfisch im Glas und Wellensittich im Baum",
+      "intro": "Haustiere-Ausmalbilder für Kinder: Treue Hunde, verspielte Kätzchen, Kaninchen und einen Goldfisch entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_740.md",
+      "approval_ref": "coloring-pages#740"
     }
   }
 }
