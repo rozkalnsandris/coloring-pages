@@ -37,6 +37,7 @@
   drachen: "/drachen",
   baufahrzeuge: "/baufahrzeuge",
   deutschland: "/deutschland",
+  babys: "/babys",
 });
 
   function fail(message) {

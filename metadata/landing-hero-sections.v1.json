@@ -572,6 +572,24 @@
           "label": "Deutschland"
         }
       ]
+    },
+    "babys": {
+      "namespace": "topics",
+      "heading": "Kostenlose Babys-Ausmalbilder zum Ausdrucken",
+      "intro": "Babys-Ausmalbilder für Kinder: Entdecke ein Baby, das mit einem Ball krabbelt, ein Baby in der Badewanne und ein Baby im Hochstuhl. Dazu kommen ein Baby im Kinderwagen, ein Baby mit Bausteinen und ein Baby mit Teddy. Auch ein Baby mit Spielzeug wartet aufs Ausmalen. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/figuren",
+          "label": "Figuren & Helden"
+        },
+        {
+          "label": "Babys"
+        }
+      ]
     }
   }
 }

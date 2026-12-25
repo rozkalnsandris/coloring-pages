@@ -28,6 +28,7 @@ on:
       - assets/drachen-topic-hero.webp
       - assets/baufahrzeuge-topic-hero.webp
       - assets/deutschland-topic-hero.webp
+      - assets/babys-topic-hero.webp
       - assets/blumen-topic-hero.webp
       - assets/meerestiere-topic-hero.webp
       - assets/sport-topic-hero.webp
@@ -83,6 +84,7 @@ on:
       - drachen.html
       - baufahrzeuge.html
       - deutschland.html
+      - babys.html
       - css/**
       - js/category-mobile-rows.js
       - js/print-basket-ui.mjs
