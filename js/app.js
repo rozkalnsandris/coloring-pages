@@ -653,6 +653,7 @@ const TOPIC_LANDING_ROUTES = Object.freeze({
   "sankt-martin": "/sankt-martin",
   menschen: "/menschen",
   haustiere: "/haustiere",
+  blockwelt: "/blockwelt",
 });
 
 function renderTopicOptions() {

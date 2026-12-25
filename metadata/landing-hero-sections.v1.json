@@ -428,6 +428,24 @@
           "label": "Haustiere"
         }
       ]
+    },
+    "blockwelt": {
+      "namespace": "topics",
+      "heading": "Kostenlose Blockwelt-Ausmalbilder zum Ausdrucken",
+      "intro": "Blockwelt-Ausmalbilder für Kinder: Entdecke die großen und kleinen Blockfreunde, Baby-Blockfreunde und ihre Mamas – dazu Steve, einen blockigen Baumeister und Abenteurer mit Spitzhacke und Wolf. Sogar ein Minecraft-Kuchen wartet darauf, bunt zu werden. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/figuren",
+          "label": "Figuren & Helden"
+        },
+        {
+          "label": "Blockwelt"
+        }
+      ]
     }
   }
 }

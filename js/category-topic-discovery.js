@@ -29,6 +29,7 @@
   "sankt-martin": "/sankt-martin",
   menschen: "/menschen",
   haustiere: "/haustiere",
+  blockwelt: "/blockwelt",
 });
 
   function fail(message) {
