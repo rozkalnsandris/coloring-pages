@@ -386,6 +386,17 @@
       "intro": "Babys-Ausmalbilder für Kinder: Baby mit Teddy, Baby im Kinderwagen, Baby in der Badewanne, Baby mit Bausteinen und Baby mit Spielzeug entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_770.md",
       "approval_ref": "coloring-pages#770"
+    },
+    "maerchen": {
+      "image": "/assets/maerchen-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 190858,
+      "sha256": "d278e22ead8ae6fbece9462d53478b6dde92c60a87f3ed44de4f7328c8d04972",
+      "alt": "Ausmalwiese-Hund in einer Märchenwelt mit Fee mit Zauberstab, Froschkönig mit Krone auf einem Seerosenblatt, Lebkuchenhaus, Märchenschloss und offenem Märchenbuch unter einem Baum",
+      "intro": "Märchen-Ausmalbilder für Kinder: Froschkönig mit Krone, Gartenzwerg, Hofnarr mit Eule, Rattenfänger und Märchenschloss entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_773.md",
+      "approval_ref": "coloring-pages#773"
     }
   }
 }

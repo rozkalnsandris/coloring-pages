@@ -29,6 +29,7 @@ on:
       - assets/baufahrzeuge-topic-hero.webp
       - assets/deutschland-topic-hero.webp
       - assets/babys-topic-hero.webp
+      - assets/maerchen-topic-hero.webp
       - assets/blumen-topic-hero.webp
       - assets/meerestiere-topic-hero.webp
       - assets/sport-topic-hero.webp
@@ -85,6 +86,7 @@ on:
       - baufahrzeuge.html
       - deutschland.html
       - babys.html
+      - maerchen.html
       - css/**
       - js/category-mobile-rows.js
       - js/print-basket-ui.mjs

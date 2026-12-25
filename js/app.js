@@ -662,6 +662,7 @@ const TOPIC_LANDING_ROUTES = Object.freeze({
   baufahrzeuge: "/baufahrzeuge",
   deutschland: "/deutschland",
   babys: "/babys",
+  maerchen: "/maerchen",
 });
 
 function renderTopicOptions() {
