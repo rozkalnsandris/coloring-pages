@@ -41,6 +41,18 @@
           approval_ref: "coloring-pages#758"
         })
       }),
+      "babys": Object.freeze({
+        intro: "Babys-Ausmalbilder f\u00fcr Kinder: Baby mit Teddy, Baby im Kinderwagen, Baby in der Badewanne, Baby mit Bausteinen und Baby mit Spielzeug entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/babys-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund mit Tierbabys auf einer Wiese \u2013 Elefantenbaby, L\u00f6wenbaby, Pandababy und Hasenbaby \u2013, Babyflasche, Rassel, Bausteine, Kuscheldecke und Luftballons unter einem Baum",
+          sha256: "c560d8ebc5b11947eaaea630f03b4a57a5a836d42526ab07f1e0ccdc70a1031d",
+          provenance: "docs/TOPIC_HERO_ARTWORK_770.md",
+          approval_ref: "coloring-pages#770"
+        })
+      }),
       "bauernhof": Object.freeze({
         intro: "Bauernhof-Ausmalbilder f\u00fcr Kinder: W\u00e4hle ein Motiv aus und drucke deine Malvorlage auf A4 aus.",
         image: Object.freeze({

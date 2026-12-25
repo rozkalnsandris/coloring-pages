@@ -30,7 +30,7 @@ const art = {
   append(node) { this.children.push(node); }
 };
 const context = {
-  topicRegistry: [{id:"herbst",label:"Herbst"},{id:"babys",label:"Babys"}],
+  topicRegistry: [{id:"herbst",label:"Herbst"},{id:"wetter",label:"Wetter"}],
   activeTopic: "", categoriesExpanded: false,
   categoriesSection: {hidden:false, contains() {return false;}},
   galleryTopicActions: {hidden:true},
@@ -95,14 +95,14 @@ function select(id) {
   return snapshot();
 }
 const herbst = select("herbst");
-const babys = select("babys");
+const wetter = select("wetter");
 // New valid managed Topic appears at runtime: no Hero/CSS/route code edit.
 context.topicRegistry.push({id:"maerchen-abenteuer",label:"Märchen & Abenteuer"});
 const newTopic = select("maerchen-abenteuer");
 const missing = select("unknown-topic");
 const restored = select("herbst");
 const empty = select("");
-console.log(JSON.stringify({herbst,babys,newTopic,missing,restored,empty}));
+console.log(JSON.stringify({herbst,wetter,newTopic,missing,restored,empty}));
 """
         result = subprocess.run(
             ["node", "-e", harness], cwd=ROOT, text=True,
@@ -131,9 +131,9 @@ console.log(JSON.stringify({herbst,babys,newTopic,missing,restored,empty}));
         })
 
     def test_managed_new_topics_are_safe_label_only(self):
-        for id_, label in (("babys", "Babys"),
+        for id_, label in (("wetter", "Wetter"),
                            ("newTopic", "Märchen & Abenteuer")):
-            key = id_ if id_ == "babys" else "newTopic"
+            key = id_ if id_ == "wetter" else "newTopic"
             with self.subTest(topic=id_):
                 state = self.states[key]
                 self.assertTrue(state["homeHidden"])
@@ -168,7 +168,7 @@ console.log(JSON.stringify({herbst,babys,newTopic,missing,restored,empty}));
         self.assertEqual(self.states["restored"]["image"], self.states["herbst"]["image"])
 
     def test_no_new_indexed_route_or_approved_art_source(self):
-        self.assertEqual(set(self.manifest["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge", "deutschland"})
+        self.assertEqual(set(self.manifest["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge", "deutschland", "babys"})
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn("data-focused-topic-hero", html)
         self.assertTrue((ROOT / "bauernhof.html").exists())
