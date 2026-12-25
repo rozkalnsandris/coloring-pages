@@ -76,6 +76,7 @@ class CanonicalDomainSourceTests(unittest.TestCase):
                 f"{NEW}/ausschneiden",
                 f"{NEW}/tanzen",
                 f"{NEW}/autos",
+                f"{NEW}/drachen",
                 f"{NEW}/kalender.html",
                 f"{NEW}/en/",
                 f"{NEW}/en/preschool",
@@ -114,6 +115,7 @@ class CanonicalDomainSourceTests(unittest.TestCase):
                 f"{NEW}/en/cutting-out",
                 f"{NEW}/en/dancing",
                 f"{NEW}/en/cars",
+                f"{NEW}/en/dragons",
                 f"{NEW}/en/calendar.html",
             ],
         )
