@@ -331,6 +331,17 @@
       "intro": "Tanzen-Ausmalbilder für Kinder: Fröhliche Tänzer, coole Tanzbewegungen, eine kleine Ballerina und ein Einhorn als Ballerina entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_755.md",
       "approval_ref": "coloring-pages#755"
+    },
+    "autos": {
+      "image": "/assets/autos-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 163376,
+      "sha256": "1520347cc83a714f83f6c78c5677431bc2dd8141039b4f892a80babd9af84f8b",
+      "alt": "Ausmalwiese-Hund an einer Landstraße mit gelbem Cabrio, blauem Auto und rotem Auto, kurvige Straße, Dorf und grüne Hügel im Hintergrund",
+      "intro": "Autos-Ausmalbilder für Kinder: Fröhliches Auto, Müllauto, Monstertruck, Cabrio, Gokart und Abschleppwagen entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_758.md",
+      "approval_ref": "coloring-pages#758"
     }
   }
 }

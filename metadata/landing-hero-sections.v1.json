@@ -500,6 +500,24 @@
           "label": "Tanzen"
         }
       ]
+    },
+    "autos": {
+      "namespace": "topics",
+      "heading": "Kostenlose Autos-Ausmalbilder zum Ausdrucken",
+      "intro": "Autos-Ausmalbilder für Kinder: Entdecke das fröhliche Auto, das starke Müllauto und den fröhlichen Abschleppwagen. Dazu kommen ein Junge im Cabrio, ein Junge mit Monstertruck und ein Junge im Gokart. Auch ein Offroader, ein Jeep und ein Geländewagen warten aufs Ausmalen. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/fahrzeuge",
+          "label": "Fahrzeuge"
+        },
+        {
+          "label": "Autos"
+        }
+      ]
     }
   }
 }

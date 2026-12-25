@@ -42,6 +42,7 @@ const TOPIC_LANDING_ROUTES = Object.freeze({
   berufe: "/berufe",
   ausschneiden: "/ausschneiden",
   tanzen: "/tanzen",
+  autos: "/autos",
 });
 
 function entryTopicIds(entry) {

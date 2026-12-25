@@ -24,6 +24,7 @@ on:
       - assets/berufe-topic-hero.webp
       - assets/ausschneiden-topic-hero.webp
       - assets/tanzen-topic-hero.webp
+      - assets/autos-topic-hero.webp
       - assets/blumen-topic-hero.webp
       - assets/meerestiere-topic-hero.webp
       - assets/sport-topic-hero.webp
@@ -75,6 +76,7 @@ on:
       - berufe.html
       - ausschneiden.html
       - tanzen.html
+      - autos.html
       - css/**
       - js/category-mobile-rows.js
       - js/print-basket-ui.mjs

@@ -29,6 +29,18 @@
           approval_ref: "coloring-pages#749"
         })
       }),
+      "autos": Object.freeze({
+        intro: "Autos-Ausmalbilder f\u00fcr Kinder: Fr\u00f6hliches Auto, M\u00fcllauto, Monstertruck, Cabrio, Gokart und Abschleppwagen entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/autos-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund an einer Landstra\u00dfe mit gelbem Cabrio, blauem Auto und rotem Auto, kurvige Stra\u00dfe, Dorf und gr\u00fcne H\u00fcgel im Hintergrund",
+          sha256: "1520347cc83a714f83f6c78c5677431bc2dd8141039b4f892a80babd9af84f8b",
+          provenance: "docs/TOPIC_HERO_ARTWORK_758.md",
+          approval_ref: "coloring-pages#758"
+        })
+      }),
       "bauernhof": Object.freeze({
         intro: "Bauernhof-Ausmalbilder f\u00fcr Kinder: W\u00e4hle ein Motiv aus und drucke deine Malvorlage auf A4 aus.",
         image: Object.freeze({
