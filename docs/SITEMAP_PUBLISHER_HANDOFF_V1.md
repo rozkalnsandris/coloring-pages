@@ -11,7 +11,7 @@ authority or make consumer-provided paths or flags trusted RPi5 runtime inputs.
 
 The Coloring Pages repository owns the deterministic read-only
 `tools/coloring-pages-sitemap` generator. Its current source-side candidate Git **blob SHA-1** is
-`fcc31062a0f977e98f5231a90fd5458bee15ec10` (English public slugs, 2026-12-25), replacing the previous source-side candidate `f2038022e643a25b45c749b3b23489dc9bb54559` (#746).
+`368986a0c44249c11b5a24c1fbbe331d167a3fd9` (English public slugs, 2026-12-25), replacing the previous source-side candidate `cd5a34eff1f35264ae42f5797964297e50481a73` (#749).
 This change updates only the consumer-side advisory identity; it is not a host repin.
 The candidate must be independently reviewed and checked by the host owner before use. A
 later consumer change to this blob must force an explicit review/repin; merely

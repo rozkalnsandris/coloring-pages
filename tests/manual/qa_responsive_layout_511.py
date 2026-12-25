@@ -678,7 +678,7 @@ def check_language_switch(browser, origin):
 
         def serve(route):
             path = urlsplit(route.request.url).path
-            if path in ("/tiere", "/en/tiere"):
+            if path in ("/tiere", "/en/animals"):
                 path += ".html"
             file = (stage / path.lstrip("/")).resolve()
             if stage in file.parents and file.is_file():

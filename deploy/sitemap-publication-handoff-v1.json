@@ -6,7 +6,7 @@
   "canonical_origin": "https://ausmalwiese.de",
   "generator": {
     "source_path": "tools/coloring-pages-sitemap",
-    "git_blob_sha1": "fcc31062a0f977e98f5231a90fd5458bee15ec10",
+    "git_blob_sha1": "368986a0c44249c11b5a24c1fbbe331d167a3fd9",
     "input_argument": "--catalog",
     "snapshot_argument": "--expected-catalog-sha256",
     "candidate_verify_argument": "--verify-sitemap",
@@ -47,6 +47,7 @@
     "https://ausmalwiese.de/haustiere",
     "https://ausmalwiese.de/blockwelt",
     "https://ausmalwiese.de/berufe",
+    "https://ausmalwiese.de/ausschneiden",
     "https://ausmalwiese.de/kalender.html",
     "https://ausmalwiese.de/en/",
     "https://ausmalwiese.de/en/preschool",
@@ -82,6 +83,7 @@
     "https://ausmalwiese.de/en/pets",
     "https://ausmalwiese.de/en/block-world",
     "https://ausmalwiese.de/en/jobs",
+    "https://ausmalwiese.de/en/cutting-out",
     "https://ausmalwiese.de/en/calendar.html"
   ],
   "publisher_requirements": [

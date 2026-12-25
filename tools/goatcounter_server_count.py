@@ -28,11 +28,11 @@ ROUTES = {
         "jahreszeiten", "essen-natur", "herbst")},
     "/en/": "/en/",
     "/en/index.html": "/en/",
-    "/en/kita": "/en/kita",
-    "/en/kita/herbst": "/en/kita/herbst",
+    "/en/preschool": "/en/preschool",
+    "/en/preschool/autumn": "/en/preschool/autumn",
     **{"/en/" + name: "/en/" + name for name in (
-        "tiere", "fahrzeuge", "alphabet", "lernen", "figuren",
-        "jahreszeiten", "essen-natur", "herbst")},
+        "animals", "vehicles", "alphabet", "learning", "characters",
+        "seasons", "food-and-nature", "autumn")},
 }
 # Coarse, trusted acquisition labels only. No raw referring URL/domain.
 SOURCES = {
