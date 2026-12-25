@@ -35,6 +35,7 @@
   tanzen: "/tanzen",
   autos: "/autos",
   drachen: "/drachen",
+  baufahrzeuge: "/baufahrzeuge",
 });
 
   function fail(message) {

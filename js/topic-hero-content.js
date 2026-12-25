@@ -53,6 +53,18 @@
           approval_ref: "coloring-pages#594"
         })
       }),
+      "baufahrzeuge": Object.freeze({
+        intro: "Baufahrzeuge-Ausmalbilder f\u00fcr Kinder: Bagger, Radlader, Muldenkipper, Betonmischer und Gabelstapler entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/baufahrzeuge-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund mit gelbem Bauhelm auf einer Baustelle mit orangefarbenem Bagger, Kran mit Stahltr\u00e4ger, Muldenkipper und Betonmischer",
+          sha256: "01170097519c31580ad2ace5551b6968da9a4a78a34c7ae150fc15d6cf3b39c5",
+          provenance: "docs/TOPIC_HERO_ARTWORK_764.md",
+          approval_ref: "coloring-pages#764"
+        })
+      }),
       "berufe": Object.freeze({
         intro: "Berufe-Ausmalbilder f\u00fcr Kinder: Zahn\u00e4rztin, Nachtw\u00e4chter, Einh\u00f6rner in Traumberufen und fr\u00f6hliche Hunde bei Feuerwehr, Polizei und Rettungsdienst entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
         image: Object.freeze({
