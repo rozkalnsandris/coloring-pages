@@ -27,6 +27,7 @@
   wildtiere: "/wildtiere",
   buchstaben: "/buchstaben",
   "sankt-martin": "/sankt-martin",
+  menschen: "/menschen",
 });
 
   function fail(message) {

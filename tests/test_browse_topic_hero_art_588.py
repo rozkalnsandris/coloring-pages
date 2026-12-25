@@ -47,7 +47,8 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
             "assets/wildtiere-topic-hero.webp",
             "assets/buchstaben-topic-hero.webp",
             "assets/sankt-martin-topic-hero.webp",
-            "fahrzeuge.html", "herbst.html", "halloween.html", "sommer.html", "fruehling.html", "ostern.html", "weihnachten.html", "winter.html", "advent.html", "blumen.html", "sport.html", "einhoerner.html", "dinosaurier.html", "bauernhof.html", "obst.html", "gemuese.html", "meerestiere.html", "weltraum.html", "zahlen-lernen.html", "wildtiere.html", "buchstaben.html", "sankt-martin.html",
+            "assets/menschen-topic-hero.webp",
+            "fahrzeuge.html", "herbst.html", "halloween.html", "sommer.html", "fruehling.html", "ostern.html", "weihnachten.html", "winter.html", "advent.html", "blumen.html", "sport.html", "einhoerner.html", "dinosaurier.html", "bauernhof.html", "obst.html", "gemuese.html", "meerestiere.html", "weltraum.html", "zahlen-lernen.html", "wildtiere.html", "buchstaben.html", "sankt-martin.html", "menschen.html",
         ):
             target = root / path
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -87,14 +88,14 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
                 set(validate_manifest_text(
                     (root / "metadata/landing-hero.v1.json").read_text(encoding="utf-8"),
                     root,
-                )["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "tanzen"},
+                )["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "tanzen"},
             )
             js = render_browser_js(root)
             self.assertIn('src: "/assets/tanzen-topic-hero.webp"', js)
             self.assertIn("Object.prototype.hasOwnProperty.call", js)
             self.assertNotIn("fetch(", js)
             self.assertEqual(
-                set(build_pages(root)), {"fahrzeuge.html", "herbst.html", "halloween.html", "weihnachten.html", "winter.html", "advent.html", "sommer.html", "fruehling.html", "ostern.html", "blumen.html", "sport.html", "einhoerner.html", "dinosaurier.html", "bauernhof.html", "obst.html", "gemuese.html", "meerestiere.html", "weltraum.html", "zahlen-lernen.html", "wildtiere.html", "buchstaben.html", "sankt-martin.html"}
+                set(build_pages(root)), {"fahrzeuge.html", "herbst.html", "halloween.html", "weihnachten.html", "winter.html", "advent.html", "sommer.html", "fruehling.html", "ostern.html", "blumen.html", "sport.html", "einhoerner.html", "dinosaurier.html", "bauernhof.html", "obst.html", "gemuese.html", "meerestiere.html", "weltraum.html", "zahlen-lernen.html", "wildtiere.html", "buchstaben.html", "sankt-martin.html", "menschen.html", "menschen.html"}
             )
             for name, output in build_pages(root).items():
                 self.assertEqual(
@@ -165,7 +166,7 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
         actual = json.loads(
             (ROOT / "metadata/landing-hero.v1.json").read_text(encoding="utf-8")
         )
-        self.assertEqual(set(actual["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin"})
+        self.assertEqual(set(actual["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen"})
         self.assertEqual(actual["topics"]["bauernhof"]["approval_ref"], "coloring-pages#594")
         self.assertTrue((ROOT / "bauernhof.html").exists())
         self.assertEqual(actual["topics"]["weihnachten"]["approval_ref"], "coloring-pages#596")
@@ -202,6 +203,8 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
         self.assertTrue((ROOT / "buchstaben.html").exists())
         self.assertEqual(actual["topics"]["sankt-martin"]["approval_ref"], "coloring-pages#733")
         self.assertTrue((ROOT / "sankt-martin.html").exists())
+        self.assertEqual(actual["topics"]["menschen"]["approval_ref"], "coloring-pages#736")
+        self.assertTrue((ROOT / "menschen.html").exists())
         self.assertTrue((ROOT / "advent.html").exists())
         self.assertTrue((ROOT / "obst.html").exists())
         self.assertTrue((ROOT / "gemuese.html").exists())

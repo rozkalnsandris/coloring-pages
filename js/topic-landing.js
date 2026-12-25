@@ -36,6 +36,7 @@ const TOPIC_LANDING_ROUTES = Object.freeze({
   wildtiere: "/wildtiere",
   buchstaben: "/buchstaben",
   "sankt-martin": "/sankt-martin",
+  menschen: "/menschen",
 });
 
 function entryTopicIds(entry) {
