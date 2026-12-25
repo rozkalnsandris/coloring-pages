@@ -126,8 +126,9 @@ class KitaTests(unittest.TestCase):
                 block = nginx.split(marker, 1)[1].split('}', 1)[0]
                 self.assertIn('absolute_redirect off;', block)
                 self.assertIn(f'return 308 {target}$is_args$args;', block)
-        # Relative redirects must remain local to the routes checked above.
-        self.assertEqual(nginx.count('absolute_redirect off;'), len(redirects))
+        # Relative redirects must remain local to the routes checked above,
+        # plus the single EN legacy-slug map location (test_en_slugs.py).
+        self.assertEqual(nginx.count('absolute_redirect off;'), len(redirects) + 1)
 
     def run_controller(self, catalog, campaign='dortmund-01', ok=True):
         if not shutil.which('node'):
