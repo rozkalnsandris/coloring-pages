@@ -15,6 +15,7 @@ on:
       - assets/dinosaurier-topic-hero.webp
       - assets/weltraum-topic-hero.webp
       - assets/zahlen-lernen-topic-hero.webp
+      - assets/wildtiere-topic-hero.webp
       - assets/blumen-topic-hero.webp
       - assets/meerestiere-topic-hero.webp
       - assets/sport-topic-hero.webp
@@ -57,6 +58,7 @@ on:
       - meerestiere.html
       - weltraum.html
       - zahlen-lernen.html
+      - wildtiere.html
       - css/**
       - js/category-mobile-rows.js
       - js/print-basket-ui.mjs

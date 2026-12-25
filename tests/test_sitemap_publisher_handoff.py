@@ -71,6 +71,7 @@ class SitemapPublisherHandoffTests(unittest.TestCase):
             "https://ausmalwiese.de/meerestiere",
             "https://ausmalwiese.de/weltraum",
                 "https://ausmalwiese.de/zahlen-lernen",
+                "https://ausmalwiese.de/wildtiere",
                 "https://ausmalwiese.de/kalender.html",
                 "https://ausmalwiese.de/en/",
                 "https://ausmalwiese.de/en/kita",
@@ -99,6 +100,7 @@ class SitemapPublisherHandoffTests(unittest.TestCase):
             "https://ausmalwiese.de/en/meerestiere",
             "https://ausmalwiese.de/en/weltraum",
                 "https://ausmalwiese.de/en/zahlen-lernen",
+                "https://ausmalwiese.de/en/wildtiere",
                 "https://ausmalwiese.de/en/kalender.html",
             ],
         )

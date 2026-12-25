@@ -232,6 +232,17 @@
       "intro": "Zahlen lernen-Ausmalbilder für Kinder: Zahlen schreiben, zählen und Mengen entdecken – wähle ein Übungsblatt aus und drucke es kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_722.md",
       "approval_ref": "coloring-pages#722"
+    },
+    "wildtiere": {
+      "image": "/assets/wildtiere-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 169066,
+      "sha256": "661b5bf136357a7eee10444a5562a7493f3474e5c7cfa8ec363a3838ebd4ef8a",
+      "alt": "Ausmalwiese-Hund mit Fuchs, Rehkitz, Eule, Eichhörnchen und Igel auf einer Waldlichtung",
+      "intro": "Wildtiere-Ausmalbilder für Kinder: Löwe, Tiger, Elefant und viele weitere wilde Tiere entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_727.md",
+      "approval_ref": "coloring-pages#727"
     }
   }
 }

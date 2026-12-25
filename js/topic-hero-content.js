@@ -221,6 +221,18 @@
           approval_ref: "coloring-pages#600"
         })
       }),
+      "wildtiere": Object.freeze({
+        intro: "Wildtiere-Ausmalbilder f\u00fcr Kinder: L\u00f6we, Tiger, Elefant und viele weitere wilde Tiere entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/wildtiere-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund mit Fuchs, Rehkitz, Eule, Eichh\u00f6rnchen und Igel auf einer Waldlichtung",
+          sha256: "661b5bf136357a7eee10444a5562a7493f3474e5c7cfa8ec363a3838ebd4ef8a",
+          provenance: "docs/TOPIC_HERO_ARTWORK_727.md",
+          approval_ref: "coloring-pages#727"
+        })
+      }),
       "winter": Object.freeze({
         intro: "Winter-Ausmalbilder f\u00fcr Kinder: Entdecke winterliche Malvorlagen und drucke sie kostenlos auf A4 aus.",
         image: Object.freeze({
