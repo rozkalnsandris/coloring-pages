@@ -6,7 +6,7 @@
   "canonical_origin": "https://ausmalwiese.de",
   "generator": {
     "source_path": "tools/coloring-pages-sitemap",
-    "git_blob_sha1": "3e02813385160a78def0e7451f996ba0b0840152",
+    "git_blob_sha1": "e3c7f39d288d1cc1dfe68263b6d55a5e581916c9",
     "input_argument": "--catalog",
     "snapshot_argument": "--expected-catalog-sha256",
     "candidate_verify_argument": "--verify-sitemap",
@@ -45,6 +45,7 @@
     "https://ausmalwiese.de/sankt-martin",
     "https://ausmalwiese.de/menschen",
     "https://ausmalwiese.de/haustiere",
+    "https://ausmalwiese.de/blockwelt",
     "https://ausmalwiese.de/kalender.html",
     "https://ausmalwiese.de/en/",
     "https://ausmalwiese.de/en/kita",
@@ -78,6 +79,7 @@
     "https://ausmalwiese.de/en/sankt-martin",
     "https://ausmalwiese.de/en/menschen",
     "https://ausmalwiese.de/en/haustiere",
+    "https://ausmalwiese.de/en/blockwelt",
     "https://ausmalwiese.de/en/kalender.html"
   ],
   "publisher_requirements": [

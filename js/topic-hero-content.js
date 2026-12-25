@@ -29,6 +29,18 @@
           approval_ref: "coloring-pages#594"
         })
       }),
+      "blockwelt": Object.freeze({
+        intro: "Blockwelt-Ausmalbilder f\u00fcr Kinder: Gro\u00dfe und kleine Blockfreunde, Steve und blockige Abenteurer mit Spitzhacke entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/blockwelt-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund in einer bunten Blockwelt: Burg und Br\u00fccke aus Baukl\u00f6tzen, w\u00fcrfelf\u00f6rmiger Baum, Wolken und Berge aus Bl\u00f6cken",
+          sha256: "e1a86c90ae99508654b8e9da64e29133e3a16efba3851efdc362f79d72584e83",
+          provenance: "docs/TOPIC_HERO_ARTWORK_743.md",
+          approval_ref: "coloring-pages#743"
+        })
+      }),
       "blumen": Object.freeze({
         intro: "Blumen-Ausmalbilder f\u00fcr Kinder: W\u00e4hle eine Malvorlage aus und drucke sie kostenlos auf A4 aus.",
         image: Object.freeze({

@@ -287,6 +287,17 @@
       "intro": "Haustiere-Ausmalbilder für Kinder: Treue Hunde, verspielte Kätzchen, Kaninchen und einen Goldfisch entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_740.md",
       "approval_ref": "coloring-pages#740"
+    },
+    "blockwelt": {
+      "image": "/assets/blockwelt-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 146544,
+      "sha256": "e1a86c90ae99508654b8e9da64e29133e3a16efba3851efdc362f79d72584e83",
+      "alt": "Ausmalwiese-Hund in einer bunten Blockwelt: Burg und Brücke aus Bauklötzen, würfelförmiger Baum, Wolken und Berge aus Blöcken",
+      "intro": "Blockwelt-Ausmalbilder für Kinder: Große und kleine Blockfreunde, Steve und blockige Abenteurer mit Spitzhacke entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_743.md",
+      "approval_ref": "coloring-pages#743"
     }
   }
 }

@@ -20,6 +20,7 @@ on:
       - assets/sankt-martin-topic-hero.webp
       - assets/menschen-topic-hero.webp
       - assets/haustiere-topic-hero.webp
+      - assets/blockwelt-topic-hero.webp
       - assets/blumen-topic-hero.webp
       - assets/meerestiere-topic-hero.webp
       - assets/sport-topic-hero.webp
@@ -67,6 +68,7 @@ on:
       - sankt-martin.html
       - menschen.html
       - haustiere.html
+      - blockwelt.html
       - css/**
       - js/category-mobile-rows.js
       - js/print-basket-ui.mjs
