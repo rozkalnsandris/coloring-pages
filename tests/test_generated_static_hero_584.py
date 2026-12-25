@@ -18,28 +18,29 @@ from render_landing_hero_static import (  # noqa: E402
 # Git blob SHA-1 of each reviewed, pre-marker source HTML at main before #584.
 ORIGINAL_BLOBS = {
     "fahrzeuge.html": "60dcd197bb7dd48f22a40ce3f9731186ebd23386",
-    "herbst.html": "56fd6b1acab0a8b072161f2deb3f2ca97993db56",
-    "halloween.html": "edcbd31d34667112e1d0551a295f739bf3c85313",
-    "weihnachten.html": "7f04759d654495277bbef632d68c729636ef2843",
-    "winter.html": "beb6f8f54bb34d6091e0990236d55b93ed707fb3",
-    "advent.html": "169f780a8e4c6dc5c0ad49522b79f5deb54a7dc1",
-    "sommer.html": "3ef33f6e9f2168eda2bb665e82da88c552fddcba",
-    "fruehling.html": "cdd781d569631edb92546d042f93394235542308",
-    "ostern.html": "3f5079f18b771fc6ffb98f061e6202d5e545539c",
-    "blumen.html": "d30e649a91e6c587b07810bcf6bb2143fff09083",
-    "sport.html": "ab8e33cc7c96401dd42ab9eedecf24ad49db486d",
-    "einhoerner.html": "1806c09b9563d6b6706df2a8fe5c3fb631d18af7",
-    "dinosaurier.html": "014d536826856c6a85ac1b27bf77abe415c255b6",
-    "bauernhof.html": "764fa5695757452f8f0e119521af71c612b7ffc8",
-    "obst.html": "79fae26db8a0a00b77734492a4f5b1329839bd39",
-    "gemuese.html": "622fbe4c5e492720c8ffc438b8fa14c4ba31b9f0",
-    "meerestiere.html": "98ff109dfc7f46d31bee3f071c7a1f8ddbef085f",
-    "weltraum.html": "8a4e03cca584816e6a1fdd54cfe52e10ead33449",
-    "zahlen-lernen.html": "45fa8a9ecc2890bce51b063355ebfef8ce46160e",
-    "wildtiere.html": "fedabfb6496943ad8c45c5c2253ade43749c9bd0",
-    "buchstaben.html": "3e260bf244e9a81528e11ee72fdeaee32139db37",
-    "sankt-martin.html": "368edf5f418ed5d49e2e05fc3ed185c20c13de5f",
-    "menschen.html": "69172b7b0a215ea5c64b396b3aa7f642acb748d0",
+    "herbst.html": "474c428dc49fae2e6277c02975ccb8a99e30f45c",
+    "halloween.html": "d07551d83efda2212c4b7f90494ff9f8ae4dfe52",
+    "weihnachten.html": "1ad07f96b4a3f36e9b3994acd8605be3bdcdc1c7",
+    "winter.html": "15ad0b569d78b3dc7c0c03986adb47adf69b1d1e",
+    "advent.html": "3da14768976ee81ba54081f85d720956c7fee581",
+    "sommer.html": "869069878bf00bb87b3383f0b8ba1c37b63c5ce7",
+    "fruehling.html": "e9c50c29a394e2dbb5a3dfdead1047d80e783e94",
+    "ostern.html": "aa601c5d567fc1c5df15bc78e9e37b0b8837d069",
+    "blumen.html": "cc3a4f04f2fa263dbc0918d4d3e6b675a35a3097",
+    "sport.html": "f09d3c80709ee77e66e725ccee54cc8771d8535d",
+    "einhoerner.html": "adf46cd2dc7db7035ad11c27a7cb36270e0d1345",
+    "dinosaurier.html": "bce409a4c201607c3717d15feb75328612e25340",
+    "bauernhof.html": "6aed6bc7a699688b179719231fd83aeccdcef086",
+    "obst.html": "1a5fc3af8d3c0c91a12ed1145d104f3e091cf7b8",
+    "gemuese.html": "0850e3aa02729e1135a4694a1e77fb3d1be9e773",
+    "meerestiere.html": "aa871be88782d13ff6cfdd68dc87632c5ccfc90e",
+    "weltraum.html": "b15d6a8d2b0bfe918dd6f17495fbde38681f501a",
+    "zahlen-lernen.html": "8ecebedaf1b6468b88cb4c5815dcf2e07f8caeab",
+    "wildtiere.html": "b31778dd641644caace0fbaf93915d280bdf0552",
+    "buchstaben.html": "1031af9083eeee61c98e1a9b19daa2727cd80c68",
+    "sankt-martin.html": "1146a1312871ba29e8f8406021e980c6830a7716",
+    "menschen.html": "a1909ba6047e63ba3548c124506cb616dc0099e9",
+    "haustiere.html": "de805ed197a8fe7e5546c2246102be2ee6636709",
 }
 
 
@@ -120,10 +121,10 @@ class GeneratedStaticHero584Tests(unittest.TestCase):
     def test_no_new_routes_topics_or_binary_assets(self):
         self.assertEqual(
             tuple((ns, slug) for ns, slug, _, _ in TARGETS),
-            (("categories", "fahrzeuge"), ("topics", "herbst"), ("topics", "halloween"), ("topics", "weihnachten"), ("topics", "winter"), ("topics", "advent"), ("topics", "sommer"), ("topics", "fruehling"), ("topics", "ostern"), ("topics", "blumen"), ("topics", "sport"), ("topics", "einhoerner"), ("topics", "dinosaurier"), ("topics", "bauernhof"), ("topics", "obst"), ("topics", "gemuese"), ("topics", "meerestiere"), ("topics", "weltraum"), ("topics", "zahlen-lernen"), ("topics", "wildtiere"), ("topics", "buchstaben"), ("topics", "sankt-martin"), ("topics", "menschen")),
+            (("categories", "fahrzeuge"), ("topics", "herbst"), ("topics", "halloween"), ("topics", "weihnachten"), ("topics", "winter"), ("topics", "advent"), ("topics", "sommer"), ("topics", "fruehling"), ("topics", "ostern"), ("topics", "blumen"), ("topics", "sport"), ("topics", "einhoerner"), ("topics", "dinosaurier"), ("topics", "bauernhof"), ("topics", "obst"), ("topics", "gemuese"), ("topics", "meerestiere"), ("topics", "weltraum"), ("topics", "zahlen-lernen"), ("topics", "wildtiere"), ("topics", "buchstaben"), ("topics", "sankt-martin"), ("topics", "menschen"), ("topics", "haustiere")),
         )
         self.assertEqual(set(self.manifest["categories"]), {"fahrzeuge"})
-        self.assertEqual(set(self.manifest["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen"})
+        self.assertEqual(set(self.manifest["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere"})
         self.assertTrue((ROOT / "bauernhof.html").exists())
         self.assertTrue((ROOT / "weihnachten.html").exists())
         self.assertTrue((ROOT / "dinosaurier.html").exists())

@@ -28,6 +28,7 @@
   buchstaben: "/buchstaben",
   "sankt-martin": "/sankt-martin",
   menschen: "/menschen",
+  haustiere: "/haustiere",
 });
 
   function fail(message) {

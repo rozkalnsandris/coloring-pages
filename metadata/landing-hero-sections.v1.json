@@ -410,6 +410,24 @@
           "label": "Menschen"
         }
       ]
+    },
+    "haustiere": {
+      "namespace": "topics",
+      "heading": "Kostenlose Haustiere-Ausmalbilder zum Ausdrucken",
+      "intro": "Haustiere-Ausmalbilder für Kinder: Entdecke treue Hunde, verspielte Kätzchen und flauschige Kaninchen – vom Dackel und Deutschen Schäferhund bis zur ganzen Hundefamilie. Ein Goldfisch schwimmt im runden Glas, das Kätzchen spielt im Herbstlaub und auf dem Bauernhof. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/tiere",
+          "label": "Tiere"
+        },
+        {
+          "label": "Haustiere"
+        }
+      ]
     }
   }
 }

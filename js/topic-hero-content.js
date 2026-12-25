@@ -125,6 +125,18 @@
           approval_ref: "coloring-pages#705"
         })
       }),
+      "haustiere": Object.freeze({
+        intro: "Haustiere-Ausmalbilder f\u00fcr Kinder: Treue Hunde, verspielte K\u00e4tzchen, Kaninchen und einen Goldfisch entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/haustiere-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund mit Haustieren auf einer Gartenwiese: K\u00e4tzchen, Kaninchen, Hamster, Meerschweinchen, Goldfisch im Glas und Wellensittich im Baum",
+          sha256: "b21b04a97c2db13941b574c9795c37d40abddaaaf18cdc3a8cda272506bdad64",
+          provenance: "docs/TOPIC_HERO_ARTWORK_740.md",
+          approval_ref: "coloring-pages#740"
+        })
+      }),
       "herbst": Object.freeze({
         intro: "Herbst-Ausmalbilder f\u00fcr Kinder: Entdecke K\u00fcrbisse, buntes Laub, Ernte-Motive, Laternen und weitere Ideen f\u00fcr gem\u00fctliche Herbsttage.",
         image: Object.freeze({

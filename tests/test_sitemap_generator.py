@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HELPER = ROOT / "tools" / "coloring-pages-sitemap"
 ORIGIN = "https://ausmalwiese.de"
 CATEGORY_ROUTES = ("tiere", "fahrzeuge", "alphabet", "lernen", "figuren", "jahreszeiten", "essen-natur")
-PILOT_TOPIC_ROUTES = ("herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier", "bauernhof", "obst", "gemuese", "meerestiere", "weltraum", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen")
+PILOT_TOPIC_ROUTES = ("herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier", "bauernhof", "obst", "gemuese", "meerestiere", "weltraum", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere")
 STATIC_PATHS = ["/", "/kita", *(f"/{route}" for route in CATEGORY_ROUTES), *(f"/{route}" for route in PILOT_TOPIC_ROUTES), "/kalender.html"]
 STATIC_URLS = [f"{ORIGIN}{prefix}{path}" for prefix in ("", "/en") for path in STATIC_PATHS]
 
