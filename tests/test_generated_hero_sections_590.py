@@ -20,37 +20,38 @@ from validate_landing_hero_manifest import parse_manifest  # noqa: E402
 SOURCE = ROOT / "metadata/landing-hero-sections.v1.json"
 APPROVED = ROOT / "metadata/landing-hero.v1.json"
 BASELINE_BLOBS = {
-    "fahrzeuge.html": "f2954975f9f2b7130293b9e6d6a6b278760c3c0e",
-    "herbst.html": "2b28bae82e4f51e2711db16609597ed65b05e134",
-    "halloween.html": "44d2411af0a854e95120a0926fc5701f4f3287cd",
-    "weihnachten.html": "6ca9499328b33e95ac2b9d8c5c26a28545f0976d",
-    "winter.html": "a14431dd518308ffec77f743011f82dde59c0034",
-    "advent.html": "acae690869dbfd425eea4b7b6a22cea7b81e0130",
-    "sommer.html": "670c6c03f1b4ca4d0f94f3e3182c76fae263c63c",
-    "fruehling.html": "37afa0b282a6fcac391f9ae526f8657628019085",
-    "ostern.html": "cceacc8e467b27858da82e163516ca748467025f",
-    "blumen.html": "0fa1576cebcea0932a333ff82f555836e81ce29b",
-    "sport.html": "545c2a4d96bbffc1f00b119b59f88eb96a524bca",
-    "einhoerner.html": "3388653399eb441dc31cf8d35d5927bb162f8f6d",
-    "dinosaurier.html": "edeef7d48b8e5a9016e86d5d571b5037617ff002",
-    "bauernhof.html": "a92e28e0e2509be8610b4314d2ae3f48c6450b55",
-    "obst.html": "b88c84b165149fdf35e8f1359e0e601fc9d97695",
-    "gemuese.html": "96b35967ef9d421c6f29b38e14fbeb5eed3e3b26",
-    "meerestiere.html": "ed52fa8a48338edcb182573d3ac2d77ca8b2cd66",
-    "weltraum.html": "7c8aa82eee6ac98d544acc0a162fd67e0c7d03a0",
-    "zahlen-lernen.html": "e7c76afe656029201ebb4f7066bd093515fc913c",
-    "wildtiere.html": "27072497a09423560744682fcba559bc59c1db0a",
-    "buchstaben.html": "85fd12459f40eed14cfaa242e7599dd13d168c08",
-    "sankt-martin.html": "1c46fa21fc1ab595060add54aee9888d26c04aaf",
-    "menschen.html": "7f35bd8fc495fb4aaec9336849f6f79464541238",
-    "haustiere.html": "6dddc441984f1c042286fd1753ac98567e11c04e",
-    "blockwelt.html": "838fede086ed5f8e0de9339109282c28b27bc257",
-    "berufe.html": "a175826086f9a63eed01f918807898e73ad802a5",
-    "ausschneiden.html": "fe1f59e2ec8d70814525d3ba5f7aedd4e61b35ef",
-    "tanzen.html": "cd2e1c7ea325f46e64e1eb24373665e00c7a2c3c",
-    "autos.html": "0c2e9736b97d833e4f42909df85ffcd11e925efd",
-    "drachen.html": "42e9f11539588877bd500f0af3e0597c2d1d2b36",
-    "baufahrzeuge.html": "e0640dd2abe1f78e7b35c8e073c7864e8990ce35",
+    "fahrzeuge.html": "cb311185480c95e0a5822037e79dc88fb47185e2",
+    "herbst.html": "d4b7270aa74222a6a921dd47e0638a8f15dd754c",
+    "halloween.html": "f5c339d506795c1210614c81328ee955ff43f6cb",
+    "weihnachten.html": "a1ed3e23df1485f3d99a194233e6a246cdb2db6e",
+    "winter.html": "e51be8fe50ac265e663652ddc6acc43e635b48eb",
+    "advent.html": "7929d84e914b99b070dfe60dca95a8c961162a4c",
+    "sommer.html": "64b95e3e078784f70e056ae4c2d2ada6295b8762",
+    "fruehling.html": "1a68ae885d62dbf1069b4f789165645cd9921f3f",
+    "ostern.html": "c59fc6ad8834d3a1b3d42fb5e9902bab90fc4bda",
+    "blumen.html": "57240d894d492f8b6cbd87a909f5c023f1e6937f",
+    "sport.html": "7f8617d6638f2f28f702df926e55f57a376850b8",
+    "einhoerner.html": "3c099d3581f93e2f9e99fba40e0a14fc965bbe24",
+    "dinosaurier.html": "f7e7e646fdcee36b87a7fa6917a29e38673a5934",
+    "bauernhof.html": "9c6a61a2810af6dbab7c6bdfb4be27522f7f53d4",
+    "obst.html": "69a5222ed5789cedbdc9ea97d0ee4fee223dce86",
+    "gemuese.html": "035b2b589fa6ab18de0dbeb7516ad9902986fd90",
+    "meerestiere.html": "8ab711a8df17eecd216968600ff18a37237c6397",
+    "weltraum.html": "7c444f1f4d428269f31b699d38df7afabafe5b03",
+    "zahlen-lernen.html": "74ece2342fdf9c4c6525b9b3bda49f59b52245e8",
+    "wildtiere.html": "ebd37467662fa807d49293f098abbf4ed389d07e",
+    "buchstaben.html": "588a2a7de042777e2f3839e2447825d06a621418",
+    "sankt-martin.html": "4906531da4bbb5bb635dcb53ca33b781b44e15e0",
+    "menschen.html": "819440f476d0aa083a8c0d0039c4810b2d5e5d96",
+    "haustiere.html": "a51c30e3b119194f196b87d073bab571800fd280",
+    "blockwelt.html": "01aaf4b0124d2d3f273ebe62c9fceb6939608123",
+    "berufe.html": "ccf49bdb4247649ca82546ad82bf8def42df19af",
+    "ausschneiden.html": "9f2f21a0db84c8d4d947a1a289221992ca438830",
+    "tanzen.html": "9651509eb6153534eabbd8b3215645e4b159d29e",
+    "autos.html": "7a8bcf07ee7dc6cfb21e97144270055c95e3102f",
+    "drachen.html": "370d91508720c4b705e1723560e7ddaf4dc0e5f0",
+    "baufahrzeuge.html": "cea659a8467184ffcc76b616fdbfae833e7ff9b7",
+    "deutschland.html": "159a9d008d1c94c0f2c0a5e0a21469138a221ba6",
 }
 
 
@@ -102,7 +103,7 @@ class StaticHeroSections590Tests(unittest.TestCase):
 
     def test_approved_art_is_single_authority_not_duplicate_metadata(self):
         self.assertEqual(self.content["schema"], SCHEMA)
-        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier", "bauernhof", "obst", "gemuese", "meerestiere", "weltraum", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge"})
+        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier", "bauernhof", "obst", "gemuese", "meerestiere", "weltraum", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge", "deutschland"})
         for slug, variant in ROUTES.items():
             section = render_section(
                 slug, self.content["pages"][slug],
@@ -176,7 +177,7 @@ class StaticHeroSections590Tests(unittest.TestCase):
                     replace_section(malformed, slug, generated)
 
     def test_no_new_routes_or_unreviewed_editorial_copy(self):
-        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier", "bauernhof", "obst", "gemuese", "meerestiere", "weltraum", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge"})
+        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier", "bauernhof", "obst", "gemuese", "meerestiere", "weltraum", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge", "deutschland"})
         self.assertIn("tanzen", self.content["pages"])
         self.assertIn("bauernhof", self.content["pages"])
         self.assertEqual(

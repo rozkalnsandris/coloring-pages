@@ -117,6 +117,10 @@
 .page-hero--category.page-hero--with-art .page-hero-copy {
   align-self: start;
 }
+/* #767: same top alignment for the focused Topic Hero with art. */
+.page-hero--topic.topic-landing-hero--with-art .page-hero-copy {
+  align-self: start;
+}
 /* Keep the actual topic H1 visible on card navigation under the sticky header. */
 .page-hero--topic { scroll-margin-top: 88px; }
 #hero[hidden], .page-hero[hidden], .page-hero-art[hidden], .topic-landing-art[hidden] { display: none !important; }

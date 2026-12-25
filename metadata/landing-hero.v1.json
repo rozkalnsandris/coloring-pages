@@ -364,6 +364,17 @@
       "intro": "Baufahrzeuge-Ausmalbilder für Kinder: Bagger, Radlader, Muldenkipper, Betonmischer und Gabelstapler entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_764.md",
       "approval_ref": "coloring-pages#764"
+    },
+    "deutschland": {
+      "image": "/assets/deutschland-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 169386,
+      "sha256": "a01975cdce8eb4a6574af130d266c88de6382bd4157ab2e6661c9ea832efcc75",
+      "alt": "Ausmalwiese-Hund auf einer Reise durch Deutschland mit Brandenburger Tor, Schloss Neuschwanstein, Alpen mit Seilbahn, Brezelstand und schwarz-rot-goldener Wimpelkette",
+      "intro": "Deutschland-Ausmalbilder für Kinder: Brandenburger Tor, Kuckucksuhr, Fachwerkhaus, Strandkorb, Dirndl und Deutschland-Flaggen entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_767.md",
+      "approval_ref": "coloring-pages#767"
     }
   }
 }
