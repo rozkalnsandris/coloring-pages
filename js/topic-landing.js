@@ -35,6 +35,7 @@ const TOPIC_LANDING_ROUTES = Object.freeze({
   "zahlen-lernen": "/zahlen-lernen",
   wildtiere: "/wildtiere",
   buchstaben: "/buchstaben",
+  "sankt-martin": "/sankt-martin",
 });
 
 function entryTopicIds(entry) {

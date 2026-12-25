@@ -17,7 +17,7 @@ class GeneratedTopicHero582Tests(unittest.TestCase):
     def test_generated_file_is_exact_reviewed_manifest_projection(self):
         js = (ROOT / "js/topic-hero-content.js").read_text(encoding="utf-8")
         self.assertEqual(js, render(ROOT))
-        self.assertEqual(js.count("image: Object.freeze("), 22)
+        self.assertEqual(js.count("image: Object.freeze("), 23)
         self.assertIn("Object.prototype.hasOwnProperty.call", js)
         self.assertNotIn("fetch(", js)
         self.assertNotIn("landing-hero.v1.json", js)
@@ -65,6 +65,7 @@ console.log(JSON.stringify({
   zahlen: api.get("zahlen-lernen"),
   wildtiere: api.get("wildtiere"),
   buchstaben: api.get("buchstaben"),
+  sanktMartin: api.get("sankt-martin"),
   tanzen: api.get("tanzen"),
   invalid: api.get("../herbst"),
   prototype: api.get("constructor"),
@@ -184,6 +185,11 @@ console.log(JSON.stringify({
             self.assertEqual(payload["wildtiere"]["image"][field], wildtiere[key])
         buchstaben = manifest["topics"]["buchstaben"]
         self.assertEqual(payload["buchstaben"]["intro"], buchstaben["intro"])
+        sankt_martin = manifest["topics"]["sankt-martin"]
+        self.assertEqual(payload["sanktMartin"]["intro"], sankt_martin["intro"])
+        for key in ("image", "width", "height", "alt", "sha256", "provenance", "approval_ref"):
+            field = "src" if key == "image" else key
+            self.assertEqual(payload["sanktMartin"]["image"][field], sankt_martin[key])
         for key in ("image", "width", "height", "alt", "sha256", "provenance", "approval_ref"):
             field = "src" if key == "image" else key
             self.assertEqual(payload["buchstaben"]["image"][field], buchstaben[key])

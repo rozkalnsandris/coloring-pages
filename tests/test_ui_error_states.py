@@ -457,6 +457,7 @@ class SEOPreflightTests(unittest.TestCase):
             "https://ausmalwiese.de/zahlen-lernen",
             "https://ausmalwiese.de/wildtiere",
             "https://ausmalwiese.de/buchstaben",
+            "https://ausmalwiese.de/sankt-martin",
             "https://ausmalwiese.de/kalender.html",
             "https://ausmalwiese.de/en/",
             "https://ausmalwiese.de/en/kita",
@@ -487,6 +488,7 @@ class SEOPreflightTests(unittest.TestCase):
             "https://ausmalwiese.de/en/zahlen-lernen",
             "https://ausmalwiese.de/en/wildtiere",
             "https://ausmalwiese.de/en/buchstaben",
+            "https://ausmalwiese.de/en/sankt-martin",
             "https://ausmalwiese.de/en/kalender.html",
         ])
         self.assertEqual(len(urls), len(set(urls)), "Duplicate URLs in sitemap")
