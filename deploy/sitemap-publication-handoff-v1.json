@@ -6,7 +6,7 @@
   "canonical_origin": "https://ausmalwiese.de",
   "generator": {
     "source_path": "tools/coloring-pages-sitemap",
-    "git_blob_sha1": "5114f6b9a5d4f68ced3b22ed0887a433344b7eb0",
+    "git_blob_sha1": "257e8a8b09df0f0072ae47ce65951eb6e07cf891",
     "input_argument": "--catalog",
     "snapshot_argument": "--expected-catalog-sha256",
     "candidate_verify_argument": "--verify-sitemap",
@@ -41,6 +41,7 @@
     "https://ausmalwiese.de/weltraum",
     "https://ausmalwiese.de/zahlen-lernen",
     "https://ausmalwiese.de/wildtiere",
+    "https://ausmalwiese.de/buchstaben",
     "https://ausmalwiese.de/kalender.html",
     "https://ausmalwiese.de/en/",
     "https://ausmalwiese.de/en/kita",
@@ -70,6 +71,7 @@
     "https://ausmalwiese.de/en/weltraum",
     "https://ausmalwiese.de/en/zahlen-lernen",
     "https://ausmalwiese.de/en/wildtiere",
+    "https://ausmalwiese.de/en/buchstaben",
     "https://ausmalwiese.de/en/kalender.html"
   ],
   "publisher_requirements": [

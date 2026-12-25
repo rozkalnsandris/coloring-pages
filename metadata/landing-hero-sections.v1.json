@@ -356,6 +356,24 @@
           "label": "Wildtiere"
         }
       ]
+    },
+    "buchstaben": {
+      "namespace": "topics",
+      "heading": "Kostenlose Buchstaben-Ausmalbilder zum Ausdrucken",
+      "intro": "Buchstaben-Ausmalbilder für Kinder: Entdecke das ganze Alphabet von A bis Z – zu jedem Buchstaben gibt es passende Beispielwörter wie Apfel und Affe beim A oder Zebra und Zitrone beim Z. Dazu kommen die Umlaute Ä, Ö und Ü und das ß. Auf vielen Blättern spuren die Kinder den Buchstaben zuerst nach und schreiben ihn danach selbst. Wähle ein Blatt aus, öffne die Vorschau und drucke die Malvorlage kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/lernen",
+          "label": "Lernen"
+        },
+        {
+          "label": "Buchstaben"
+        }
+      ]
     }
   }
 }
