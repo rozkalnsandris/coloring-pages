@@ -30,6 +30,7 @@
   menschen: "/menschen",
   haustiere: "/haustiere",
   blockwelt: "/blockwelt",
+  berufe: "/berufe",
 });
 
   function fail(message) {

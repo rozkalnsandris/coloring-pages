@@ -654,6 +654,7 @@ const TOPIC_LANDING_ROUTES = Object.freeze({
   menschen: "/menschen",
   haustiere: "/haustiere",
   blockwelt: "/blockwelt",
+  berufe: "/berufe",
 });
 
 function renderTopicOptions() {
