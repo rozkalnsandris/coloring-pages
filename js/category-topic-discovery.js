@@ -39,6 +39,7 @@
   deutschland: "/deutschland",
   babys: "/babys",
   maerchen: "/maerchen",
+  wetter: "/wetter",
 });
 
   function fail(message) {

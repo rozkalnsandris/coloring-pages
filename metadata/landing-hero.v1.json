@@ -397,6 +397,17 @@
       "intro": "Märchen-Ausmalbilder für Kinder: Froschkönig mit Krone, Gartenzwerg, Hofnarr mit Eule, Rattenfänger und Märchenschloss entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_773.md",
       "approval_ref": "coloring-pages#773"
+    },
+    "wetter": {
+      "image": "/assets/wetter-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 167044,
+      "sha256": "ca1a8dc1e980b5a689dd1146687577a5b9dbf848bfea67f6915adedab52e8d80",
+      "alt": "Ausmalwiese-Hund in gelbem Regenmantel und Gummistiefeln planscht in einer Pfütze, mit Regenbogen, Sonne, Regenwolke, Schneemann und Herbstblättern unter einem Baum",
+      "intro": "Wetter-Ausmalbilder für Kinder: Regenbogen mit Wolken, Kind mit Regenschirm, Entchen im Herbstregen und Zuordnungsaufgaben rund ums Wetter entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_776.md",
+      "approval_ref": "coloring-pages#776"
     }
   }
 }
