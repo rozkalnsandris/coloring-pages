@@ -89,7 +89,7 @@ class HerbstLandingTests(unittest.TestCase):
         self.assertEqual(urls.count(f"{ORIGIN}/halloween"), 1)
         self.assertEqual(urls.count(f"{ORIGIN}/en/halloween"), 1)
         generator = read("tools/coloring-pages-sitemap")
-        self.assertIn('PILOT_TOPIC_ROUTES = ("herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier", "bauernhof", "obst", "gemuese", "meerestiere", "weltraum", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge", "deutschland", "babys", "maerchen", "wetter", "einsatzfahrzeuge", "verkehrsmittel", "nikolaus")', generator)
+        self.assertIn('PILOT_TOPIC_ROUTES = ("herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier", "bauernhof", "obst", "gemuese", "meerestiere", "weltraum", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge", "deutschland", "babys", "maerchen", "wetter", "einsatzfahrzeuge", "verkehrsmittel", "nikolaus", "kuchen-suesses")', generator)
         self.assertNotIn("topics.json", generator)
 
 if __name__ == "__main__":

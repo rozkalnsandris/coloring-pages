@@ -6,7 +6,7 @@
   "canonical_origin": "https://ausmalwiese.de",
   "generator": {
     "source_path": "tools/coloring-pages-sitemap",
-    "git_blob_sha1": "27ec2db6a26fa70f8bec2bb1a68a3a0d28ec1840",
+    "git_blob_sha1": "9cd9fc9074423981a8ff30a0bcc9928c4d362444",
     "input_argument": "--catalog",
     "snapshot_argument": "--expected-catalog-sha256",
     "candidate_verify_argument": "--verify-sitemap",
@@ -59,6 +59,7 @@
     "https://ausmalwiese.de/einsatzfahrzeuge",
     "https://ausmalwiese.de/verkehrsmittel",
     "https://ausmalwiese.de/nikolaus",
+    "https://ausmalwiese.de/kuchen-suesses",
     "https://ausmalwiese.de/kalender.html",
     "https://ausmalwiese.de/en/",
     "https://ausmalwiese.de/en/preschool",
@@ -106,6 +107,7 @@
     "https://ausmalwiese.de/en/emergency-vehicles",
     "https://ausmalwiese.de/en/transportation",
     "https://ausmalwiese.de/en/st-nicholas-day",
+    "https://ausmalwiese.de/en/cakes-and-sweets",
     "https://ausmalwiese.de/en/calendar.html"
   ],
   "publisher_requirements": [

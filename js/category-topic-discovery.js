@@ -43,6 +43,7 @@
   einsatzfahrzeuge: "/einsatzfahrzeuge",
   verkehrsmittel: "/verkehrsmittel",
   nikolaus: "/nikolaus",
+  "kuchen-suesses": "/kuchen-suesses",
 });
 
   function fail(message) {
