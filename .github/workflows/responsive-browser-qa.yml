@@ -36,6 +36,7 @@ on:
       - assets/nikolaus-topic-hero.webp
       - assets/kuchen-suesses-topic-hero.webp
       - assets/lesen-topic-hero.webp
+      - assets/schulanfang-topic-hero.webp
       - assets/blumen-topic-hero.webp
       - assets/meerestiere-topic-hero.webp
       - assets/sport-topic-hero.webp
@@ -99,6 +100,7 @@ on:
       - nikolaus.html
       - kuchen-suesses.html
       - lesen.html
+      - schulanfang.html
       - css/**
       - js/category-mobile-rows.js
       - js/print-basket-ui.mjs

@@ -669,6 +669,7 @@ const TOPIC_LANDING_ROUTES = Object.freeze({
   nikolaus: "/nikolaus",
   "kuchen-suesses": "/kuchen-suesses",
   lesen: "/lesen",
+  schulanfang: "/schulanfang",
 });
 
 function renderTopicOptions() {

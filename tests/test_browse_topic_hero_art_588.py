@@ -65,7 +65,8 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
             "assets/nikolaus-topic-hero.webp",
             "assets/kuchen-suesses-topic-hero.webp",
             "assets/lesen-topic-hero.webp",
-            "fahrzeuge.html", "herbst.html", "halloween.html", "sommer.html", "fruehling.html", "ostern.html", "weihnachten.html", "winter.html", "advent.html", "blumen.html", "sport.html", "einhoerner.html", "dinosaurier.html", "bauernhof.html", "obst.html", "gemuese.html", "meerestiere.html", "weltraum.html", "zahlen-lernen.html", "wildtiere.html", "buchstaben.html", "sankt-martin.html", "menschen.html", "haustiere.html", "blockwelt.html", "berufe.html", "ausschneiden.html", "tanzen.html", "autos.html", "drachen.html", "baufahrzeuge.html", "deutschland.html", "babys.html", "maerchen.html", "wetter.html", "einsatzfahrzeuge.html", "verkehrsmittel.html", "nikolaus.html", "kuchen-suesses.html", "lesen.html",
+            "assets/schulanfang-topic-hero.webp",
+            "fahrzeuge.html", "herbst.html", "halloween.html", "sommer.html", "fruehling.html", "ostern.html", "weihnachten.html", "winter.html", "advent.html", "blumen.html", "sport.html", "einhoerner.html", "dinosaurier.html", "bauernhof.html", "obst.html", "gemuese.html", "meerestiere.html", "weltraum.html", "zahlen-lernen.html", "wildtiere.html", "buchstaben.html", "sankt-martin.html", "menschen.html", "haustiere.html", "blockwelt.html", "berufe.html", "ausschneiden.html", "tanzen.html", "autos.html", "drachen.html", "baufahrzeuge.html", "deutschland.html", "babys.html", "maerchen.html", "wetter.html", "einsatzfahrzeuge.html", "verkehrsmittel.html", "nikolaus.html", "kuchen-suesses.html", "lesen.html", "schulanfang.html",
         ):
             target = root / path
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -73,14 +74,14 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
 
         # Test-only simulated reviewed art. These bytes and synthetic approval
         # reference are never added to production source or published.
-        art = (root / "assets/schulanfang-topic-hero.webp")
+        art = (root / "assets/tierwissen-topic-hero.webp")
         shutil.copyfile(root / "assets/herbst-topic-hero.webp", art)
         metadata = json.loads(
             (root / "metadata/landing-hero.v1.json").read_text(encoding="utf-8")
         )
         record = deepcopy(metadata["topics"]["herbst"])
         record.update({
-            "image": "/assets/schulanfang-topic-hero.webp",
+            "image": "/assets/tierwissen-topic-hero.webp",
             "intro": "Babys-Ausmalbilder für Kinder zum Entdecken.",
             "alt": "Testmotiv für eine Babyfigur",
             "provenance": "fixture-only-artwork",
@@ -88,7 +89,7 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
         })
         record["bytes"] = art.stat().st_size
         record["sha256"] = hashlib.sha256(art.read_bytes()).hexdigest()
-        metadata["topics"]["schulanfang"] = record
+        metadata["topics"]["tierwissen"] = record
         (root / "metadata/landing-hero.v1.json").write_text(
             json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
@@ -99,32 +100,32 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             payload = self.make_fixture(root)
-            self.assertFalse((root / "schulanfang.html").exists())
+            self.assertFalse((root / "tierwissen.html").exists())
             self.assertIs(validate_data(payload, root), payload)
             self.assertEqual(
                 set(validate_manifest_text(
                     (root / "metadata/landing-hero.v1.json").read_text(encoding="utf-8"),
                     root,
-                )["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge", "deutschland", "babys", "maerchen", "wetter", "einsatzfahrzeuge", "verkehrsmittel", "nikolaus", "kuchen-suesses", "lesen", "schulanfang"},
+                )["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge", "deutschland", "babys", "maerchen", "wetter", "einsatzfahrzeuge", "verkehrsmittel", "nikolaus", "kuchen-suesses", "lesen", "schulanfang", "tierwissen"},
             )
             js = render_browser_js(root)
-            self.assertIn('src: "/assets/schulanfang-topic-hero.webp"', js)
+            self.assertIn('src: "/assets/tierwissen-topic-hero.webp"', js)
             self.assertIn("Object.prototype.hasOwnProperty.call", js)
             self.assertNotIn("fetch(", js)
             self.assertEqual(
-                set(build_pages(root)), {"fahrzeuge.html", "herbst.html", "halloween.html", "weihnachten.html", "winter.html", "advent.html", "sommer.html", "fruehling.html", "ostern.html", "blumen.html", "sport.html", "einhoerner.html", "dinosaurier.html", "bauernhof.html", "obst.html", "gemuese.html", "meerestiere.html", "weltraum.html", "zahlen-lernen.html", "wildtiere.html", "buchstaben.html", "sankt-martin.html", "menschen.html", "haustiere.html", "blockwelt.html", "berufe.html", "ausschneiden.html", "tanzen.html", "autos.html", "drachen.html", "menschen.html", "baufahrzeuge.html", "deutschland.html", "babys.html", "maerchen.html", "wetter.html", "einsatzfahrzeuge.html", "verkehrsmittel.html", "nikolaus.html", "kuchen-suesses.html", "lesen.html"}
+                set(build_pages(root)), {"fahrzeuge.html", "herbst.html", "halloween.html", "weihnachten.html", "winter.html", "advent.html", "sommer.html", "fruehling.html", "ostern.html", "blumen.html", "sport.html", "einhoerner.html", "dinosaurier.html", "bauernhof.html", "obst.html", "gemuese.html", "meerestiere.html", "weltraum.html", "zahlen-lernen.html", "wildtiere.html", "buchstaben.html", "sankt-martin.html", "menschen.html", "haustiere.html", "blockwelt.html", "berufe.html", "ausschneiden.html", "tanzen.html", "autos.html", "drachen.html", "menschen.html", "baufahrzeuge.html", "deutschland.html", "babys.html", "maerchen.html", "wetter.html", "einsatzfahrzeuge.html", "verkehrsmittel.html", "nikolaus.html", "kuchen-suesses.html", "lesen.html", "schulanfang.html"}
             )
             for name, output in build_pages(root).items():
                 self.assertEqual(
                     output, (root / name).read_text(encoding="utf-8")
                 )
-            self.assertFalse((root / "schulanfang.html").exists())
+            self.assertFalse((root / "tierwissen.html").exists())
 
     def test_missing_corrupt_art_and_invalid_approval_fail(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             original = self.make_fixture(root)
-            art = root / "assets/schulanfang-topic-hero.webp"
+            art = root / "assets/tierwissen-topic-hero.webp"
             art.unlink()
             with self.assertRaises(ManifestValidationError):
                 validate_data(original, root)
@@ -133,11 +134,11 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
                 validate_data(original, root)
             shutil.copyfile(ROOT / "assets/herbst-topic-hero.webp", art)
             invalid = deepcopy(original)
-            invalid["topics"]["schulanfang"]["approval_ref"] = ""
+            invalid["topics"]["tierwissen"]["approval_ref"] = ""
             with self.assertRaises(ManifestValidationError):
                 validate_data(invalid, root)
             invalid = deepcopy(original)
-            invalid["topics"]["schulanfang"]["image"] = "/assets/../secret.webp"
+            invalid["topics"]["tierwissen"]["image"] = "/assets/../secret.webp"
             with self.assertRaises(ManifestValidationError):
                 validate_data(invalid, root)
 
@@ -160,12 +161,12 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
             # Even a valid matching new static Hero HTML must use a separate
             # reviewed indexed-route/generator migration: no implicit rollout.
             html = (root / "herbst.html").read_text(encoding="utf-8")
-            record = payload["topics"]["schulanfang"]
+            record = payload["topics"]["tierwissen"]
             old = payload["topics"]["herbst"]
             page = html.replace(old["image"], record["image"]).replace(
                 old["alt"], record["alt"]
             )
-            (root / "schulanfang.html").write_text(page, encoding="utf-8")
+            (root / "tierwissen.html").write_text(page, encoding="utf-8")
             self.assertIs(validate_data(payload, root), payload)
             with self.assertRaises(ManifestValidationError):
                 build_pages(root)
@@ -174,16 +175,16 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             original = self.make_fixture(root)
-            (root / "schulanfang.html").symlink_to("herbst.html")
+            (root / "tierwissen.html").symlink_to("herbst.html")
             with self.assertRaises(ManifestValidationError):
                 validate_data(original, root)
 
     def test_approved_browse_art_has_no_indexed_route(self):
-        self.assertFalse((ROOT / "schulanfang.html").exists())
+        self.assertFalse((ROOT / "tierwissen.html").exists())
         actual = json.loads(
             (ROOT / "metadata/landing-hero.v1.json").read_text(encoding="utf-8")
         )
-        self.assertEqual(set(actual["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge", "deutschland", "babys", "maerchen", "wetter", "einsatzfahrzeuge", "verkehrsmittel", "nikolaus", "kuchen-suesses", "lesen"})
+        self.assertEqual(set(actual["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge", "deutschland", "babys", "maerchen", "wetter", "einsatzfahrzeuge", "verkehrsmittel", "nikolaus", "kuchen-suesses", "lesen", "schulanfang"})
         self.assertEqual(actual["topics"]["bauernhof"]["approval_ref"], "coloring-pages#594")
         self.assertTrue((ROOT / "bauernhof.html").exists())
         self.assertEqual(actual["topics"]["weihnachten"]["approval_ref"], "coloring-pages#596")
