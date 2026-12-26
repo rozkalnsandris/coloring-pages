@@ -377,6 +377,18 @@
           approval_ref: "coloring-pages#733"
         })
       }),
+      "schulanfang": Object.freeze({
+        intro: "Schulanfang-Ausmalbilder f\u00fcr Kinder: Schult\u00fcte, Schulranzen mit Stiften und das September-Monatsbild entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/schulanfang-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund sitzt neben einer gro\u00dfen bunten Schult\u00fcte voller Stifte und Lineale und einem Schulranzen, dahinter ein kleines Schulhaus mit Uhrturm und Luftballons",
+          sha256: "a130fe89cb630106a59529b4798286d90948ce8f79e563116cd2db766ce9d480",
+          provenance: "docs/TOPIC_HERO_ARTWORK_795.md",
+          approval_ref: "coloring-pages#795"
+        })
+      }),
       "sommer": Object.freeze({
         intro: "Entdecke sommerliche Malvorlagen f\u00fcr Kinder und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
         image: Object.freeze({

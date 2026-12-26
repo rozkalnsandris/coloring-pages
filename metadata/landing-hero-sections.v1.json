@@ -716,6 +716,24 @@
           "label": "Lesen"
         }
       ]
+    },
+    "schulanfang": {
+      "namespace": "topics",
+      "heading": "Kostenlose Schulanfang-Ausmalbilder zum Ausdrucken",
+      "intro": "Schulanfang-Ausmalbilder für Kinder: Entdecke einen Schulranzen mit Stiften, eine große bunte Schultüte und das September-Monatsausmalbild. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/jahreszeiten",
+          "label": "Jahreszeiten & Feste"
+        },
+        {
+          "label": "Schulanfang"
+        }
+      ]
     }
   }
 }

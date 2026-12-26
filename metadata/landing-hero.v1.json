@@ -463,6 +463,17 @@
       "intro": "Lesen-Ausmalbilder für Kinder: Kinder beim gemeinsamen Lesen und mit Buch entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_792.md",
       "approval_ref": "coloring-pages#792"
+    },
+    "schulanfang": {
+      "image": "/assets/schulanfang-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 187874,
+      "sha256": "a130fe89cb630106a59529b4798286d90948ce8f79e563116cd2db766ce9d480",
+      "alt": "Ausmalwiese-Hund sitzt neben einer großen bunten Schultüte voller Stifte und Lineale und einem Schulranzen, dahinter ein kleines Schulhaus mit Uhrturm und Luftballons",
+      "intro": "Schulanfang-Ausmalbilder für Kinder: Schultüte, Schulranzen mit Stiften und das September-Monatsbild entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_795.md",
+      "approval_ref": "coloring-pages#795"
     }
   }
 }

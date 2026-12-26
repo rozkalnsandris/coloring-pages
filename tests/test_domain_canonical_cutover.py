@@ -87,6 +87,7 @@ class CanonicalDomainSourceTests(unittest.TestCase):
             f"{NEW}/nikolaus",
             f"{NEW}/kuchen-suesses",
             f"{NEW}/lesen",
+            f"{NEW}/schulanfang",
                 f"{NEW}/kalender.html",
                 f"{NEW}/en/",
                 f"{NEW}/en/preschool",
@@ -136,6 +137,7 @@ class CanonicalDomainSourceTests(unittest.TestCase):
             f"{NEW}/en/st-nicholas-day",
             f"{NEW}/en/cakes-and-sweets",
             f"{NEW}/en/reading",
+            f"{NEW}/en/back-to-school",
                 f"{NEW}/en/calendar.html",
             ],
         )

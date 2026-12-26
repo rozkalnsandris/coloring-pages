@@ -6,7 +6,7 @@
   "canonical_origin": "https://ausmalwiese.de",
   "generator": {
     "source_path": "tools/coloring-pages-sitemap",
-    "git_blob_sha1": "3f8da3e4abecab67ad61ae70bee1b2781acc8db3",
+    "git_blob_sha1": "8440272cf5c8e152ec7ebc0131a82db13a61ea83",
     "input_argument": "--catalog",
     "snapshot_argument": "--expected-catalog-sha256",
     "candidate_verify_argument": "--verify-sitemap",
@@ -61,6 +61,7 @@
     "https://ausmalwiese.de/nikolaus",
     "https://ausmalwiese.de/kuchen-suesses",
     "https://ausmalwiese.de/lesen",
+    "https://ausmalwiese.de/schulanfang",
     "https://ausmalwiese.de/kalender.html",
     "https://ausmalwiese.de/en/",
     "https://ausmalwiese.de/en/preschool",
@@ -110,6 +111,7 @@
     "https://ausmalwiese.de/en/st-nicholas-day",
     "https://ausmalwiese.de/en/cakes-and-sweets",
     "https://ausmalwiese.de/en/reading",
+    "https://ausmalwiese.de/en/back-to-school",
     "https://ausmalwiese.de/en/calendar.html"
   ],
   "publisher_requirements": [

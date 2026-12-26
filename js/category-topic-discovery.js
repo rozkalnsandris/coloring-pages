@@ -45,6 +45,7 @@
   nikolaus: "/nikolaus",
   "kuchen-suesses": "/kuchen-suesses",
   lesen: "/lesen",
+  schulanfang: "/schulanfang",
 });
 
   function fail(message) {
