@@ -53,6 +53,7 @@ const TOPIC_LANDING_ROUTES = Object.freeze({
   verkehrsmittel: "/verkehrsmittel",
   nikolaus: "/nikolaus",
   "kuchen-suesses": "/kuchen-suesses",
+  lesen: "/lesen",
 });
 
 function entryTopicIds(entry) {

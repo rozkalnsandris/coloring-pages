@@ -698,6 +698,24 @@
           "label": "Kuchen & Süßes"
         }
       ]
+    },
+    "lesen": {
+      "namespace": "topics",
+      "heading": "Kostenlose Lesen-Ausmalbilder zum Ausdrucken",
+      "intro": "Lesen-Ausmalbilder für Kinder: Entdecke einen Jungen und ein Mädchen, die zusammen in einem Buch lesen, ein Mädchen liest ein Buch und ein Junge liest ein Buch. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/lernen",
+          "label": "Lernen"
+        },
+        {
+          "label": "Lesen"
+        }
+      ]
     }
   }
 }
