@@ -680,6 +680,24 @@
           "label": "Nikolaus"
         }
       ]
+    },
+    "kuchen-suesses": {
+      "namespace": "topics",
+      "heading": "Kostenlose Kuchen & Süßes-Ausmalbilder zum Ausdrucken",
+      "intro": "Kuchen & Süßes-Ausmalbilder für Kinder: Entdecke einen Donut mit Streuseln, einen Cupcake mit Kirsche, einen Kuchen mit Kirsche, einen Minecraft-Kuchen und zwei Kinder, die Kekse backen. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/essen-natur",
+          "label": "Essen & Natur"
+        },
+        {
+          "label": "Kuchen & Süßes"
+        }
+      ]
     }
   }
 }

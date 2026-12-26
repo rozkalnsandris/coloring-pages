@@ -70,6 +70,7 @@ DE_STATIC_URLS = [
     "https://ausmalwiese.de/einsatzfahrzeuge",
     "https://ausmalwiese.de/verkehrsmittel",
     "https://ausmalwiese.de/nikolaus",
+    "https://ausmalwiese.de/kuchen-suesses",
     "https://ausmalwiese.de/kalender.html",
 ]
 CHANGED = {de: en for de, en in EN_PATHS.items() if de != en}

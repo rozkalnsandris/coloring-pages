@@ -535,6 +535,20 @@ ROUTES = {
         "nav_indent": "          ",
         "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
     },
+    "kuchen-suesses": {
+        "namespace": "topics",
+        "ancestors": ((("/", "Startseite"), ("/essen-natur", "Essen & Natur"))),
+        "final": "Kuchen & Süßes",
+        "section": ("category-hero topic-landing-hero topic-landing-hero--static "
+                    "topic-landing-hero--with-art page-hero page-hero--static "
+                    "page-hero--with-art"),
+        "grid": "container topic-landing-grid page-hero-grid",
+        "copy": "category-hero-copy topic-landing-copy page-hero-copy",
+        "nav": ("breadcrumbs category-breadcrumbs topic-landing-breadcrumbs "
+                "page-hero-breadcrumbs"),
+        "nav_indent": "          ",
+        "art": 'class="topic-landing-art page-hero-art" data-topic-landing-art',
+    },
     "nikolaus": {
         "namespace": "topics",
         "ancestors": ((("/", "Startseite"), ("/jahreszeiten", "Jahreszeiten & Feste"))),

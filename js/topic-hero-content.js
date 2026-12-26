@@ -257,6 +257,18 @@
           approval_ref: "coloring-pages#567"
         })
       }),
+      "kuchen-suesses": Object.freeze({
+        intro: "Kuchen und S\u00fc\u00dfes-Ausmalbilder f\u00fcr Kinder: Donut mit Streuseln, Cupcake mit Kirsche und Kuchen mit Kirsche entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/kuchen-suesses-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund an einem gedeckten Kuchentisch mit Erdbeertorte, Cupcakes, einem Donut mit Streuseln, einem Eisbecher und einem Korb voller Beeren auf einer Blumenwiese",
+          sha256: "af59efe3bc71557a3d1a2d29746cfb7b9525f0434cfe21892d41c6505cf640f1",
+          provenance: "docs/TOPIC_HERO_ARTWORK_789.md",
+          approval_ref: "coloring-pages#789"
+        })
+      }),
       "maerchen": Object.freeze({
         intro: "M\u00e4rchen-Ausmalbilder f\u00fcr Kinder: Froschk\u00f6nig mit Krone, Gartenzwerg, Hofnarr mit Eule, Rattenf\u00e4nger und M\u00e4rchenschloss entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
         image: Object.freeze({
