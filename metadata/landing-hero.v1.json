@@ -452,6 +452,17 @@
       "intro": "Kuchen und Süßes-Ausmalbilder für Kinder: Donut mit Streuseln, Cupcake mit Kirsche und Kuchen mit Kirsche entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_789.md",
       "approval_ref": "coloring-pages#789"
+    },
+    "lesen": {
+      "image": "/assets/lesen-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 169894,
+      "sha256": "877548176e37ad347a8d29f93b6d6697d34b6665dab5c7482023efcc17e38572",
+      "alt": "Ausmalwiese-Hund liest unter einem Baum in einem großen Bilderbuch, aus dessen Seiten ein kleiner Drache und ein Segelboot aufsteigen, daneben ein Bücherstapel und eine Laterne",
+      "intro": "Lesen-Ausmalbilder für Kinder: Kinder beim gemeinsamen Lesen und mit Buch entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_792.md",
+      "approval_ref": "coloring-pages#792"
     }
   }
 }

@@ -44,6 +44,7 @@
   verkehrsmittel: "/verkehrsmittel",
   nikolaus: "/nikolaus",
   "kuchen-suesses": "/kuchen-suesses",
+  lesen: "/lesen",
 });
 
   function fail(message) {

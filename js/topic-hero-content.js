@@ -269,6 +269,18 @@
           approval_ref: "coloring-pages#789"
         })
       }),
+      "lesen": Object.freeze({
+        intro: "Lesen-Ausmalbilder f\u00fcr Kinder: Kinder beim gemeinsamen Lesen und mit Buch entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/lesen-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund liest unter einem Baum in einem gro\u00dfen Bilderbuch, aus dessen Seiten ein kleiner Drache und ein Segelboot aufsteigen, daneben ein B\u00fccherstapel und eine Laterne",
+          sha256: "877548176e37ad347a8d29f93b6d6697d34b6665dab5c7482023efcc17e38572",
+          provenance: "docs/TOPIC_HERO_ARTWORK_792.md",
+          approval_ref: "coloring-pages#792"
+        })
+      }),
       "maerchen": Object.freeze({
         intro: "M\u00e4rchen-Ausmalbilder f\u00fcr Kinder: Froschk\u00f6nig mit Krone, Gartenzwerg, Hofnarr mit Eule, Rattenf\u00e4nger und M\u00e4rchenschloss entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
         image: Object.freeze({
