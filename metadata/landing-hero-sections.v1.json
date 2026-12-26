@@ -662,6 +662,24 @@
           "label": "Verkehrsmittel"
         }
       ]
+    },
+    "nikolaus": {
+      "namespace": "topics",
+      "heading": "Kostenlose Nikolaus-Ausmalbilder zum Ausdrucken",
+      "intro": "Nikolaus-Ausmalbilder für Kinder: Entdecke den Nikolaus mit seinem großen Geschenkesack, einen prall gefüllten Nikolausstiefel und ein Kind mit Nikolausstiefel. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/jahreszeiten",
+          "label": "Jahreszeiten & Feste"
+        },
+        {
+          "label": "Nikolaus"
+        }
+      ]
     }
   }
 }

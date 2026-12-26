@@ -33,6 +33,7 @@ on:
       - assets/wetter-topic-hero.webp
       - assets/einsatzfahrzeuge-topic-hero.webp
       - assets/verkehrsmittel-topic-hero.webp
+      - assets/nikolaus-topic-hero.webp
       - assets/blumen-topic-hero.webp
       - assets/meerestiere-topic-hero.webp
       - assets/sport-topic-hero.webp
@@ -93,6 +94,7 @@ on:
       - wetter.html
       - einsatzfahrzeuge.html
       - verkehrsmittel.html
+      - nikolaus.html
       - css/**
       - js/category-mobile-rows.js
       - js/print-basket-ui.mjs

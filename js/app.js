@@ -666,6 +666,7 @@ const TOPIC_LANDING_ROUTES = Object.freeze({
   wetter: "/wetter",
   einsatzfahrzeuge: "/einsatzfahrzeuge",
   verkehrsmittel: "/verkehrsmittel",
+  nikolaus: "/nikolaus",
 });
 
 function renderTopicOptions() {
