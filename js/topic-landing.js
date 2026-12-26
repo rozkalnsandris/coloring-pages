@@ -49,6 +49,7 @@ const TOPIC_LANDING_ROUTES = Object.freeze({
   babys: "/babys",
   maerchen: "/maerchen",
   wetter: "/wetter",
+  einsatzfahrzeuge: "/einsatzfahrzeuge",
 });
 
 function entryTopicIds(entry) {

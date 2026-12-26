@@ -31,6 +31,7 @@ on:
       - assets/babys-topic-hero.webp
       - assets/maerchen-topic-hero.webp
       - assets/wetter-topic-hero.webp
+      - assets/einsatzfahrzeuge-topic-hero.webp
       - assets/blumen-topic-hero.webp
       - assets/meerestiere-topic-hero.webp
       - assets/sport-topic-hero.webp
@@ -89,6 +90,7 @@ on:
       - babys.html
       - maerchen.html
       - wetter.html
+      - einsatzfahrzeuge.html
       - css/**
       - js/category-mobile-rows.js
       - js/print-basket-ui.mjs
