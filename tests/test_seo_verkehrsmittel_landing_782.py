@@ -10,9 +10,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ausmalwiese.de"
-SEED_IDS = ("1481647", "2445828", "0495095", "7554230", "verkehrsmittel-wege-zuordnen-001")
+SEED_IDS = ("6866131", "1481647", "2445828", "0495095", "7554230", "verkehrsmittel-wege-zuordnen-001")
 DESCRIPTION = ("Kostenlose Verkehrsmittel-Ausmalbilder für Kinder: Heißluftballon, Segelboot, Flugzeug und Bus entdecken und direkt auf A4 ausdrucken.")
-INTRO = ("Verkehrsmittel-Ausmalbilder für Kinder: Entdecke einen Heißluftballon mit Korb, ein Segelboot, ein Flugzeug, einen Bus und eine Zuordnungsaufgabe rund um Verkehrsmittel und ihre Wege. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.")
+INTRO = ("Verkehrsmittel-Ausmalbilder für Kinder: Entdecke eine Dampflokomotive mit Wagen, einen Heißluftballon mit Korb, ein Segelboot, ein Flugzeug, einen Bus und eine Zuordnungsaufgabe rund um Verkehrsmittel und ihre Wege. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.")
 
 
 def read(path):
@@ -81,11 +81,11 @@ class VerkehrsmittelLandingTests(unittest.TestCase):
             "<li><span aria-current=\"page\">Verkehrsmittel</span></li></ol>",
             self.page)
 
-    def test_five_static_seed_cards_are_real_crawlable_html(self):
+    def test_six_static_seed_cards_are_real_crawlable_html(self):
         cards = re.findall(
             r"<article class=\"coloring-card\">(.*?)</article>",
             self.initial_gallery(), re.S)
-        self.assertEqual(len(cards), 5)
+        self.assertEqual(len(cards), 6)
         found = []
         for card in cards:
             links = re.findall(r"href=\"/detail[.]html[?]id=([0-9a-z][0-9a-z-]*)\"", card)
@@ -99,7 +99,7 @@ class VerkehrsmittelLandingTests(unittest.TestCase):
             self.assertGreaterEqual(len(image.group(2)), 12)
             found.append(links[0])
         self.assertEqual(tuple(found), SEED_IDS)
-        self.assertEqual(len(set(found)), 5)
+        self.assertEqual(len(set(found)), 6)
 
     def test_routing_and_internal_links_point_only_to_canonical_route(self):
         self.assertIn("verkehrsmittel: \"/verkehrsmittel\"", read("js/category-topic-discovery.js"))
@@ -173,7 +173,7 @@ class VerkehrsmittelEnglishBuildTests(unittest.TestCase):
         self.assertIn(
             "<h1 id=\"category-title\">Free printable transportation coloring pages</h1>",
             self.en)
-        self.assertIn("Transportation coloring pages for kids: Discover a hot air balloon with a basket",
+        self.assertIn("Transportation coloring pages for kids: Discover a steam locomotive with carriages, a hot air balloon with a basket",
                       self.en)
         self.assertIn("On the move by land, water and air", self.en)
         self.assertIn("Whether on the road, on the water or high up in the air", self.en)

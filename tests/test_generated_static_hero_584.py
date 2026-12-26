@@ -54,7 +54,7 @@ ORIGINAL_BLOBS = {
     "wetter.html": "450ad53862984694a25cdd141c5a309487e71ca1",
 
     "einsatzfahrzeuge.html": "b01a5ffcc7ff155cc8d5e00b6dd138ea42f15d56",
-    "verkehrsmittel.html": "38a0e3410bb5cd553a4997ffc0d91bf1c8d4a293",
+    "verkehrsmittel.html": "2e91914c2f85e64747b6a6f0b873ccfb8d014f6a",
 }
 
 

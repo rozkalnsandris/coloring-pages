@@ -57,7 +57,7 @@ BASELINE_BLOBS = {
     "wetter.html": "88d81306cdac4fdff84364e873515a19db8540fe",
 
     "einsatzfahrzeuge.html": "41cc56fa5ba35dbd12a5831d44f2a3be0ca4acc0",
-    "verkehrsmittel.html": "782a6fc35b06d6a4d776793c24d61f398c5feb26",
+    "verkehrsmittel.html": "4ecebabf2f9b63ad967398f3b16efb988fe6a413",
 }
 
 
