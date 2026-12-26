@@ -305,6 +305,18 @@
           approval_ref: "coloring-pages#655"
         })
       }),
+      "nikolaus": Object.freeze({
+        intro: "Nikolaus-Ausmalbilder f\u00fcr Kinder: Nikolaus und Nikolausstiefel entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/nikolaus-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund neben dem Nikolaus mit Bischofsstab und Geschenkesack, gef\u00fcllte Nikolausstiefel mit Orangen und N\u00fcssen und ein geschm\u00fcckter Tannenbaum im Schnee",
+          sha256: "ae34b50ffbd916b156143f606f853b30ee51afb5bea4644b00df72ed57d837a6",
+          provenance: "docs/TOPIC_HERO_ARTWORK_786.md",
+          approval_ref: "coloring-pages#786"
+        })
+      }),
       "obst": Object.freeze({
         intro: "Entdecke Malvorlagen rund ums Obst und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
         image: Object.freeze({

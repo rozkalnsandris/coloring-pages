@@ -42,6 +42,7 @@
   wetter: "/wetter",
   einsatzfahrzeuge: "/einsatzfahrzeuge",
   verkehrsmittel: "/verkehrsmittel",
+  nikolaus: "/nikolaus",
 });
 
   function fail(message) {

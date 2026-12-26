@@ -430,6 +430,17 @@
       "intro": "Verkehrsmittel-Ausmalbilder für Kinder: Heißluftballon, Segelboot, Flugzeug und Bus entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
       "provenance": "docs/TOPIC_HERO_ARTWORK_782.md",
       "approval_ref": "coloring-pages#782"
+    },
+    "nikolaus": {
+      "image": "/assets/nikolaus-topic-hero.webp",
+      "width": 1755,
+      "height": 896,
+      "bytes": 168762,
+      "sha256": "ae34b50ffbd916b156143f606f853b30ee51afb5bea4644b00df72ed57d837a6",
+      "alt": "Ausmalwiese-Hund neben dem Nikolaus mit Bischofsstab und Geschenkesack, gefüllte Nikolausstiefel mit Orangen und Nüssen und ein geschmückter Tannenbaum im Schnee",
+      "intro": "Nikolaus-Ausmalbilder für Kinder: Nikolaus und Nikolausstiefel entdecken – wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "provenance": "docs/TOPIC_HERO_ARTWORK_786.md",
+      "approval_ref": "coloring-pages#786"
     }
   }
 }

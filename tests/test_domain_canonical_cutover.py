@@ -84,6 +84,7 @@ class CanonicalDomainSourceTests(unittest.TestCase):
             f"{NEW}/wetter",
             f"{NEW}/einsatzfahrzeuge",
             f"{NEW}/verkehrsmittel",
+            f"{NEW}/nikolaus",
                 f"{NEW}/kalender.html",
                 f"{NEW}/en/",
                 f"{NEW}/en/preschool",
@@ -130,6 +131,7 @@ class CanonicalDomainSourceTests(unittest.TestCase):
             f"{NEW}/en/weather",
             f"{NEW}/en/emergency-vehicles",
             f"{NEW}/en/transportation",
+            f"{NEW}/en/st-nicholas-day",
                 f"{NEW}/en/calendar.html",
             ],
         )
