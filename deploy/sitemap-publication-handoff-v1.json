@@ -6,7 +6,7 @@
   "canonical_origin": "https://ausmalwiese.de",
   "generator": {
     "source_path": "tools/coloring-pages-sitemap",
-    "git_blob_sha1": "cc1c1b6718feaf58c444a3ba50ce3e77c22cc8a9",
+    "git_blob_sha1": "8804391fdf2eb7b712ae6cbb1b7426c972901101",
     "input_argument": "--catalog",
     "snapshot_argument": "--expected-catalog-sha256",
     "candidate_verify_argument": "--verify-sitemap",
@@ -57,6 +57,7 @@
     "https://ausmalwiese.de/maerchen",
     "https://ausmalwiese.de/wetter",
     "https://ausmalwiese.de/einsatzfahrzeuge",
+    "https://ausmalwiese.de/verkehrsmittel",
     "https://ausmalwiese.de/kalender.html",
     "https://ausmalwiese.de/en/",
     "https://ausmalwiese.de/en/preschool",
@@ -102,6 +103,7 @@
     "https://ausmalwiese.de/en/fairy-tales",
     "https://ausmalwiese.de/en/weather",
     "https://ausmalwiese.de/en/emergency-vehicles",
+    "https://ausmalwiese.de/en/transportation",
     "https://ausmalwiese.de/en/calendar.html"
   ],
   "publisher_requirements": [
