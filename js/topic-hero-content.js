@@ -377,6 +377,18 @@
           approval_ref: "coloring-pages#755"
         })
       }),
+      "verkehrsmittel": Object.freeze({
+        intro: "Verkehrsmittel-Ausmalbilder f\u00fcr Kinder: Hei\u00dfluftballon, Segelboot, Flugzeug und Bus entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/verkehrsmittel-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund auf einer Wiese vor einer roten Dampflokomotive, einem gelben Bus, einem Fahrrad mit Blumenkorb, einem Segelboot und einem Flugzeug mit Banner",
+          sha256: "7a829ea0cfdb89f025fe5ce4055ff83cf1e23498ef5d430fe34f5625338829b5",
+          provenance: "docs/TOPIC_HERO_ARTWORK_782.md",
+          approval_ref: "coloring-pages#782"
+        })
+      }),
       "weihnachten": Object.freeze({
         intro: "Weihnachten-Ausmalbilder f\u00fcr Kinder: W\u00e4hle eine Malvorlage aus und drucke sie kostenlos auf A4 aus.",
         image: Object.freeze({

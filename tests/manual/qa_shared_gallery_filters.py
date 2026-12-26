@@ -35,7 +35,7 @@ TOPICS = {"schema": "rozkalns.coloring-pages.topics.v2", "revision": 1,
               {"id": "herbst", "label": "Herbst", "icon": "🍂",
                "kind": "seasonal", "active_from": "09-01", "active_to": "11-30",
                "legacy_terms": []},
-              {"id": "verkehrsmittel", "label": "Verkehrsmittel", "icon": "🎶",
+              {"id": "nikolaus", "label": "Nikolaus", "icon": "🎶",
                "kind": "evergreen", "legacy_terms": []},
           ]}
 CATEGORIES = {"schema": "rozkalns.coloring-pages.categories.v2", "revision": 1,
@@ -138,7 +138,7 @@ def check(browser, origin, path, width):
             selector = page.locator("[data-filter-topic]")
             assert selector.is_enabled() and selector.is_visible()
             assert selector.input_value() == "herbst"
-            assert selector.locator('option[value="verkehrsmittel"]').count() == 1
+            assert selector.locator('option[value="nikolaus"]').count() == 1
             assert "topic-nav-hint" in (selector.get_attribute("aria-describedby") or "")
             page.locator("[data-filter-age]").select_option("4-8")
             page.wait_for_function(
@@ -146,10 +146,10 @@ def check(browser, origin, path, width):
             page.locator("[data-reset-all-filters]").click()
             page.wait_for_function(
                 "() => document.querySelector('[data-result-count]').textContent === '1 Malvorlage'")
-            selector.select_option("verkehrsmittel")
+            selector.select_option("nikolaus")
             page.wait_for_function(
                 "() => location.pathname === '/' && "
-                "new URLSearchParams(location.search).get('topic') === 'verkehrsmittel'")
+                "new URLSearchParams(location.search).get('topic') === 'nikolaus'")
             assert "campaign=dortmund-01" in page.url
             page.go_back()
             page.wait_for_function(

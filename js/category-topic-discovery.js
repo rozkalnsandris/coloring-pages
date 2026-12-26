@@ -41,6 +41,7 @@
   maerchen: "/maerchen",
   wetter: "/wetter",
   einsatzfahrzeuge: "/einsatzfahrzeuge",
+  verkehrsmittel: "/verkehrsmittel",
 });
 
   function fail(message) {

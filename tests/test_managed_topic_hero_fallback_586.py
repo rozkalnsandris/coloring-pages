@@ -30,7 +30,7 @@ const art = {
   append(node) { this.children.push(node); }
 };
 const context = {
-  topicRegistry: [{id:"herbst",label:"Herbst"},{id:"verkehrsmittel",label:"Verkehrsmittel"}],
+  topicRegistry: [{id:"herbst",label:"Herbst"},{id:"nikolaus",label:"Nikolaus"}],
   activeTopic: "", categoriesExpanded: false,
   categoriesSection: {hidden:false, contains() {return false;}},
   galleryTopicActions: {hidden:true},
@@ -95,14 +95,14 @@ function select(id) {
   return snapshot();
 }
 const herbst = select("herbst");
-const verkehrsmittel = select("verkehrsmittel");
+const nikolaus = select("nikolaus");
 // New valid managed Topic appears at runtime: no Hero/CSS/route code edit.
 context.topicRegistry.push({id:"maerchen-abenteuer",label:"Märchen & Abenteuer"});
 const newTopic = select("maerchen-abenteuer");
 const missing = select("unknown-topic");
 const restored = select("herbst");
 const empty = select("");
-console.log(JSON.stringify({herbst,verkehrsmittel,newTopic,missing,restored,empty}));
+console.log(JSON.stringify({herbst,nikolaus,newTopic,missing,restored,empty}));
 """
         result = subprocess.run(
             ["node", "-e", harness], cwd=ROOT, text=True,
@@ -131,9 +131,9 @@ console.log(JSON.stringify({herbst,verkehrsmittel,newTopic,missing,restored,empt
         })
 
     def test_managed_new_topics_are_safe_label_only(self):
-        for id_, label in (("verkehrsmittel", "Verkehrsmittel"),
+        for id_, label in (("nikolaus", "Nikolaus"),
                            ("newTopic", "Märchen & Abenteuer")):
-            key = id_ if id_ == "verkehrsmittel" else "newTopic"
+            key = id_ if id_ == "nikolaus" else "newTopic"
             with self.subTest(topic=id_):
                 state = self.states[key]
                 self.assertTrue(state["homeHidden"])
@@ -168,7 +168,7 @@ console.log(JSON.stringify({herbst,verkehrsmittel,newTopic,missing,restored,empt
         self.assertEqual(self.states["restored"]["image"], self.states["herbst"]["image"])
 
     def test_no_new_indexed_route_or_approved_art_source(self):
-        self.assertEqual(set(self.manifest["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge", "deutschland", "babys", "maerchen", "wetter", "einsatzfahrzeuge"})
+        self.assertEqual(set(self.manifest["topics"]), {"herbst", "bauernhof", "weihnachten", "dinosaurier", "weltraum", "blumen", "meerestiere", "sport", "einhoerner", "winter", "advent", "obst", "gemuese", "fasching", "fruehling", "ostern", "muttertag", "sommer", "halloween", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge", "deutschland", "babys", "maerchen", "wetter", "einsatzfahrzeuge", "verkehrsmittel"})
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertIn("data-focused-topic-hero", html)
         self.assertTrue((ROOT / "bauernhof.html").exists())
