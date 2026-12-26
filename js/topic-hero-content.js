@@ -173,6 +173,18 @@
           approval_ref: "coloring-pages#615"
         })
       }),
+      "einsatzfahrzeuge": Object.freeze({
+        intro: "Einsatzfahrzeuge-Ausmalbilder f\u00fcr Kinder: Feuerwehrauto, Polizeiauto, Krankenwagen und Rettungshubschrauber entdecken \u2013 w\u00e4hle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+        image: Object.freeze({
+          src: "/assets/einsatzfahrzeuge-topic-hero.webp",
+          width: 1755,
+          height: 896,
+          alt: "Ausmalwiese-Hund als kleiner Helfer vor einem l\u00e4chelnden Feuerwehrauto mit Leiter, einem Polizeiauto und einem Krankenwagen mit Blaulicht, mit H\u00e4usern und einem Baum",
+          sha256: "15dbe29466d1689569252719debce495c2ef5cae22d93651fb67c32b864d17c7",
+          provenance: "docs/TOPIC_HERO_ARTWORK_779.md",
+          approval_ref: "coloring-pages#779"
+        })
+      }),
       "fasching": Object.freeze({
         intro: "Entdecke fr\u00f6hliche Malvorlagen rund um Fasching und Karneval und drucke dein Lieblingsmotiv kostenlos auf A4 aus.",
         image: Object.freeze({

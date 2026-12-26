@@ -40,6 +40,7 @@
   babys: "/babys",
   maerchen: "/maerchen",
   wetter: "/wetter",
+  einsatzfahrzeuge: "/einsatzfahrzeuge",
 });
 
   function fail(message) {
