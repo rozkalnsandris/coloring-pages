@@ -22,7 +22,9 @@ two print languages can be told apart without losing the historical total.
 The by-lang write fails soft: before the additive migration
 (`cloudflare/stats-qr-by-lang-migration.sql`) is applied to D1, the shared
 count and the redirect still work, and `GET /api/stats/overview` simply omits
-the new `qr_scan_count_de|en` / `recent_qr_scans_de|en` fields. Pre-migration
+the new `qr_scan_count_de|en` / `recent_qr_scans_de|en` fields. The overview
+also reports 30-day windows: `qr_scan_count_30d` (+ `_de|en`) and
+`print_count_30d`. Pre-migration
 history is not split retroactively — the shared table mixed both languages.
  The Worker route is source-only here; it must
 be deployed and proven LIVE before English print sheets rely on it, and a
