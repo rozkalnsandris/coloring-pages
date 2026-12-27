@@ -31,17 +31,24 @@ function visit(url, referrer='', navType='navigate'){
 }
 for(const kind of ['profile','story','reel']){
   const u='https://ausmalwiese.de/?utm_source=instagram&utm_medium=social&utm_campaign='+kind;
-  if(visit(u)!==JSON.stringify({campaign:'instagram-'+kind,stage:'landing'}))
+  if(visit(u)!==JSON.stringify({campaign:'instagram-'+kind+'-de',stage:'landing'}))
     throw Error('tagged '+kind);
+  const uEn='https://ausmalwiese.de/en/?utm_source=instagram&utm_medium=social&utm_campaign='+kind;
+  if(visit(uEn)!==JSON.stringify({campaign:'instagram-'+kind+'-en',stage:'landing'}))
+    throw Error('tagged en '+kind);
+  const uSuffix='https://ausmalwiese.de/?utm_source=instagram&utm_medium=social&utm_campaign='+kind+'-en';
+  if(visit(uSuffix)!==JSON.stringify({campaign:'instagram-'+kind+'-en',stage:'landing'}))
+    throw Error('suffix en '+kind);
 }
 const direct='https://ausmalwiese.de/detail.html?id=1234567&utm_source=instagram&utm_medium=social&utm_campaign=story';
-if(visit(direct)!==JSON.stringify({campaign:'instagram-story',stage:'landing'}))throw Error('detail');
+if(visit(direct)!==JSON.stringify({campaign:'instagram-story-de',stage:'landing'}))throw Error('detail');
 const valid='https://ausmalwiese.de/?utm_source=instagram&utm_medium=social&utm_campaign=profile';
 for(const url of [
   'https://ausmalwiese.de/',
   valid.replace('utm_medium=social','utm_medium=paid'),
   valid.replace('utm_source=instagram','utm_source=facebook'),
   valid.replace('utm_campaign=profile','utm_campaign=unknown'),
+  valid.replace('utm_campaign=profile','utm_campaign=profile-xx'),
   valid+'&utm_source=instagram',
   'https://coloring.rozkalns.net/?utm_source=instagram&utm_medium=social&utm_campaign=profile',
 ])if(visit(url)!=='{}')throw Error('unallowed '+url);
@@ -66,12 +73,17 @@ const script=source.replace('export default {','globalThis.worker = {');
 const ctx={URL,Response,Headers,TextEncoder,crypto:require('node:crypto').webcrypto,console};
 vm.runInNewContext(script,ctx);
 if(!vm.runInNewContext("validCampaign('instagram-profile')",ctx))throw Error('profile not allowed');
+if(!vm.runInNewContext("validCampaign('instagram-profile-de')",ctx))throw Error('profile-de not allowed');
+if(!vm.runInNewContext("validCampaign('instagram-profile-en')",ctx))throw Error('profile-en not allowed');
+if(vm.runInNewContext("validCampaign('instagram-profile-fr')",ctx))throw Error('arbitrary lang allowed');
 if(vm.runInNewContext("validCampaign('instagram-test')",ctx))throw Error('arbitrary allowed');
 let rows=[];const env={DB:{prepare(sql){return {bind(...args){rows.push({sql,args});return this;},run:async()=>({})}}}};
 function statement(campaign,event){return vm.runInNewContext('campaignEventStatement',ctx)(env,campaign,event);}
 if(statement('instagram-story','catalog')!==null||statement('instagram-story','print')!==null
     ||statement('instagram-story','detail','1234567')!==null)throw Error('nonlanding');
 if(!statement('instagram-story','landing'))throw Error('landing missing');
+if(!statement('instagram-story-en','landing'))throw Error('landing en missing');
+if(statement('instagram-story-en','catalog')!==null)throw Error('en nonlanding');
 if(!statement('dortmund-01','catalog'))throw Error('Dortmund broken');
 console.log('INSTAGRAM_WORKER=PASS');
 """

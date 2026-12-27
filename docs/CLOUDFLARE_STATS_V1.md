@@ -202,7 +202,36 @@ same-site navigation are excluded, but repeated external landings remain
 separate events. No client storage is added for deduplication.
 
 **Separate activation gate:** Merge of the reviewed app changes cannot
-deploy `cloudflare/stats-worker.js`. The Worker must be deployed with
+deploy `cloudflare/stats-worker.js`.
+
+## Instagram /ig redirects with per-language server counting
+
+The Instagram bio links are short Worker routes on the same host lock as
+`/q`: `GET /ig` counts a `daily_campaign_events` landing for
+`instagram-profile-de` and 302-redirects to
+`https://ausmalwiese.de/?utm_source=instagram&utm_medium=social&utm_campaign=profile-de`;
+`GET /en/ig` does the same with `instagram-profile-en` and
+`https://ausmalwiese.de/en/?utm_source=instagram&utm_medium=social&utm_campaign=profile-en`.
+Counting happens server-side at the redirect (HEAD, prefetch and verified
+bots excluded), so it does not depend on browser JS, consent or UTM survival
+in the Instagram app; the UTM on the destination remains for downstream
+analytics. Direct tagged links in posts/stories keep working through
+`js/stats.js`, which now accepts an optional `-de` / `-en` suffix on
+`utm_campaign=profile|story|reel` and otherwise derives the language from
+the landing path (`/en/` → `en`), and the English home page (`/en/`) now
+fires its landing visit like the German one. Older unsuffixed campaign IDs
+remain valid.
+
+**Activation order (LIVE phase, separate owner gate):** (1) apply the
+additive D1 migration `cloudflare/stats-qr-by-lang-migration.sql`;
+(2) deploy the reviewed Worker; (3) in the Cloudflare zone remove the
+legacy Single Redirect for `/ig` — Single Redirects execute before
+Workers, so it would shadow the Worker route — and add Worker routes
+`ausmalwiese.de/ig` and `ausmalwiese.de/en/ig` to
+`coloring-pages-stats-v1`; (4) verify HEAD counts nothing and one GET per
+path increments only its own language; (5) point the English Instagram
+bio to `https://ausmalwiese.de/en/ig` (the German bio keeps `/ig`).
+ The Worker must be deployed with
 separately authorized Cloudflare LIVE changes after confirming correct
 `ausmalwiese.de/api/stats/*` / `www` routes and whether
 `CF_ANALYTICS_HOST` / `CF_ZONE_TAG` represent the canonical host

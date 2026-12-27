@@ -60,6 +60,15 @@ CREATE TABLE IF NOT EXISTS daily_print_qr_scans (
   scan_count INTEGER NOT NULL DEFAULT 0 CHECK (scan_count >= 0)
 );
 
+-- Per-language split of the same QR arrivals (additive; the shared table
+-- above remains the all-language total and keeps its history).
+CREATE TABLE IF NOT EXISTS daily_print_qr_scans_by_lang (
+  day TEXT NOT NULL,
+  lang TEXT NOT NULL CHECK (lang IN ('de', 'en')),
+  scan_count INTEGER NOT NULL DEFAULT 0 CHECK (scan_count >= 0),
+  PRIMARY KEY (day, lang)
+);
+
 CREATE TABLE IF NOT EXISTS like_cookie_sessions (
   cookie_hash TEXT PRIMARY KEY
     CHECK (length(cookie_hash) = 64 AND cookie_hash NOT GLOB '*[^0-9a-f]*'),

@@ -12,7 +12,19 @@ Primary references: https://developers.cloudflare.com/workers/examples/redirect/
 
 English print sheets use `assets/ausmalwiese-qr-dots-en.svg`, decoded payload
 `https://ausmalwiese.de/en/q`, redirecting to `https://ausmalwiese.de/en/`
-with the same aggregate count. The Worker route is source-only here; it must
+with the same aggregate count.
+
+## Per-language QR split (source, pending LIVE activation)
+
+`/q` keeps writing the shared `daily_print_qr_scans` total, and additionally
+writes `daily_print_qr_scans_by_lang` (`de` for `/q`, `en` for `/en/q`), so the
+two print languages can be told apart without losing the historical total.
+The by-lang write fails soft: before the additive migration
+(`cloudflare/stats-qr-by-lang-migration.sql`) is applied to D1, the shared
+count and the redirect still work, and `GET /api/stats/overview` simply omits
+the new `qr_scan_count_de|en` / `recent_qr_scans_de|en` fields. Pre-migration
+history is not split retroactively — the shared table mixed both languages.
+ The Worker route is source-only here; it must
 be deployed and proven LIVE before English print sheets rely on it, and a
 physical scan remains the acceptance gate.
 
