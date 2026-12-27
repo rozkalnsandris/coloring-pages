@@ -16,7 +16,7 @@ class LegacyIdCompatibility457Tests(unittest.TestCase):
         self.assertIn('default "";',self.rendered); self.assertNotIn("rewrite ",self.rendered); self.assertNotIn("proxy_pass",self.rendered)
     def test_redirects_are_latent_until_exact_marker(self):
         self.assertIn(".legacy-id-aliases-"+self.doc["source_plan_manifest_sha256"]+".active",self.rendered); self.assertIn("if (-f $legacy_id_activation_marker)",self.nginx)
-        self.assertIn("return 308 /detail?id=$legacy_detail_target_id$legacy_campaign_suffix;",self.nginx); self.assertIn("return 308 /print.html?id=$legacy_print_target_id$legacy_embedded_suffix;",self.nginx); self.assertIn("try_files $uri @legacy_media_missing;",self.nginx); self.assertIn('if ($legacy_media_target != "")',self.nginx); self.assertIn("return 404;",self.nginx)
+        self.assertIn("return 308 /detail.html?id=$legacy_detail_target_id$legacy_campaign_suffix;",self.nginx); self.assertIn("return 308 /print.html?id=$legacy_print_target_id$legacy_embedded_suffix;",self.nginx); self.assertIn("try_files $uri @legacy_media_missing;",self.nginx); self.assertIn('if ($legacy_media_target != "")',self.nginx); self.assertIn("return 404;",self.nginx)
     def test_alias_json_hidden_before_cutover(self):
         block=self.nginx.split("location = /legacy-id-aliases.json",1)[1].split("location",1)[0]; self.assertIn('Cache-Control "no-store"',block); self.assertIn("if (!-f $legacy_id_activation_marker)",block); self.assertIn("return 404;",block)
     def test_new_detail_canonical_is_catalogue_id(self):
