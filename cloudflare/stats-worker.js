@@ -247,8 +247,15 @@ async function overviewStats(env, request) {
   const qrTotals = await env.DB.prepare(
     `SELECT COALESCE(SUM(scan_count), 0) AS qr_scan_count,
             COALESCE(SUM(CASE WHEN day >= date('now', '-6 days')
-                         THEN scan_count ELSE 0 END), 0) AS recent_qr_scans
+                         THEN scan_count ELSE 0 END), 0) AS recent_qr_scans,
+            COALESCE(SUM(CASE WHEN day >= date('now', '-29 days')
+                         THEN scan_count ELSE 0 END), 0) AS qr_scans_30d
      FROM daily_print_qr_scans`
+  ).first();
+  const prints30 = await env.DB.prepare(
+    `SELECT COALESCE(SUM(print_count), 0) AS prints_30d
+     FROM daily_prints
+     WHERE day >= date('now', '-29 days')`
   ).first();
   // Per-language QR split exists only after the additive by-lang migration;
   // before that the fields are omitted instead of failing the overview.
@@ -258,14 +265,16 @@ async function overviewStats(env, request) {
       `SELECT lang,
               COALESCE(SUM(scan_count), 0) AS scan_count,
               COALESCE(SUM(CASE WHEN day >= date('now', '-6 days')
-                           THEN scan_count ELSE 0 END), 0) AS recent_scans
+                           THEN scan_count ELSE 0 END), 0) AS recent_scans,
+              COALESCE(SUM(CASE WHEN day >= date('now', '-29 days')
+                           THEN scan_count ELSE 0 END), 0) AS month_scans
        FROM daily_print_qr_scans_by_lang
        GROUP BY lang`
     ).all();
-    qrByLang = {de: {total: 0, recent: 0}, en: {total: 0, recent: 0}};
+    qrByLang = {de: {total: 0, recent: 0, month: 0}, en: {total: 0, recent: 0, month: 0}};
     for (const row of rows.results || []) {
       if (row.lang === "de" || row.lang === "en") {
-        qrByLang[row.lang] = {total: Number(row.scan_count || 0), recent: Number(row.recent_scans || 0)};
+        qrByLang[row.lang] = {total: Number(row.scan_count || 0), recent: Number(row.recent_scans || 0), month: Number(row.month_scans || 0)};
       }
     }
   } catch {
@@ -283,11 +292,15 @@ async function overviewStats(env, request) {
       tracked_pages: pages.length,
       qr_scan_count: Number(qrTotals?.qr_scan_count || 0),
       recent_qr_scans: Number(qrTotals?.recent_qr_scans || 0),
+      qr_scan_count_30d: Number(qrTotals?.qr_scans_30d || 0),
+      print_count_30d: Number(prints30?.prints_30d || 0),
       ...(qrByLang ? {
         qr_scan_count_de: qrByLang.de.total,
         qr_scan_count_en: qrByLang.en.total,
         recent_qr_scans_de: qrByLang.de.recent,
         recent_qr_scans_en: qrByLang.en.recent,
+        qr_scan_count_30d_de: qrByLang.de.month,
+        qr_scan_count_30d_en: qrByLang.en.month,
       } : {}),
       recent_prints: pages.reduce((sum, row) => sum + row.recent_prints, 0),
       view_count: pages.reduce((sum, row) => sum + row.view_count, 0),
