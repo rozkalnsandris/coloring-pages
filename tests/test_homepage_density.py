@@ -20,8 +20,11 @@ class HomepageDensityTests(unittest.TestCase):
         css = (ROOT / "css/surprise.css").read_text(encoding="utf-8")
         self.assertLess(html.index('data-search-form'), html.index('data-surprise-button'))
         self.assertIn('type="button" data-surprise-button', html)
-        self.assertIn(".hero-search-tools .search { flex: 1 1 auto;", css)
-        self.assertIn(".surprise-action { display: flex;", css)
+        self.assertIn(".hero-search-tools {", css)
+        self.assertIn("flex-direction: column", css)
+        self.assertIn(".surprise-button {", css)
+        self.assertIn("linear-gradient(90deg, #2585dd, #6cb0ef)", css)
+        self.assertIn(".surprise-action {", css)
         self.assertIn("@media (max-width: 720px)", css)
         self.assertIn("min-height: 44px", css)
 
