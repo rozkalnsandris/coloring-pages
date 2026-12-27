@@ -89,7 +89,7 @@ async function submit(request, env, url) {
     return json({ ok: false }, 400);
   }
 
-  const link = URL_BASE + "/detail.html?id=" + encodeURIComponent(payload.id) + "&page=" + payload.page;
+  const link = URL_BASE + "/detail?id=" + encodeURIComponent(payload.id) + "&page=" + payload.page;
   const reason = REASONS[payload.reason];
   try {
     await env.EMAIL.send(buildEmail(payload, reason, link));

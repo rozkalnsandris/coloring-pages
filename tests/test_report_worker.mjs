@@ -67,7 +67,7 @@ test("all five allowed reasons send one fixed structured email through EMAIL bin
     assert.equal(mail[0].subject, "[Ausmalwiese] Fehler gemeldet: 1234567");
     assert.match(mail[0].text, /^Neue Fehlermeldung\n/);
     assert.match(mail[0].text, /\nSeite: 2\n/);
-    assert.match(mail[0].text, /https:\/\/ausmalwiese.de\/detail.html\?id=1234567&page=2\n$/);
+    assert.match(mail[0].text, /https:\/\/ausmalwiese.de\/detail\?id=1234567&page=2\n$/);
   }
 });
 

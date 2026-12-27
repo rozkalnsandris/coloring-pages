@@ -92,7 +92,7 @@ class HalloweenLandingTests(unittest.TestCase):
         self.assertEqual(len(cards), 6)
         found = []
         for card in cards:
-            links = re.findall(r'href="/detail[.]html[?]id=([0-9]{7})"', card)
+            links = re.findall(r'href="/detail[?]id=([0-9]{7})"', card)
             self.assertEqual(len(links), 2)
             self.assertEqual(links[0], links[1])
             image = re.search(

@@ -1900,7 +1900,7 @@ def obst_case(browser, origin: str, width: int) -> None:
         assert_reviewed_obst(page, width)
         card = page.locator('.coloring-card[data-title="Obst-Motiv"] a.preview-image').first
         card.wait_for(state="visible")
-        if card.get_attribute("href") != "detail.html?id=6450001":
+        if card.get_attribute("href") != "detail?id=6450001":
             raise AssertionError(f"{width}px Obst detail link mismatch")
         card.click()
         page.wait_for_function(
@@ -1988,7 +1988,7 @@ def gemuese_case(browser, origin: str, width: int) -> None:
         assert_reviewed_gemuese(page, width)
         card = page.locator('.coloring-card[data-title="Gemüse-Motiv"] a.preview-image').first
         card.wait_for(state="visible")
-        if card.get_attribute("href") != "detail.html?id=6470001":
+        if card.get_attribute("href") != "detail?id=6470001":
             raise AssertionError(f"{width}px Gemüse detail link mismatch")
         card.click()
         page.wait_for_function(
@@ -2078,7 +2078,7 @@ def fasching_case(browser, origin: str, width: int) -> None:
         assert_reviewed_fasching(page, width)
         card = page.locator('.coloring-card[data-title="Fasching-Motiv"] a.preview-image').first
         card.wait_for(state="visible")
-        if card.get_attribute("href") != "detail.html?id=6490001":
+        if card.get_attribute("href") != "detail?id=6490001":
             raise AssertionError(f"{width}px Fasching detail link mismatch")
         card.click()
         page.wait_for_function(
@@ -2168,7 +2168,7 @@ def fruehling_case(browser, origin: str, width: int) -> None:
         assert_reviewed_fruehling(page, width)
         card = page.locator('.coloring-card[data-title="Frühling-Motiv"] a.preview-image').first
         card.wait_for(state="visible")
-        if card.get_attribute("href") != "detail.html?id=6510001":
+        if card.get_attribute("href") != "detail?id=6510001":
             raise AssertionError(f"{width}px Frühling detail link mismatch")
         card.click()
         page.wait_for_function(
@@ -2258,7 +2258,7 @@ def ostern_case(browser, origin: str, width: int) -> None:
         assert_reviewed_ostern(page, width)
         card = page.locator('.coloring-card[data-title="Ostern-Motiv"] a.preview-image').first
         card.wait_for(state="visible")
-        if card.get_attribute("href") != "detail.html?id=6530001":
+        if card.get_attribute("href") != "detail?id=6530001":
             raise AssertionError(f"{width}px Ostern detail link mismatch")
         card.click()
         page.wait_for_function(
@@ -2348,7 +2348,7 @@ def muttertag_case(browser, origin: str, width: int) -> None:
         assert_reviewed_muttertag(page, width)
         card = page.locator('.coloring-card[data-title="Muttertag-Motiv"] a.preview-image').first
         card.wait_for(state="visible")
-        if card.get_attribute("href") != "detail.html?id=6550001":
+        if card.get_attribute("href") != "detail?id=6550001":
             raise AssertionError(f"{width}px Muttertag detail link mismatch")
         card.click()
         page.wait_for_function(
@@ -2438,7 +2438,7 @@ def sommer_case(browser, origin: str, width: int) -> None:
         assert_reviewed_sommer(page, width)
         card = page.locator('.coloring-card[data-title="Sommer-Motiv"] a.preview-image').first
         card.wait_for(state="visible")
-        if card.get_attribute("href") != "detail.html?id=6570001":
+        if card.get_attribute("href") != "detail?id=6570001":
             raise AssertionError(f"{width}px Sommer detail link mismatch")
         card.click()
         page.wait_for_function(
@@ -2528,7 +2528,7 @@ def halloween_case(browser, origin: str, width: int) -> None:
         assert_reviewed_halloween(page, width)
         card = page.locator('.coloring-card[data-title="Halloween-Motiv"] a.preview-image').first
         card.wait_for(state="visible")
-        if card.get_attribute("href") != "detail.html?id=7050001":
+        if card.get_attribute("href") != "detail?id=7050001":
             raise AssertionError(f"{width}px Halloween detail link mismatch")
         card.click()
         page.wait_for_function(

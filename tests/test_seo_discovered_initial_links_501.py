@@ -44,7 +44,7 @@ class DiscoveredInitialLinksTests(unittest.TestCase):
                 ids = []
                 for card in cards:
                     links = re.findall(
-                        r'<a\b[^>]*href="/detail[.]html[?]id=([0-9]{7})"[^>]*>',
+                        r'<a\b[^>]*href="/detail[?]id=([0-9]{7})"[^>]*>',
                         card,
                     )
                     self.assertEqual(len(links), 2)
