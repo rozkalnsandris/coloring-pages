@@ -1,40 +1,39 @@
-/* Random selection is a secondary action within the hero search tools. */
+/* Search and surprise are ONE card: the search row on top and Surprise as a
+   full-width blue band attached at the bottom of the same card — never a
+   separate floating button. */
 .hero-search-tools {
-  grid-area: search; align-self: start; display: flex; align-items: stretch;
-  gap: 10px; min-width: 0; margin-top: 20px;
+  grid-area: search; align-self: start; display: flex; flex-direction: column;
+  align-items: stretch; gap: 0; min-width: 0; margin-top: 20px;
+  width: min(100%, 730px); padding: 0; overflow: hidden;
+  background: #fff; border: 1px solid #dfe9f5; border-radius: 28px;
+  box-shadow: 0 9px 24px rgb(28 77 130 / 7%);
 }
-.hero-search-tools .search { flex: 1 1 auto; min-width: 0; width: auto; margin-top: 0; }
-.surprise-action { display: flex; flex: 0 0 auto; flex-direction: column; align-items: stretch; }
+.hero-search-tools:focus-within { outline: 3px solid var(--blue); outline-offset: 3px; }
+.page-hero--home .hero-search-tools .search {
+  flex: 0 0 auto; min-width: 0; width: auto; margin: 5px 5px 0;
+  border: 0; border-radius: 999px; background: transparent; box-shadow: none;
+}
+.hero-search-tools .search:focus-within { outline: none; }
+.surprise-action {
+  display: flex; flex: 0 0 auto; flex-direction: column; align-items: stretch;
+  margin-top: 5px;
+}
 .surprise-button {
-  min-height: 54px; padding: 10px 14px; border: 1px solid #dfe9f5;
-  border-radius: 999px; background: #f1f7ff; color: var(--blue-deep);
-  font: 800 14px/1.2 var(--font-body); white-space: nowrap;
-  box-shadow: 0 6px 15px rgb(28 77 130 / 7%); cursor: pointer;
+  min-height: 50px; width: 100%; padding: 10px 16px; border: 0;
+  border-radius: 0; background: linear-gradient(90deg, #2585dd, #6cb0ef);
+  color: #fff; font: 800 15px/1.2 var(--font-body); white-space: nowrap;
+  cursor: pointer;
 }
-.surprise-button::before { content: "✦"; margin-right: 6px; color: var(--blue); }
-.surprise-button:hover { background: #dfedff; border-color: #b9d5f8; }
-.surprise-button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.surprise-button::before { content: "✦"; margin-right: 6px; color: #fff; }
+.surprise-button:hover { background: linear-gradient(90deg, #1f74c4, #5da3e8); }
+.surprise-button:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
 .surprise-button:disabled { opacity: .55; cursor: not-allowed; }
-.surprise-status { margin: 8px 0 0; max-width: 240px; color: var(--muted); font-size: 13px; }
+.surprise-status { margin: 0; padding: 8px 16px 10px; color: var(--muted); font-size: 13px; }
 @media (min-width: 721px) and (max-width: 900px) {
   .hero-search-tools { margin-top: 0; }
 }
 @media (max-width: 720px) {
-  /* Treat the random choice as the second action in the search group. */
-  .hero-search-tools {
-    display: flex; flex-direction: column; align-items: stretch;
-    gap: 8px; margin-top: 0;
-  }
-  /* Specificity keeps these zero gaps ahead of the older mobile-first rules. */
-  .hero-grid .hero-search-tools .search {
-    flex: 0 0 auto; width: 100%; margin-top: 0;
-  }
-  .hero-grid .hero-search-tools .surprise-action {
-    margin-top: 0; align-items: flex-start;
-  }
-  .surprise-button {
-    min-height: 44px; width: auto; padding: 8px 14px;
-    border: 1px solid #dfe9f5; background: #f1f7ff; box-shadow: none;
-  }
-  .surprise-status { max-width: 100%; text-align: left; }
+  .hero-search-tools { margin-top: 0; width: 100%; border-radius: 26px; }
+  .hero-grid .hero-search-tools .search { flex: 0 0 auto; width: auto; margin: 5px 5px 0; }
+  .surprise-button { min-height: 44px; }
 }
