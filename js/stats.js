@@ -14,7 +14,12 @@
         || params.getAll("utm_campaign").length !== 1) return "";
     if (params.get("utm_source") !== "instagram" || params.get("utm_medium") !== "social") return "";
     const name = params.get("utm_campaign") || "";
-    if (!INSTAGRAM_UTM_CAMPAIGNS.has(name)) return "";
+    // Campaign may carry the language itself (profile-de / profile-en, as
+    // the /ig and /en/ig redirects emit); without a suffix the landing
+    // page's own language decides, so DE and EN are always told apart.
+    const match = /^(profile|story|reel)(?:-(de|en))?$/.exec(name);
+    if (!match || !INSTAGRAM_UTM_CAMPAIGNS.has(match[1])) return "";
+    const lang = match[2] || (location.pathname.startsWith("/en/") || location.pathname === "/en" ? "en" : "de");
 
     // Do not count browser refreshes or tagged internal links as new arrivals.
     const navigation = performance.getEntriesByType?.("navigation")?.[0];
@@ -27,7 +32,7 @@
         // Browser-referrer suppression does not prevent an explicit UTM landing.
       }
     }
-    return "instagram-" + name;
+    return "instagram-" + match[1] + "-" + lang;
   }
 
   function currentCampaign() {
@@ -166,7 +171,8 @@
 
   window.ColoringStats = {getRankings, getOverview, getTraffic, getCampaigns, getPage, addLike, trackVisit, trackView, trackPrint};
 
-  const homePath = location.pathname === "/" || location.pathname === "/index.html";
+  const homePath = location.pathname === "/" || location.pathname === "/index.html"
+    || location.pathname === "/en/" || location.pathname === "/en/index.html";
   const detailPath = location.pathname === "/detail.html" || location.pathname === "/detail" || location.pathname === "/en/detail";
   if (homePath) trackVisit(currentCampaign() ? "catalog" : "");
   if (detailPath) trackVisit();

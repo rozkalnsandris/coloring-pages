@@ -4,7 +4,7 @@
   "worker": "coloring-pages-stats-v1",
   "environment": "production",
   "source_path": "cloudflare/stats-worker.js",
-  "source_blob_sha1": "862fea2f33ea9c718f0c448e233d871c14100542",
+  "source_blob_sha1": "e126e3c112129e8e3db6df9b2de6900d2d34b11d",
   "wrangler_config_path": "cloudflare/wrangler.stats-worker.jsonc",
   "wrangler_config_blob_sha1": "3733263a391274f2b6b0f2023c8656565bde8e1a",
   "additive_migration_path": "cloudflare/stats-cookie-like-migration.sql",
@@ -18,7 +18,9 @@
     "ausmalwiese.de/api/stats/*",
     "www.ausmalwiese.de/api/stats/*",
     "ausmalwiese.de/q",
-    "ausmalwiese.de/en/q"
+    "ausmalwiese.de/en/q",
+    "ausmalwiese.de/ig",
+    "ausmalwiese.de/en/ig"
   ],
   "bindings": {
     "DB": "d1_database",

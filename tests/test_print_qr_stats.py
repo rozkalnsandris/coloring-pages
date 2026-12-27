@@ -44,6 +44,15 @@ class PrintQrStatsTests(unittest.TestCase):
             self.assertEqual(db.execute("SELECT SUM(scan_count) FROM daily_print_qr_scans").fetchone()[0], 4)
             self.assertEqual([x[1] for x in db.execute("PRAGMA table_info(daily_print_qr_scans)")],
                              ["day", "scan_count"])
+            self.assertEqual([x[1] for x in db.execute("PRAGMA table_info(daily_print_qr_scans_by_lang)")],
+                             ["day", "lang", "scan_count"])
+            by_lang = """INSERT INTO daily_print_qr_scans_by_lang (day, lang, scan_count)
+                     VALUES (date('now'), ?, 1)
+                     ON CONFLICT(day, lang) DO UPDATE SET scan_count=scan_count+1"""
+            for lang in ("de", "de", "en"):
+                db.execute(by_lang, (lang,))
+            rows = dict(db.execute("SELECT lang, scan_count FROM daily_print_qr_scans_by_lang").fetchall())
+            self.assertEqual(rows, {"de": 2, "en": 1})
         worker = (ROOT / "cloudflare/stats-worker.js").read_text()
         self.assertIn("FROM daily_print_qr_scans", worker)
         self.assertIn("qr_scan_count", worker)
@@ -58,7 +67,9 @@ const source=fs.readFileSync('cloudflare/stats-worker.js','utf8').replace('expor
 let writes=0;
 const env={DB:{prepare(sql){
   if(!sql.includes('daily_print_qr_scans'))throw Error('unexpected SQL');
-  return {run: async()=>{writes+=1;return {success:true}}};
+  const stmt={run: async()=>{writes+=1;return {success:true}}};
+  stmt.bind=()=>stmt;
+  return stmt;
 }}};
 class Response {
  constructor(body,opts={}){this.status=opts.status||200;this.headers=opts.headers||{};}
@@ -71,27 +82,27 @@ const req=(url,method='GET',headers={},cf={})=>({
 });
 async function check(){
   let r=await context.worker.fetch(req('https://ausmalwiese.de/q'),env);
-  if(r.status!==302||r.headers.location!=='https://ausmalwiese.de/'||writes!==1)throw Error('valid GET');
+  if(r.status!==302||r.headers.location!=='https://ausmalwiese.de/'||writes!==2)throw Error('valid GET');
   if(!String(r.headers['cache-control']).includes('no-store'))throw Error('cache');
   if(r.headers['referrer-policy']!=='no-referrer')throw Error('referrer');
   r=await context.worker.fetch(req('https://ausmalwiese.de/q','HEAD'),env);
-  if(r.status!==302||writes!==1)throw Error('HEAD counted');
+  if(r.status!==302||writes!==2)throw Error('HEAD counted');
   r=await context.worker.fetch(req('https://ausmalwiese.de/q','GET',{'sec-purpose':'prefetch'}),env);
-  if(r.status!==302||writes!==1)throw Error('prefetch counted');
+  if(r.status!==302||writes!==2)throw Error('prefetch counted');
   r=await context.worker.fetch(req('https://ausmalwiese.de/q','GET',{}, {botManagement:{verifiedBot:true}}),env);
-  if(r.status!==302||writes!==1)throw Error('verified bot counted');
+  if(r.status!==302||writes!==2)throw Error('verified bot counted');
   r=await context.worker.fetch(req('https://ausmalwiese.de/q','POST'),env);
-  if(r.status!==405||writes!==1)throw Error('method');
+  if(r.status!==405||writes!==2)throw Error('method');
   r=await context.worker.fetch(req('https://coloring.rozkalns.net/q'),env);
-  if(r.status!==404||writes!==1)throw Error('hostname confusion');
+  if(r.status!==404||writes!==2)throw Error('hostname confusion');
   r=await context.worker.fetch(req('https://ausmalwiese.de/q?next=https://evil.example/'),env);
-  if(r.headers.location!=='https://ausmalwiese.de/'||writes!==2)throw Error('open redirect');
+  if(r.headers.location!=='https://ausmalwiese.de/'||writes!==4)throw Error('open redirect');
   r=await context.worker.fetch(req('https://ausmalwiese.de/en/q'),env);
-  if(r.status!==302||r.headers.location!=='https://ausmalwiese.de/en/'||writes!==3)throw Error('english GET');
+  if(r.status!==302||r.headers.location!=='https://ausmalwiese.de/en/'||writes!==6)throw Error('english GET');
   r=await context.worker.fetch(req('https://ausmalwiese.de/en/q','HEAD'),env);
-  if(r.status!==302||r.headers.location!=='https://ausmalwiese.de/en/'||writes!==3)throw Error('english HEAD counted');
+  if(r.status!==302||r.headers.location!=='https://ausmalwiese.de/en/'||writes!==6)throw Error('english HEAD counted');
   r=await context.worker.fetch(req('https://coloring.rozkalns.net/en/q'),env);
-  if(r.status!==404||writes!==3)throw Error('english hostname confusion');
+  if(r.status!==404||writes!==6)throw Error('english hostname confusion');
   env.DB.prepare=()=>({run:async()=>{throw Error('D1 unavailable')}});
   r=await context.worker.fetch(req('https://ausmalwiese.de/q'),env);
   if(r.status!==302)throw Error('failure blocked visitor');

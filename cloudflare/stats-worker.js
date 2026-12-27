@@ -12,13 +12,19 @@ const V2_ERASURE_RE = /^v2-[0-9a-f]{64}$/;
 const ANALYTICS_API = "https://api.cloudflare.com/client/v4/graphql";
 const ANALYTICS_RANGE_DAYS = new Set([7, 30]);
 const CAMPAIGN_IDS = new Set(["dortmund-01"]);
-const INSTAGRAM_CAMPAIGN_IDS = new Set(["instagram-profile", "instagram-story", "instagram-reel"]);
+const INSTAGRAM_CAMPAIGN_IDS = new Set(["instagram-profile", "instagram-story", "instagram-reel",
+  "instagram-profile-de", "instagram-profile-en", "instagram-story-de", "instagram-story-en",
+  "instagram-reel-de", "instagram-reel-en"]);
 const CAMPAIGN_STAGES = new Set(["landing", "catalog"]);
 const CAMPAIGN_EVENTS = new Set(["landing", "catalog", "detail", "print"]);
 // One shared QR URL for all printed sheets. No page/user identifiers or open redirects.
 const PRINT_QR_HOST = "ausmalwiese.de";
 const PRINT_QR_DESTINATION = "https://ausmalwiese.de/";
 const PRINT_QR_DESTINATION_EN = "https://ausmalwiese.de/en/";
+// Instagram bio links: same server-side counting pattern as the print QR.
+// The language is fixed by the path, never by a request parameter.
+const INSTAGRAM_DESTINATION = "https://ausmalwiese.de/?utm_source=instagram&utm_medium=social&utm_campaign=profile-de";
+const INSTAGRAM_DESTINATION_EN = "https://ausmalwiese.de/en/?utm_source=instagram&utm_medium=social&utm_campaign=profile-en";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -49,7 +55,7 @@ function qrPrefetchOrVerifiedBot(request) {
   return /\bprefetch\b/i.test(purpose) || request.cf?.botManagement?.verifiedBot === true;
 }
 
-async function printQrVisit(env, request, destination) {
+async function printQrVisit(env, request, destination, lang) {
   // Let a person reach home even if analytics is temporarily unavailable.
   if (!qrPrefetchOrVerifiedBot(request)) {
     try {
@@ -60,6 +66,32 @@ async function printQrVisit(env, request, destination) {
       ).run();
     } catch {
       // Count unavailable; don't block the QR link or leak database details.
+    }
+    // Additive per-language split; the shared table above stays the total.
+    // A missing by-lang table (migration not applied yet) must not break
+    // the shared count or the redirect.
+    try {
+      await env.DB.prepare(
+        `INSERT INTO daily_print_qr_scans_by_lang (day, lang, scan_count)
+         VALUES (date('now'), ?, 1)
+         ON CONFLICT(day, lang) DO UPDATE SET scan_count=scan_count+1`
+      ).bind(lang).run();
+    } catch {
+      // By-lang split unavailable yet; shared total above still counted.
+    }
+  }
+  return printQrRedirect(destination);
+}
+
+async function instagramVisit(env, request, campaign, destination) {
+  // Counted server-side at the redirect, like the print QR: no browser JS,
+  // no consent banner and no UTM survival through the Instagram app needed.
+  if (!qrPrefetchOrVerifiedBot(request)) {
+    try {
+      const statement = campaignEventStatement(env, campaign, "landing");
+      if (statement) await statement.run();
+    } catch {
+      // Count unavailable; don't block the visitor or leak database details.
     }
   }
   return printQrRedirect(destination);
@@ -218,6 +250,27 @@ async function overviewStats(env, request) {
                          THEN scan_count ELSE 0 END), 0) AS recent_qr_scans
      FROM daily_print_qr_scans`
   ).first();
+  // Per-language QR split exists only after the additive by-lang migration;
+  // before that the fields are omitted instead of failing the overview.
+  let qrByLang = null;
+  try {
+    const rows = await env.DB.prepare(
+      `SELECT lang,
+              COALESCE(SUM(scan_count), 0) AS scan_count,
+              COALESCE(SUM(CASE WHEN day >= date('now', '-6 days')
+                           THEN scan_count ELSE 0 END), 0) AS recent_scans
+       FROM daily_print_qr_scans_by_lang
+       GROUP BY lang`
+    ).all();
+    qrByLang = {de: {total: 0, recent: 0}, en: {total: 0, recent: 0}};
+    for (const row of rows.results || []) {
+      if (row.lang === "de" || row.lang === "en") {
+        qrByLang[row.lang] = {total: Number(row.scan_count || 0), recent: Number(row.recent_scans || 0)};
+      }
+    }
+  } catch {
+    qrByLang = null;
+  }
   const pages = [...pageMap.values()].sort((a, b) =>
     b.view_count - a.view_count
     || b.print_count - a.print_count
@@ -230,6 +283,12 @@ async function overviewStats(env, request) {
       tracked_pages: pages.length,
       qr_scan_count: Number(qrTotals?.qr_scan_count || 0),
       recent_qr_scans: Number(qrTotals?.recent_qr_scans || 0),
+      ...(qrByLang ? {
+        qr_scan_count_de: qrByLang.de.total,
+        qr_scan_count_en: qrByLang.en.total,
+        recent_qr_scans_de: qrByLang.de.recent,
+        recent_qr_scans_en: qrByLang.en.recent,
+      } : {}),
       recent_prints: pages.reduce((sum, row) => sum + row.recent_prints, 0),
       view_count: pages.reduce((sum, row) => sum + row.view_count, 0),
       recent_views: pages.reduce((sum, row) => sum + row.recent_views, 0),
@@ -722,8 +781,18 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
     if ((path === "/q" || path === "/en/q") && url.hostname === PRINT_QR_HOST) {
-      const destination = path === "/en/q" ? PRINT_QR_DESTINATION_EN : PRINT_QR_DESTINATION;
-      if (request.method === "GET") return printQrVisit(env, request, destination);
+      const isEn = path === "/en/q";
+      const destination = isEn ? PRINT_QR_DESTINATION_EN : PRINT_QR_DESTINATION;
+      if (request.method === "GET") return printQrVisit(env, request, destination, isEn ? "en" : "de");
+      if (request.method === "HEAD") return printQrRedirect(destination);
+      return new Response(null, {status:405, headers:{"allow":"GET, HEAD","cache-control":"no-store"}});
+    }
+    if ((path === "/ig" || path === "/en/ig") && url.hostname === PRINT_QR_HOST) {
+      const isEn = path === "/en/ig";
+      const destination = isEn ? INSTAGRAM_DESTINATION_EN : INSTAGRAM_DESTINATION;
+      if (request.method === "GET") {
+        return instagramVisit(env, request, isEn ? "instagram-profile-en" : "instagram-profile-de", destination);
+      }
       if (request.method === "HEAD") return printQrRedirect(destination);
       return new Response(null, {status:405, headers:{"allow":"GET, HEAD","cache-control":"no-store"}});
     }
