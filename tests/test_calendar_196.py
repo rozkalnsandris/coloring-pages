@@ -22,7 +22,7 @@ class CalendarTests(unittest.TestCase):
         parser = MonthParser()
         parser.feed(html)
         self.assertEqual(parser.months, list(range(1, 13)))
-        self.assertEqual(html.count('data-calendar-topic='), 20)
+        self.assertEqual(html.count('data-calendar-topic='), 22)
         self.assertEqual(html.count('data-calendar-select='), 12)
         self.assertIn('data-calendar-results', html)
         self.assertIn('data-calendar-now-events', html)

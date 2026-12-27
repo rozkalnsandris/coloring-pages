@@ -13,7 +13,7 @@ The current calendar is a mobile-first visual seasonal browser rather than a one
 - A theme without published entries shows a clearly boxed notice instead of a silent blank shelf.
 - Every published preview keeps the normal `detail.html?id=...` → A4 print flow.
 - A theme with results exposes a shareable `index.html?topic=<id>#neu` link to the full catalogue filter.
-- Seasonal matching prefers explicit reviewed `topics` metadata. Ambiguous observances such as Nikolaus, Advent, Sankt Martin, Muttertag, Ostern and Fasching require explicit topic metadata instead of broad title-only guesses.
+- Seasonal matching prefers explicit reviewed `topics` metadata. Ambiguous observances such as Nikolaus, Advent, Sankt Martin, Muttertag, Ostern, Fasching and Silvester require explicit topic metadata instead of broad title-only guesses.
 - Broader non-ambiguous themes may retain legacy-term fallback for older catalogue entries without `topics`.
 - Missing results stay empty and do not expose a misleading “Alle ansehen” link.
 - Unavailable catalogues fail visibly without demo cards.
