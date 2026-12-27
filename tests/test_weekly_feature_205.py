@@ -137,7 +137,7 @@ class WeeklyFeatureTests(unittest.TestCase):
                             catalog=[first], search="?campaign=dortmund-01")
         self.assertTrue(result["shown"])
         self.assertFalse(result["hidden"])
-        self.assertEqual(result["href"], "detail.html?id=0662291&campaign=dortmund-01")
+        self.assertEqual(result["href"], "detail?id=0662291&campaign=dortmund-01")
         self.assertEqual(result["action"], result["href"])
         self.assertEqual(result["titleHref"], result["href"])
         self.assertEqual(result["title"], "Einhorn")

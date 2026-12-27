@@ -248,7 +248,7 @@ class UIErrorStateTests(unittest.TestCase):
                  "difficulty":"easy","age":"3-6"}
         cases = [
             ("valid-with-campaign", "?id=1234567&campaign=school", "ok",
-             [entry], ["https://ausmalwiese.de/detail.html?id=1234567"], True),
+             [entry], ["https://ausmalwiese.de/detail?id=1234567"], True),
             ("unknown-id", "?id=7654321", "ok", [entry], [], False),
             ("no-id", "", "ok", [entry], [], True),
             ("empty-id", "?id=", "ok", [entry], [], True),
@@ -290,7 +290,7 @@ class UIErrorStateTests(unittest.TestCase):
                     "search":query,"mode":"ok","catalog":catalog})
                 self.assertEqual(state["description"], want)
                 self.assertEqual(state["canonicals"],
-                                 ["https://ausmalwiese.de/detail.html" + query])
+                                 ["https://ausmalwiese.de/detail" + query])
                 self.assertEqual(state["robots"], [])
                 self.assertNotEqual(state["description"], original)
 

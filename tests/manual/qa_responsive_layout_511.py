@@ -50,6 +50,15 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
+    def translate_path(self, path):
+        # Mirror the production pretty-URL behaviour (Cloudflare Pages and
+        # the nginx origin both serve /detail from detail.html): a clean
+        # extensionless path resolves to its .html document when present.
+        resolved = super().translate_path(path)
+        if not Path(resolved).exists() and Path(resolved + ".html").is_file():
+            return resolved + ".html"
+        return resolved
+
     def log_message(self, *_args):
         pass
 

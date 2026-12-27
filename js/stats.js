@@ -167,7 +167,7 @@
   window.ColoringStats = {getRankings, getOverview, getTraffic, getCampaigns, getPage, addLike, trackVisit, trackView, trackPrint};
 
   const homePath = location.pathname === "/" || location.pathname === "/index.html";
-  const detailPath = location.pathname === "/detail.html";
+  const detailPath = location.pathname === "/detail.html" || location.pathname === "/detail" || location.pathname === "/en/detail";
   if (homePath) trackVisit(currentCampaign() ? "catalog" : "");
   if (detailPath) trackVisit();
 })();

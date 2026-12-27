@@ -106,7 +106,7 @@ class TopicLandingTests(unittest.TestCase):
                 self.assertEqual(len(cards), len(spec["seeds"]))
                 found = []
                 for card in cards:
-                    links = re.findall(r'href="/detail[.]html[?]id=([0-9a-z\-]+)"', card)
+                    links = re.findall(r'href="/detail[?]id=([0-9a-z\-]+)"', card)
                     self.assertEqual(len(links), 2)
                     self.assertEqual(links[0], links[1])
                     image = re.search(

@@ -42,7 +42,7 @@ class TiereInitialHtmlTests(unittest.TestCase):
         cards = re.findall(r'<article class="coloring-card">(.*?)</article>', gallery, re.S)
         ids = []
         for card in cards:
-            links = re.findall(r'<a\b[^>]*href="/detail[.]html[?]id=([0-9]{7})"[^>]*>', card)
+            links = re.findall(r'<a\b[^>]*href="/detail[?]id=([0-9]{7})"[^>]*>', card)
             self.assertEqual(len(links), 2, "both image and title must link to the detail")
             self.assertEqual(links[0], links[1])
             match = re.search(

@@ -42,7 +42,7 @@ class FahrzeugeInitialLinksTests(unittest.TestCase):
         for card, (expected_id, expected_title) in zip(cards, SEEDS):
             with self.subTest(id=expected_id):
                 anchors = re.findall(
-                    r'<a\b[^>]*href="/detail[.]html[?]id=([0-9]{7})"[^>]*>',
+                    r'<a\b[^>]*href="/detail[?]id=([0-9]{7})"[^>]*>',
                     card,
                 )
                 self.assertEqual(anchors, [expected_id, expected_id])
@@ -55,7 +55,7 @@ class FahrzeugeInitialLinksTests(unittest.TestCase):
                 self.assertGreaterEqual(len(image.group(2)), 12)
                 self.assertLessEqual(len(image.group(2)), 120)
                 self.assertIn(
-                    f'<h3><a href="/detail.html?id={expected_id}">{expected_title}</a></h3>',
+                    f'<h3><a href="/detail?id={expected_id}">{expected_title}</a></h3>',
                     card,
                 )
 

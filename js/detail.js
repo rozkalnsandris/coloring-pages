@@ -222,7 +222,7 @@ function relatedDetailHref(id) {
   const params = new URLSearchParams({ id: String(id) });
   const campaign = new URLSearchParams(window.location.search).get("campaign");
   if (campaign === "dortmund-01") params.set("campaign", campaign);
-  return `detail.html?${params.toString()}`;
+  return `detail?${params.toString()}`;
 }
 
 function renderRelatedEntries(current, catalog) {
@@ -526,7 +526,7 @@ function addVerifiedDetailCanonical(id) {
   if (document.querySelector('link[rel="canonical"]')) return;
   const link = document.createElement("link");
   link.setAttribute("rel", "canonical");
-  link.setAttribute("href", `https://ausmalwiese.de/detail.html?id=${encodeURIComponent(id)}`);
+  link.setAttribute("href", `https://ausmalwiese.de/detail?id=${encodeURIComponent(id)}`);
   document.head.append(link);
 }
 

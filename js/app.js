@@ -1157,7 +1157,7 @@ function detailHref(pageId) {
   if (new URLSearchParams(location.search).get("campaign") === "dortmund-01") {
     params.set("campaign","dortmund-01");
   }
-  return `detail.html?${params.toString()}`;
+  return `detail?${params.toString()}`;
 }
 
 function createCatalogCard(entry, stats = null) {

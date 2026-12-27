@@ -20,7 +20,7 @@ class LegacyIdCompatibility457Tests(unittest.TestCase):
     def test_alias_json_hidden_before_cutover(self):
         block=self.nginx.split("location = /legacy-id-aliases.json",1)[1].split("location",1)[0]; self.assertIn('Cache-Control "no-store"',block); self.assertIn("if (!-f $legacy_id_activation_marker)",block); self.assertIn("return 404;",block)
     def test_new_detail_canonical_is_catalogue_id(self):
-        detail=DETAIL.read_text(encoding="utf-8"); self.assertIn("addVerifiedDetailCanonical(entry.id)",detail); self.assertIn("https://ausmalwiese.de/detail.html?id=",detail)
+        detail=DETAIL.read_text(encoding="utf-8"); self.assertIn("addVerifiedDetailCanonical(entry.id)",detail); self.assertIn("https://ausmalwiese.de/detail?id=",detail)
     def test_image_build_uses_same_alias_json(self):
         self.assertIn("COPY metadata/legacy-id-aliases.json /usr/local/share/coloring-pages/legacy-id-aliases.json",self.docker); self.assertIn("coloring-pages-legacy-id-compat --aliases /usr/local/share/coloring-pages/legacy-id-aliases.json --render-nginx",self.docker); self.assertIn("COPY metadata/legacy-id-aliases.json /usr/share/nginx/html/legacy-id-aliases.json",self.docker); self.assertIn("include /etc/nginx/legacy-id-aliases.conf;",self.nginx)
     def test_malformed_source_fails_closed(self):

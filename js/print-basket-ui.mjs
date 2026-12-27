@@ -64,11 +64,11 @@ let basketReady = false;
 let pendingCuratedSelection = null;
 
 function detailIdFromCard(card) {
-  const link = card.querySelector('a[href*="detail.html"]');
+  const link = card.querySelector('a[href*="detail"]');
   if (!link) return "";
   try {
     const url = new URL(link.getAttribute("href"), window.location.href);
-    if (url.origin !== window.location.origin || !url.pathname.endsWith("/detail.html")) return "";
+    if (url.origin !== window.location.origin || !/\/detail(?:\.html)?$/.test(url.pathname)) return "";
     return url.searchParams.get("id") || "";
   } catch {
     return "";
@@ -764,7 +764,7 @@ function renderDialog() {
     const info = document.createElement("div");
     info.className = "basket-dialog-details";
     const link = document.createElement("a");
-    link.href = "/detail.html?id=" + encodeURIComponent(id);
+    link.href = "/detail?id=" + encodeURIComponent(id);
     link.textContent = entry.title;
     const sheetCount = basket.pages.filter((page) => page.activityId === id).length;
     const pages = document.createElement("span");

@@ -6,6 +6,8 @@ on:
     paths:
       - "Dockerfile"
       - "_headers"
+      - "_routes.json"
+      - "functions/**"
       - "tools/build_english.py"
       - "tools/coloring-pages-sitemap"
       - "tools/coloring-pages-import"

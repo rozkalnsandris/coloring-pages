@@ -68,7 +68,7 @@ class EnglishSiteTests(unittest.TestCase):
             self.assertIn("AusmalEnglish.read(", js, name)
             self.assertNotIn('fetch("catalog.json"', js, name)
         self.assertIn('content="noindex"', (self.root / "en/print.html").read_text())
-        self.assertIn('/en/detail.html?id=', (self.root / 'en/js/print-basket-ui.mjs').read_text())
+        self.assertIn('/en/detail?id=', (self.root / 'en/js/print-basket-ui.mjs').read_text())
         self.assertIn('BASKET_STORAGE_KEY = "ausmalwiese-print-basket-v1"', (self.root / 'en/js/print-basket-storage.mjs').read_text())
 
     def test_localized_activity(self):

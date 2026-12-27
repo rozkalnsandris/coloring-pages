@@ -107,8 +107,8 @@ class SitemapGeneratorTests(unittest.TestCase):
             sitemap_urls(result.stdout),
             [
                 *STATIC_URLS,
-                f"{ORIGIN}/detail.html?id=9912254",
-                f"{ORIGIN}/detail.html?id=abc-123",
+                f"{ORIGIN}/detail?id=9912254",
+                f"{ORIGIN}/detail?id=abc-123",
             ],
         )
         self.assertNotIn("<lastmod>", result.stdout)
@@ -124,10 +124,10 @@ class SitemapGeneratorTests(unittest.TestCase):
             sitemap_urls(result.stdout),
             [
                 *STATIC_URLS,
-                f"{ORIGIN}/detail.html?id=1234567",
-                f"{ORIGIN}/detail.html?id=9912254",
-                f"{ORIGIN}/en/detail.html?id=9912254",
-                f"{ORIGIN}/detail.html?id=abc-123",
+                f"{ORIGIN}/detail?id=1234567",
+                f"{ORIGIN}/detail?id=9912254",
+                f"{ORIGIN}/en/detail?id=9912254",
+                f"{ORIGIN}/detail?id=abc-123",
             ],
         )
 
@@ -143,13 +143,13 @@ class SitemapGeneratorTests(unittest.TestCase):
             expected = pair_alternates(f"{ORIGIN}{path}", en_url)
             self.assertEqual(alternates[f"{ORIGIN}{path}"], expected)
             self.assertEqual(alternates[en_url], expected)
-        de_detail = f"{ORIGIN}/detail.html?id=9912254"
-        en_detail = f"{ORIGIN}/en/detail.html?id=9912254"
+        de_detail = f"{ORIGIN}/detail?id=9912254"
+        en_detail = f"{ORIGIN}/en/detail?id=9912254"
         expected = pair_alternates(de_detail, en_detail)
         self.assertEqual(alternates[de_detail], expected)
         self.assertEqual(alternates[en_detail], expected)
         # Untranslated activities have no pair and no alternates.
-        self.assertEqual(alternates[f"{ORIGIN}/detail.html?id=abc-123"], [])
+        self.assertEqual(alternates[f"{ORIGIN}/detail?id=abc-123"], [])
         images = sitemap_images(result.stdout)
         self.assertEqual(images[en_detail], images[de_detail])
         self.assertEqual(images[de_detail], [ORIGIN + translated["preview"]])
@@ -265,7 +265,7 @@ class SitemapGeneratorTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(
             sitemap_urls(result.stdout),
-            [*STATIC_URLS, f"{ORIGIN}/detail.html?id=1234567"],
+            [*STATIC_URLS, f"{ORIGIN}/detail?id=1234567"],
         )
 
     def test_image_namespace_and_single_page_preview_only(self):
@@ -274,9 +274,9 @@ class SitemapGeneratorTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(f'xmlns:image="{IMAGE_NS}"', result.stdout)
         images = sitemap_images(result.stdout)
-        self.assertEqual(list(images), STATIC_URLS + [f"{ORIGIN}/detail.html?id=abc-123"])
+        self.assertEqual(list(images), STATIC_URLS + [f"{ORIGIN}/detail?id=abc-123"])
         self.assertTrue(all(not images[url] for url in STATIC_URLS))
-        self.assertEqual(images[f"{ORIGIN}/detail.html?id=abc-123"],
+        self.assertEqual(images[f"{ORIGIN}/detail?id=abc-123"],
                          [ORIGIN + item["preview"]])
         self.assertNotIn("thumb.webp", result.stdout)
         self.assertNotIn("print.png", result.stdout)
@@ -290,11 +290,11 @@ class SitemapGeneratorTests(unittest.TestCase):
         item["preview"] = root + "/preview.webp"
         result = self.invoke([item, entry("0000001")])
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(sitemap_images(result.stdout)[f"{ORIGIN}/detail.html?id=1234567"],
+        self.assertEqual(sitemap_images(result.stdout)[f"{ORIGIN}/detail?id=1234567"],
                          [ORIGIN + p1, ORIGIN + p2])
         self.assertEqual(sitemap_urls(result.stdout),
-                         STATIC_URLS + [f"{ORIGIN}/detail.html?id=0000001",
-                                        f"{ORIGIN}/detail.html?id=1234567"])
+                         STATIC_URLS + [f"{ORIGIN}/detail?id=0000001",
+                                        f"{ORIGIN}/detail?id=1234567"])
         self.assertEqual(result.stdout, self.invoke([entry("0000001"), item]).stdout)
 
     def test_versioned_indexed_preview_order_and_binding(self):
@@ -307,7 +307,7 @@ class SitemapGeneratorTests(unittest.TestCase):
                     for i in range(1, count + 1)
                 ]
                 item = multi_entry("0123456", previews)
-                url = f"{ORIGIN}/detail.html?id=0123456"
+                url = f"{ORIGIN}/detail?id=0123456"
                 self.assertEqual(sitemap_images(generate([item]))[url],
                                  [ORIGIN + p for p in previews])
                 for wrong in (
@@ -333,7 +333,7 @@ class SitemapGeneratorTests(unittest.TestCase):
                            "0cf1d9637d6ff115d9776f96a1f887adc51b3d804411aad6d1e9c717ba78e19d.webp")
         result = self.invoke([item])
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(sitemap_images(result.stdout)[f"{ORIGIN}/detail.html?id=farben-zuordnen-001"],
+        self.assertEqual(sitemap_images(result.stdout)[f"{ORIGIN}/detail?id=farben-zuordnen-001"],
                          [item["preview"]])
 
     def test_unsafe_preview_values_fail_closed(self):
@@ -390,7 +390,7 @@ class SitemapGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "image sitemap limit"):
             generate([item])
         item["pages"].pop()
-        self.assertEqual(len(sitemap_images(generate([item]))[f"{ORIGIN}/detail.html?id=1234567"]), 1000)
+        self.assertEqual(len(sitemap_images(generate([item]))[f"{ORIGIN}/detail?id=1234567"]), 1000)
         with self.assertRaisesRegex(ValueError, "URL limit"):
             generate([None] * (limits["MAX_URLS"] - len(STATIC_URLS) + 1))
         sample = [entry("1234567")]

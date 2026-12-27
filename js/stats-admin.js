@@ -71,7 +71,7 @@
     const copy = document.createElement("div");
     copy.className = "stats-top-copy";
     const link = document.createElement("a");
-    link.href = "detail.html?id=" + encodeURIComponent(row.id);
+    link.href = "detail?id=" + encodeURIComponent(row.id);
     link.textContent = row.title;
     const meta = document.createElement("span");
     meta.textContent = categoryLabel(row.category);
@@ -128,7 +128,7 @@
     image.alt = "";
     image.loading = "lazy";
     const link = document.createElement("a");
-    link.href = "detail.html?id=" + encodeURIComponent(row.id);
+    link.href = "detail?id=" + encodeURIComponent(row.id);
     link.textContent = row.title;
     wrap.append(image, link);
     page.append(wrap);
