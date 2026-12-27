@@ -43,6 +43,11 @@ COPY assets /usr/share/nginx/html/assets
 # Render both locales from the same public templates, without runtime writes.
 COPY tools/build_english.py tools/en.json tools/coloring-pages-sitemap /usr/local/share/coloring-pages/
 RUN python3 /usr/local/share/coloring-pages/build_english.py /usr/share/nginx/html
+# Cloudflare Pages guard for the detail routes (invalid ?id= -> real 404).
+# Copied after the English build so the staging never treats these as pages;
+# the Pages sync ships them in the payload root next to the static site.
+COPY functions /usr/share/nginx/html/functions
+COPY _routes.json /usr/share/nginx/html/_routes.json
 USER 101
 
 EXPOSE 8080

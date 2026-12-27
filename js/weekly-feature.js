@@ -114,7 +114,7 @@
     if (new URLSearchParams(location.search).get("campaign") === "dortmund-01") {
       params.set("campaign", "dortmund-01");
     }
-    const href = "detail.html?" + params.toString();
+    const href = "detail?" + params.toString();
     preview.href = href;
     preview.setAttribute("aria-label", selected.title + " ansehen");
     image.src = selected.thumb;

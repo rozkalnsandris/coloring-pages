@@ -72,7 +72,7 @@ document.addEventListener("ausmalwiese:detail-loaded", async ({ detail }) => {
     link.rel = "alternate";
     link.hreflang = locale;
     const prefix = locale === "en" ? "/en" : "";
-    link.href = "https://ausmalwiese.de" + prefix + "/detail.html?id=" + encodeURIComponent(detail.id);
+    link.href = "https://ausmalwiese.de" + prefix + "/detail?id=" + encodeURIComponent(detail.id);
     document.head.append(link);
   }
 }, { once: true });

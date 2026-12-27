@@ -7,7 +7,7 @@ const printParams = new URLSearchParams(window.location.search);
 const embeddedPrint = printParams.get("embedded") === "1";
 const returnId = printParams.get("id");
 if (printBack && returnId) {
-  printBack.href = `detail.html?id=${encodeURIComponent(returnId)}`;
+  printBack.href = `detail?id=${encodeURIComponent(returnId)}`;
   printBack.textContent = "← Zur Malvorlage";
 }
 

@@ -104,9 +104,9 @@ class KitaTests(unittest.TestCase):
         for card, (id_, title) in zip(cards, seeds):
             with self.subTest(id=id_):
                 self.assertEqual(re.findall(r'href="([^"]+)"', card),
-                                 [f'/detail.html?id={id_}'] * 2)
+                                 [f'/detail?id={id_}'] * 2)
                 self.assertIn(f'<img src="/media/{id_}/thumb.webp" alt="{title}" loading="lazy">', card)
-                self.assertIn(f'<h3><a href="/detail.html?id={id_}">{title}</a></h3>', card)
+                self.assertIn(f'<h3><a href="/detail?id={id_}">{title}</a></h3>', card)
         self.assertIn('Die aktuelle Verfügbarkeit siehst du auf der jeweiligen Detailseite.', html)
         self.assertIn('Ohne JavaScript bleibt diese Beispielauswahl sichtbar.', html)
         self.assertIn('data-action-print', (ROOT / 'detail.html').read_text(encoding='utf-8'))
@@ -139,7 +139,7 @@ const fs = require('node:fs');
 const fixture = JSON.parse(process.argv[1]);
 const links = [
   {href:'http://site.test/index.html#neu'},
-  {href:'http://site.test/detail.html?id=3147286'},
+  {href:'http://site.test/detail?id=3147286'},
   {href:'http://elsewhere.test/index.html'},
   {href:'http://site.test/kita#beispiele'},
 ];
@@ -155,7 +155,7 @@ const context = {
   window: {ColoringStats:{trackVisit: () => visits++}},
   fetch: async (url, options) => {fetches.push({url, options});
     return {ok:fixture.ok, json:async () => fixture.catalog};},
-  createCatalogCard: (entry) => ({id:entry.id, title:entry.title, thumb:entry.thumb, links:[{href:`http://site.test/detail.html?id=${entry.id}`}]}),
+  createCatalogCard: (entry) => ({id:entry.id, title:entry.title, thumb:entry.thumb, links:[{href:`http://site.test/detail?id=${entry.id}`}]}),
 };
 vm.runInNewContext(fs.readFileSync('js/kita.js','utf8'), context);
 setImmediate(() => console.log(JSON.stringify({cards, status, visits, links, fetches})));
@@ -175,7 +175,7 @@ setImmediate(() => console.log(JSON.stringify({cards, status, visits, links, fet
         self.assertEqual([x['id'] for x in result['cards']], ['3147286', '7078476'])
         self.assertEqual(result['cards'][0]['thumb'], '/new-dino.webp')
         self.assertEqual(result['cards'][1]['title'], 'Current fire engine title')
-        self.assertEqual(result['cards'][0]['links'][0]['href'], 'http://site.test/detail.html?id=3147286&campaign=dortmund-01')
+        self.assertEqual(result['cards'][0]['links'][0]['href'], 'http://site.test/detail?id=3147286&campaign=dortmund-01')
         self.assertTrue(result['status']['hidden'])
         self.assertEqual(result['visits'], 1)
         self.assertEqual(result['fetches'], [{'url': 'catalog.json'}])
@@ -191,7 +191,7 @@ setImmediate(() => console.log(JSON.stringify({cards, status, visits, links, fet
     def test_campaign_is_allowlisted_and_only_added_to_catalog_and_detail(self):
         result = self.run_controller([])
         self.assertEqual(result['links'][0]['href'], 'http://site.test/index.html?campaign=dortmund-01#neu')
-        self.assertEqual(result['links'][1]['href'], 'http://site.test/detail.html?id=3147286&campaign=dortmund-01')
+        self.assertEqual(result['links'][1]['href'], 'http://site.test/detail?id=3147286&campaign=dortmund-01')
         self.assertEqual(result['links'][2]['href'], 'http://elsewhere.test/index.html')
         self.assertEqual(result['links'][3]['href'], 'http://site.test/kita#beispiele')
         result = self.run_controller([], campaign='recipient@example.com')

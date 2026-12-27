@@ -216,7 +216,7 @@ function badge(label, className) {
 }
 
 function detailHref(id) {
-  return "/detail.html?id=" + encodeURIComponent(String(id));
+  return "/detail?id=" + encodeURIComponent(String(id));
 }
 
 function loadSharedCatalog() {

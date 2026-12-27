@@ -177,9 +177,9 @@ def english_js(name, source):
         for route in [*PAGES.values(), "/#hero", "/index.html"]:
             if route != "/" or name == "topic-landing.js":
                 source = source.replace(f'"{route}"', f'"{en_url_path(route)}"')
-        source = source.replace("/detail.html?id=", "/en/detail.html?id=")
+        source = source.replace("/detail?id=", "/en/detail?id=")
         # Cards rendered on a nested preschool page also need a rooted link.
-        source = source.replace('`detail.html?', '`/en/detail.html?')
+        source = source.replace('`detail?', '`/en/detail?')
     if name in ("app.js", "category.js", "calendar.js"):
         # Keep the original topic membership even when the displayed title changes.
         topic_text = ('String(entry.title || "") + " " + String(entry.character || "")'

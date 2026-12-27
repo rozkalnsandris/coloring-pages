@@ -26,7 +26,7 @@ class CanonicalDomainSourceTests(unittest.TestCase):
     def test_verified_detail_canonical_with_encoded_catalogue_id(self):
         detail = read("js/detail.js")
         self.assertIn('function addVerifiedDetailCanonical(id)', detail)
-        self.assertIn(f'{NEW}/detail.html?id=', detail)
+        self.assertIn(f'{NEW}/detail?id=', detail)
         self.assertIn("encodeURIComponent(id)", detail)
         self.assertNotIn(OLD, detail)
         self.assertIn('robots.setAttribute("content", "noindex")', detail)

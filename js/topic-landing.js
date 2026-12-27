@@ -95,7 +95,7 @@ function createBadge(label, className) {
 function createCard(entry) {
   const card = document.createElement("article");
   card.className = "coloring-card";
-  const href = `/detail.html?id=${encodeURIComponent(String(entry.id))}`;
+  const href = `/detail?id=${encodeURIComponent(String(entry.id))}`;
 
   const previewLink = document.createElement("a");
   previewLink.className = "preview-image";

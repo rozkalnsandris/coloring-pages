@@ -89,7 +89,7 @@ assert.equal(detail.element("[data-detail-category]").textContent, "Food & natur
 assert.equal(detail.element("[data-detail-preview]").src, en.pages[1].preview);
 assert.equal(detail.element("[data-action-png]").href, en.pages[1].print);
 assert.equal(detail.element("[data-action-print]").href, "print.html?id=" + id);
-assert.equal(detail.context.document.head.children[0].href, origin + "/en/detail.html?id=" + id);
+assert.equal(detail.context.document.head.children[0].href, origin + "/en/detail?id=" + id);
 const missing = await run("detail", [single]);
 assert.equal(missing.element("[data-action-png]").href, undefined);
 assert.equal(missing.context.document.head.children[0].content, "noindex");

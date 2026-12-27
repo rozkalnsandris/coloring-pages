@@ -74,7 +74,7 @@ class SurpriseMeTests(unittest.TestCase):
     def test_one_activity_navigates_using_gallery_detail_contract(self):
         result=self.run_case([{"id":"3147286","title":"Ein Hund","thumb":"media/h.webp"}],random=0.99)
         self.assertFalse(result["disabled"])
-        self.assertEqual(result["navigated"],"detail.html?id=3147286")
+        self.assertEqual(result["navigated"],"detail?id=3147286")
         self.assertEqual(result["fetchCalls"],3)
         self.assertEqual(result["cardCount"],1)
 
@@ -84,7 +84,7 @@ class SurpriseMeTests(unittest.TestCase):
             {"id":"2222222","title":"Mehrseitig","thumb":"media/2.webp",
              "pages":[{"source":"one"},{"source":"two"}]},
         ],random=.99,campaign=True)
-        self.assertEqual(result["navigated"],"detail.html?id=2222222&campaign=dortmund-01")
+        self.assertEqual(result["navigated"],"detail?id=2222222&campaign=dortmund-01")
         self.assertEqual(result["fetchCalls"],3)
         self.assertEqual(result["cardCount"],2)
 
@@ -94,7 +94,7 @@ class SurpriseMeTests(unittest.TestCase):
             {"id":"7078476","title":"Veröffentlicht","thumb":"media/real.webp"},
             {"id":"9999999","thumb":"media/empty.webp"},
         ],random=0)
-        self.assertEqual(result["navigated"],"detail.html?id=7078476")
+        self.assertEqual(result["navigated"],"detail?id=7078476")
         self.assertEqual(result["cardCount"],1)
 
     def test_empty_and_unavailable_catalog_disable_button_without_navigation(self):

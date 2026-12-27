@@ -12,7 +12,7 @@
     if (campaign !== "dortmund-01") return;
     root.querySelectorAll("a[href]").forEach((link) => {
       const url = new URL(link.href, location.href);
-      if (url.origin !== location.origin || !["/index.html", "/detail.html"].includes(url.pathname)) return;
+      if (url.origin !== location.origin || !["/index.html", "/detail.html", "/detail", "/en/detail.html", "/en/detail"].includes(url.pathname)) return;
       url.searchParams.set("campaign", campaign);
       link.href = url.href;
     });

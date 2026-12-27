@@ -312,7 +312,7 @@ function createPreviewCard(entry) {
 
   const imageLink = document.createElement("a");
   imageLink.className = "calendar-preview-image";
-  imageLink.href = "detail.html?id=" + encodeURIComponent(String(entry.id));
+  imageLink.href = "detail?id=" + encodeURIComponent(String(entry.id));
   imageLink.setAttribute("aria-label", entry.title + " ansehen");
 
   const image = document.createElement("img");

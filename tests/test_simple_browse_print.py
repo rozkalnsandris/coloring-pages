@@ -48,7 +48,7 @@ class SimpleBrowsePrintTests(unittest.TestCase):
         css = (ROOT / "css/app.css").read_text(encoding="utf-8")
         self.assertIn('class="print-help"', html)
         self.assertIn('data-print-back', html)
-        self.assertIn('printBack.href = `detail.html?id=', js)
+        self.assertIn('printBack.href = `detail?id=', js)
         self.assertIn('.print-help,', css[css.index('@media print {'):])
         self.assertIn('PRINT_QR_ROUTE_VERIFIED = true', js)
 
