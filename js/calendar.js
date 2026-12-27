@@ -6,7 +6,7 @@ const menuButton = document.querySelector(".menu-button");
 const mobileNav = document.querySelector("#mobile-nav");
 const ID_PATTERN = /^[a-z0-9][a-z0-9_-]{0,79}$/i;
 const STRICT_EXPLICIT_TOPICS = new Set([
-  "fasching", "ostern", "muttertag", "sankt-martin", "advent", "nikolaus", "weihnachten"
+  "fasching", "ostern", "muttertag", "sankt-martin", "advent", "nikolaus", "weihnachten", "silvester"
 ]);
 const MONTH_NAMES = [
   "", "Januar", "Februar", "März", "April", "Mai", "Juni",
@@ -91,7 +91,7 @@ function occasionsForYear(year) {
   const easter = easterUtc(year);
   const advent = firstAdvent(year);
   const list = [
-    { name: "Neujahr", topic: "winter", date: utcMidnight(year, 1, 1) },
+    { name: "Neujahr", topic: "silvester", date: utcMidnight(year, 1, 1) },
     { name: "Valentinstag", topic: "blumen", date: utcMidnight(year, 2, 14) },
     { name: "Rosenmontag", topic: "fasching", date: addUtcDays(easter, -48) },
     { name: "Karfreitag", topic: "ostern", date: addUtcDays(easter, -2) },
@@ -106,7 +106,7 @@ function occasionsForYear(year) {
     { name: "St. Martin", topic: "sankt-martin", date: utcMidnight(year, 11, 11) },
     { name: "Nikolaus", topic: "nikolaus", date: utcMidnight(year, 12, 6) },
     { name: "Weihnachten", topic: "weihnachten", date: utcMidnight(year, 12, 24) },
-    { name: "Silvester", topic: "winter", date: utcMidnight(year, 12, 31) }
+    { name: "Silvester", topic: "silvester", date: utcMidnight(year, 12, 31) }
   ];
   for (let i = 0; i < 4; i += 1) {
     list.push({ name: ADVENT_NAMES[i], topic: "advent", date: addUtcDays(advent, i * 7) });
