@@ -1422,7 +1422,7 @@ searchForm?.addEventListener("submit", (event) => {
   syncCatalogFilterUrl();
   applyFilters();
   updateNavigation("#neu");
-  document.querySelector("#neu")?.scrollIntoView({ block: "start" });
+  document.querySelector("#new-pages-gallery")?.scrollIntoView({ block: "start" });
 });
 
 searchInput?.addEventListener("input", applyFilters);
@@ -1519,7 +1519,7 @@ categoryButtons.forEach((button) => {
 
     applyFilters();
     updateNavigation("#neu");
-    document.querySelector("#neu")?.scrollIntoView({ block: "start" });
+    document.querySelector("#new-pages-gallery")?.scrollIntoView({ block: "start" });
   });
 });
 
