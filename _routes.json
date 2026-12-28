@@ -1,5 +1,9 @@
 {
   "version": 1,
-  "include": ["/detail", "/en/detail"],
+  "include": [
+    "/detail",
+    "/en/detail",
+    "/kita/herbst"
+  ],
   "exclude": []
 }
