@@ -77,7 +77,7 @@ def english_html(source, path, en_path):
     source = re.sub(r'(src|href)="(assets|css)/', r'\1="/\2/', source)
     # The homepage hero has a language-specific variant (signpost wording).
     if en_path in ("/en/", "/en/index.html"):
-        source = source.replace("/assets/hero-illustration.png",
+        source = source.replace("/assets/hero-illustration.webp",
                                 "/assets/hero-illustration-en.webp")
     source = re.sub(r'(src|href)="/?js/', r'\1="/en/js/', source)
     source = re.sub(r'(<a\b[^>]*\bhref=")/(?!(?:media|assets)/|/)', r'\1/en/', source)
