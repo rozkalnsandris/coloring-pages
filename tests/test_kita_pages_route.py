@@ -25,13 +25,19 @@ class KitaPagesRouteTests(unittest.TestCase):
     def test_handler_serves_flat_asset_at_canonical_route(self):
         handler = (ROOT / "functions" / "_kita-package.js").read_text(encoding="utf-8")
         self.assertIn("ASSETS.fetch", handler)
-        self.assertIn("/kita-herbst", handler)
+        self.assertIn("/kita-", handler)
         self.assertIn("status: 200", handler)
         self.assertIn("context.next()", handler)
+
+    def test_winter_function_delegates_to_shared_handler(self):
+        route = (ROOT / "functions" / "kita" / "winter.js").read_text(encoding="utf-8")
+        self.assertIn("handleKitaPackageRequest", route)
+        self.assertIn("../_kita-package.js", route)
 
     def test_routes_include_kita_package_route(self):
         routes = json.loads((ROOT / "_routes.json").read_text(encoding="utf-8"))
         self.assertIn("/kita/herbst", routes["include"])
+        self.assertIn("/kita/winter", routes["include"])
         # The detail guard routes must stay registered.
         self.assertIn("/detail", routes["include"])
         self.assertIn("/en/detail", routes["include"])

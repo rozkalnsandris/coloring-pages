@@ -3,7 +3,8 @@
   "include": [
     "/detail",
     "/en/detail",
-    "/kita/herbst"
+    "/kita/herbst",
+    "/kita/winter"
   ],
   "exclude": []
 }

@@ -6,7 +6,7 @@
   "canonical_origin": "https://ausmalwiese.de",
   "generator": {
     "source_path": "tools/coloring-pages-sitemap",
-    "git_blob_sha1": "1dc4f79db76cdb52caf8d276db424014a3ba3a70",
+    "git_blob_sha1": "e91ab1e225835dd234bcbd146817bc1bb6e6375f",
     "input_argument": "--catalog",
     "snapshot_argument": "--expected-catalog-sha256",
     "candidate_verify_argument": "--verify-sitemap",

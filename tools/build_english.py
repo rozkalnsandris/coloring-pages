@@ -14,7 +14,7 @@ PAGES = {
     "jahreszeiten": "/jahreszeiten", "herbst": "/herbst", "halloween": "/halloween",
     "weihnachten": "/weihnachten", "winter": "/winter", "advent": "/advent", "sommer": "/sommer", "fruehling": "/fruehling", "ostern": "/ostern", "blumen": "/blumen", "sport": "/sport", "einhoerner": "/einhoerner", "dinosaurier": "/dinosaurier", "bauernhof": "/bauernhof", "obst": "/obst", "gemuese": "/gemuese", "meerestiere": "/meerestiere", "weltraum": "/weltraum", "zahlen-lernen": "/zahlen-lernen", "wildtiere": "/wildtiere", "buchstaben": "/buchstaben", "sankt-martin": "/sankt-martin", "menschen": "/menschen", "blockwelt": "/blockwelt", "haustiere": "/haustiere", "berufe": "/berufe", "ausschneiden": "/ausschneiden", "tanzen": "/tanzen", "autos": "/autos", "drachen": "/drachen", "baufahrzeuge": "/baufahrzeuge", "deutschland": "/deutschland", "babys": "/babys", "maerchen": "/maerchen", "wetter": "/wetter", "einsatzfahrzeuge": "/einsatzfahrzeuge", "verkehrsmittel": "/verkehrsmittel", "nikolaus": "/nikolaus", "kuchen-suesses": "/kuchen-suesses", "lesen": "/lesen", "schulanfang": "/schulanfang",
     "kita": "/kita",
-    "kita-herbst": "/kita/herbst", "kalender": "/kalender.html",
+    "kita-herbst": "/kita/herbst", "kita-winter": "/kita/winter", "kalender": "/kalender.html",
     "datenschutz": "/datenschutz.html", "impressum": "/impressum.html",
 }
 COPY = json.loads(Path(__file__).with_name("en.json").read_text(encoding="utf-8"))
