@@ -35,6 +35,7 @@ EN_PATHS = {
     "/": "/",
     "/kita": "/preschool",
     "/kita/herbst": "/preschool/autumn",
+    "/kita/winter": "/preschool/winter",
     "/tiere": "/animals",
     "/fahrzeuge": "/vehicles",
     "/alphabet": "/alphabet",
