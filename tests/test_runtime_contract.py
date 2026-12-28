@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class RuntimeContractTests(unittest.TestCase):
     def test_home_hero_lcp_image_has_high_fetch_priority(self):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        marker = '<img src="assets/hero-illustration.png"'
+        marker = '<img src="assets/hero-illustration.webp"'
         self.assertEqual(html.count(marker), 1)
         hero_img = html.split(marker, 1)[1].split(">", 1)[0]
         self.assertIn('width="1408"', hero_img)
