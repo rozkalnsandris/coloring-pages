@@ -1,0 +1,146 @@
+const svg = (body, name, size = 22) =>
+  '<svg class="icon i-' +
+  name +
+  '" width="' +
+  size +
+  '" height="' +
+  size +
+  '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' +
+  body +
+  '</svg>';
+const icons = {
+  search: '<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
+  close: '<path d="m6 6 12 12M6 18 18 6"/>',
+  down: '<path d="m6.5 9.5 5.5 5.5 5.5-5.5"/>',
+  back: '<path d="M20 12H4m7-7-7 7 7 7"/>',
+  right: '<path d="M4 12h16m-7-7 7 7-7 7"/>',
+  next: '<path d="m9 6 6 6-6 6"/>',
+  menu: '<path d="M3 5.5h18M3 12h18M3 18.5h18" stroke-width="2.3"/>',
+  bookmark:
+    '<path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5-7 5z"/><path class="plus" d="M9 9.5h6M12 6.5v6"/>',
+  up: '<path d="m6 15 6-6 6 6"/>',
+  globe: '<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/>',
+  filter:
+    '<path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>',
+  dice: '<g transform="rotate(-13 12 12)"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1"/></g>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+  dots: '<path stroke-width="3.9" d="M4 12h.05m7.95 0h.05M20 12h.05"/>',
+  print:
+    '<path d="M6 8V3h12v5M6 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6zM17.5 11h.5"/>',
+  share:
+    '<circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="5" cy="12" r="3"/><path d="m8 10.5 7-4M8 13.5l7 4"/>',
+  zoom: '<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7 10.5h7m-3.5-3.5v7"/>',
+  download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+  level: '<path d="M5 19v-5m7 5V9m7 10V4" stroke-width="3.4"/>',
+  age: '<circle cx="12" cy="12" r="9.5"/><path d="M8 14.5q4 5 8 0M9 10h.1M15 10h.1"/>',
+  page: '<path d="M15 2H5v20h14V6zM14 2v5h5"/>',
+  tick: '<path d="m5 12 4.5 4.5L19 7" stroke-width="2.5"/>',
+  copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/>',
+  external: '<path d="M14 3h7v7m0-7L10 14m0-9H4v15h15v-6"/>',
+  spark:
+    '<path d="M9 4q.8 7.5 7 9-6.2.9-7 8-.8-7-7-8 6.2-1.5 7-9Z" fill="#ffcd3c" stroke="#df8d15" stroke-width="1.3"/><path fill="#f3a12f" stroke="none" d="M18 0q1 5 5.5 6-4.5.6-5.5 6-1-5.4-5.5-6Q17 5 18 0M19 15q1 3.2 3.8 4-2.8.8-3.8 4-1-3.2-3.8-4 2.8-.8 3.8-4"/>',
+};
+export const ico = (key, size) => svg(icons[key], key, size);
+export const esc = (s) =>
+  String(s ?? '').replace(
+    /[&<>"']/g,
+    (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[x],
+  );
+
+export const LIMIT = 5;
+export const INITIAL = 12;
+export const STEP = 24;
+export const root = (lang) => (lang === 'en' ? '/en/' : '/');
+export const detailPath = (lang, id) => root(lang) + 'detail?id=' + encodeURIComponent(id);
+export const translate = (lang) => (de, en) => (lang === 'en' ? en : de);
+
+export function labels(lang) {
+  const t = translate(lang);
+  return {
+    age: (range) => t(range.replace('-', '–') + ' Jahre', 'Ages ' + range.replace('-', '–')),
+    level: (key) =>
+      ({
+        easy: t('Einfach', 'Easy'),
+        normal: t('Mittel', 'Medium'),
+        detailed: t('Detailliert', 'Detailed'),
+      })[key],
+    count: (n) => (n === 1 ? t('1 Seite', '1 page') : n + t(' Seiten', ' pages')),
+    results: (n) => n + t(' Treffer', n === 1 ? ' result' : ' results'),
+    page: (n) => t('Seite ', 'Page ') + n,
+    save: (active) =>
+      active
+        ? t('Aus der Sammlung entfernen', 'Remove from collection')
+        : t('Zur Sammlung hinzufügen', 'Add to collection'),
+  };
+}
+
+export function saveButton(lang, item, kind = '') {
+  const label = labels(lang).save(false);
+  return `<button type="button" class="save ${kind}" data-save="${item.id}" data-title="${esc(item.title)}"
+    data-count="${item.n}" title="${label}" aria-pressed="false" aria-label="${label} · ${esc(item.title)}">
+    ${ico('bookmark', 21)}${kind === 'saveLong' ? `<span>${label}</span>` : ''}</button>`;
+}
+
+export function card(lang, item, index = 99) {
+  const { age, level, count } = labels(lang);
+  const title = esc(item.title);
+  const alt = translate(lang)('Malvorlage', 'Coloring sheet') + ' – ' + title;
+  return `<article class="card">
+    <a class="cardLink" href="${detailPath(lang, item.id)}">
+      <div class="picture">
+        ${item.n > 1 ? `<span class="badge">${ico('page', 15)}${count(item.n)}</span>` : ''}
+        <img loading="${index < 4 ? 'eager' : 'lazy'}" decoding="async" src="${item.thumb}" alt="${alt}" aria-hidden="true" width="420" height="594">
+      </div>
+      <div class="cardText"><h3>${title}</h3>
+        <span class="cardinfo"><span>${age(item.age)}</span><i></i><span>${level(item.level)}</span></span>
+      </div>
+    </a>${saveButton(lang, item)}
+  </article>`;
+}
+
+// A collection holds paper sheets, never a count of the activities they came from.
+export function sheetKeys(item) {
+  return Array.from({ length: item.n }, (_, i) => item.id + '.' + i);
+}
+
+export function changeSelection(selection, item) {
+  const group = sheetKeys(item);
+  const rest = selection.filter((k) => !group.includes(k));
+  if (rest.length < selection.length) return rest;
+  return selection.length + group.length <= LIMIT ? selection.concat(group) : null;
+}
+
+export function move(selection, index, step) {
+  const copy = [...selection];
+  const to = index + step;
+  if (index >= 0 && index < copy.length && to >= 0 && to < copy.length) {
+    [copy[index], copy[to]] = [copy[to], copy[index]];
+  }
+  return copy;
+}
+
+export function normalize(text) {
+  return text
+    .toLowerCase()
+    .replace(/ä|ae/g, 'a')
+    .replace(/ö|oe/g, 'o')
+    .replace(/ü|ue/g, 'u')
+    .replace(/ß/g, 'ss')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/[^\p{L}\d]+/gu, ' ')
+    .trim();
+}
+
+export function queryItems(items, { group, age, level, q }) {
+  const terms = normalize(q || '')
+    .split(' ')
+    .filter(Boolean);
+  return items.filter(
+    (x) =>
+      (!group || x.groups.includes(group)) &&
+      (!age || x.age === age) &&
+      (!level || x.level === level) &&
+      terms.every((term) => (term.length < 3 ? x.words.split(' ').includes(term) : x.words.includes(term))),
+  );
+}

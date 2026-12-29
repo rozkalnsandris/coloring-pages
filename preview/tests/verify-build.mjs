@@ -1,0 +1,132 @@
+// Offline link and localization audit. No browser, accounts, API or public network.
+import assert from 'node:assert/strict';
+import { readFileSync, realpathSync, lstatSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { routeDetail } from '../lib/route.mjs';
+import { detailPath } from '../assets/shared.mjs';
+import { origin } from '../lib/shell.mjs';
+
+const root = resolve(process.argv[2]);
+const manifest = JSON.parse(readFileSync(root + '.manifest.json', 'utf8'));
+const media = new Set(manifest.media);
+const files = new Set(manifest.files);
+const ids = new Set(manifest.ids);
+const indexed = new Map(),
+  titles = new Set(),
+  linked = new Set(),
+  reachable = new Set();
+const childLinks = new Map();
+const read = (path) => readFileSync(join(root, path), 'utf8');
+
+function route(path) {
+  const url = new URL(path, origin);
+  assert.equal(url.origin, origin);
+  const selected = routeDetail(url, ids, manifest.aliases);
+  if (selected) {
+    assert.equal(selected.status, 200, path);
+    return selected.path + '.html';
+  }
+  return url.pathname + (url.pathname.endsWith('/') ? 'index' : '') + '.html';
+}
+
+function checkLinks(body, file) {
+  const children = new Set();
+  for (const [, path] of body.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
+    if (path.startsWith('/media/')) {
+      assert(media.has(path), path);
+      linked.add(path);
+    } else if (path.startsWith('/assets/')) assert(files.has(path), path);
+    else {
+      const target = route(path);
+      assert(files.has(target), file + ' -> ' + path);
+      children.add(target);
+    }
+  }
+  childLinks.set(file, children);
+}
+
+for (const [from, to] of Object.entries(manifest.legacyPaths)) {
+  assert.notEqual(from, to);
+  assert(!Object.hasOwn(manifest.legacyPaths, to));
+  assert(files.has(route(to)), to);
+}
+for (const file of files) {
+  assert(lstatSync(join(root, file)).isFile());
+  if (!file.endsWith('.html')) continue;
+  const body = read(file);
+  assert.equal([...body.matchAll(/<h1(?:>| )/g)].length, 1, file);
+  assert(body.includes('name="robots" content="noindex,nofollow"'), file);
+  assert(!/\/api\/|data-stats|<script[^>]+src="https?:|\/print\.html|href="undefined/.test(body), file);
+  assert(!/<img[^>]+src="[^"]+\.png"/.test(body), file);
+  checkLinks(body, file);
+  if (file.endsWith('/404.html')) continue;
+  const lang = body.match(/<html lang="(de|en)">/)[1];
+  const canonical = body.match(/<link rel="canonical" href="([^"]+)"/)[1];
+  const alternates = Object.fromEntries(
+    [...body.matchAll(/hreflang="(de|en|x-default)" href="([^"]+)"/g)].map(([, l, href]) => [l, href]),
+  );
+  assert.equal(route(canonical), file);
+  assert.equal(alternates[lang], canonical);
+  assert.equal(alternates['x-default'], alternates.de);
+  const schema = JSON.parse(body.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+  assert.equal(schema.url, canonical);
+  assert.equal(schema.inLanguage, lang);
+  assert(schema.description.length > 10);
+  assert(!titles.has(schema.name), 'Duplicate title ' + schema.name);
+  titles.add(schema.name);
+  indexed.set(canonical, alternates);
+}
+
+for (const [url, links] of indexed) {
+  for (const key of ['de', 'en']) assert.deepEqual(indexed.get(links[key]), links, url);
+}
+function visit(path) {
+  if (reachable.has(path)) return;
+  reachable.add(path);
+  for (const link of childLinks.get(path) || []) visit(link);
+}
+visit('/index.html');
+visit('/en/index.html');
+
+for (const lang of ['de', 'en']) {
+  const search = JSON.parse(read('/data/' + lang + '.json'));
+  const selection = JSON.parse(read('/data/' + lang + '-print.json'));
+  assert.equal(search.length, ids.size);
+  assert.equal(Object.keys(selection).length, ids.size);
+  for (const item of search) {
+    assert(ids.has(item.id));
+    const file = route(detailPath(lang, item.id));
+    assert(reachable.has(file), 'Unreachable ' + file);
+    const detail = read(file);
+    const pages = JSON.parse(detail.match(/<script type="application\/json" id="sheets">([^<]+)<\/script>/)[1]);
+    assert.deepEqual(pages, selection[item.id].pages);
+    assert.equal(item.n, pages.length);
+    assert.equal(selection[item.id].title, item.title);
+    for (const path of [item.thumb, ...pages.flatMap((p) => [p.preview, p.print])]) {
+      assert(media.has(path) && path.startsWith('/media/' + item.id + '/'));
+      linked.add(path);
+    }
+  }
+}
+assert.equal(linked.size, media.size);
+assert.equal(reachable.size, indexed.size, 'Orphaned navigation page');
+if (manifest.report.embedded || process.argv[3]) {
+  const folder = realpathSync(manifest.report.embedded ? root : process.argv[3]);
+  for (const path of media) {
+    const file = join(folder, path);
+    const info = lstatSync(file);
+    assert(
+      realpathSync(file) === file && info.isFile() && info.size > 0 && info.size <= 25 * 1024 * 1024,
+      path,
+    );
+  }
+}
+console.log(
+  JSON.stringify({
+    activities: ids.size,
+    pages: reachable.size,
+    languagePairs: indexed.size / 2,
+    media: linked.size,
+    checkedFiles: Boolean(manifest.report.embedded || process.argv[3]),
+  }),
+);

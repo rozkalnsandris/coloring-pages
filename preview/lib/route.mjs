@@ -1,0 +1,49 @@
+// Static Pages redirects cannot select an HTML file by query string.
+// The builder embeds only the published identifiers and active redirects.
+export function routeDetail(url, ids, aliases) {
+  const match = url.pathname.match(/^\/(en\/)?detail(?:\.html|\/)?$/);
+  if (!match) return null;
+  const lang = match[1] ? 'en' : 'de';
+  const base = lang === 'en' ? '/en/' : '/';
+  const args = url.searchParams.getAll('id');
+  const id = args[0];
+  const missing = { status: 404, path: base + '404' };
+  if (args.length !== 1 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || id.length > 80) return missing;
+  if (!ids.has(id)) {
+    if (!Object.hasOwn(aliases, id) || !ids.has(aliases[id])) return missing;
+    url.searchParams.set('id', aliases[id]);
+  }
+  if (url.pathname !== base + 'detail' || !ids.has(id)) {
+    return { status: 301, location: base + 'detail' + url.search };
+  }
+  return { status: 200, path: '/_sheets/' + lang + '/' + id };
+}
+
+const published = new Set(/*PUBLISHED_IDS*/ []);
+const redirects = /*ACTIVE_ALIASES*/ {};
+export const protection = {
+  'X-Robots-Tag': 'noindex, nofollow',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'same-origin',
+  'Cache-Control': 'no-cache',
+  'Content-Security-Policy':
+    "default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+};
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const route = routeDetail(url, published, redirects);
+    if (!route) return env.ASSETS.fetch(request);
+    if (!['GET', 'HEAD'].includes(request.method)) {
+      return new Response(null, { status: 405, headers: { ...protection, Allow: 'GET, HEAD' } });
+    }
+    if (route.location)
+      return new Response(null, { status: route.status, headers: { ...protection, Location: route.location } });
+    const file = await env.ASSETS.fetch(new Request(new URL(route.path, url), { method: request.method }));
+    const headers = new Headers(file.headers);
+    for (const [k, v] of Object.entries(protection)) headers.set(k, v);
+    if (file.status !== 200) return new Response(null, { status: 502, headers: protection });
+    return new Response(file.body, { status: route.status, headers });
+  },
+};

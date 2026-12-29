@@ -1,0 +1,262 @@
+import { INITIAL, STEP, card, detailPath, esc, ico, labels, translate } from '../assets/shared.mjs';
+import { categoryIcon, flight, line } from './art.mjs';
+import { json, modal, shell, urlFor } from './shell.mjs';
+import { ranking } from './catalog.mjs';
+
+export const icons = {
+  tiere: 'animals',
+  dinosaurier: 'dino',
+  einhoerner: 'unicorn',
+  fahrzeuge: 'car',
+  winter: 'winter',
+  lernen: 'learn',
+  weltraum: 'space',
+  maerchen: 'dragon',
+  ausschneiden: 'craft',
+  sport: 'sport',
+};
+export const heading = (title) => `<h2>${ico('spark', 28)}${esc(title)}</h2>`;
+export const cards = (lang, items, eager = false) =>
+  `<div class="cards">${items.map((x, i) => card(lang, x, eager ? i : 99)).join('')}</div>`;
+export const groupLink = (g) =>
+  `<a class="topicLink" href="${g.href}">${esc(g.label)}<span>${g.members.length}</span></a>`;
+
+function search(v, group) {
+  const t = translate(v.lang);
+  const placeholder = group
+    ? t('Suche in Auswahl …', 'Search here …')
+    : t('Dino, Einhorn, Katze …', 'Dino, unicorn, cat …');
+  return `<form class="search" role="search" action="${group?.href || v.home}">
+    ${ico('search', 23)}<input type="search" inputmode="search" enterkeyhint="search" name="q" maxlength="80"
+    autocomplete="off" placeholder="${placeholder}" aria-label="${group ? placeholder : t('Ausmalbilder suchen', 'Find coloring pages')}">
+    <button class="primary">${t('Suchen', 'Search')}</button>
+  </form>`;
+}
+
+function hero(v) {
+  const t = translate(v.lang);
+  const keys = ['', 'tiere', 'dinosaurier', 'einhoerner', 'fahrzeuge', 'winter', 'lernen'];
+  const pills = keys
+    .filter((key) => !key || v.groups[key].members.length)
+    .map((key) => {
+      const g = v.groups[key];
+      const label = key === 'dinosaurier' ? t('Dinos', 'Dinosaurs') : g?.label || t('Alle', 'All');
+      return `<a class="chip ${key ? icons[key] : 'all active'}" href="${g?.href || v.home}"
+      ${key ? '' : 'aria-current="page"'}>${categoryIcon(icons[key] || 'all', key ? 23 : 18)}${esc(label)}</a>`;
+    })
+    .join('');
+  return `<section class="hero">
+    <div class="hero-copy"><h1>${t('Kostenlose', 'Free')}<br><span>${t('Ausmalbilder', 'Coloring Pages')}${line}</span></h1>
+      <p>${t('Vorschau öffnen, auf A4 drucken und losmalen.', 'Preview, print on A4 and start coloring.')}</p>
+    </div>
+    ${flight}<img class="fox" src="/assets/fox-640.webp" width="960" height="640" alt="" fetchpriority="high"
+      srcset="/assets/fox-320.webp 320w, /assets/fox-640.webp 640w, /assets/fox-960.webp 960w"
+      sizes="(max-width:720px) 38vw, (max-width:1180px) 41vw, 460px">
+    ${search(v)}
+  </section>
+  <nav class="topics" aria-label="${t('Themen entdecken', 'Browse topics')}">
+    <div class="rowChips">${pills}</div>
+    <a class="chip more" href="${v.path('themen')}" aria-label="${t('Mehr Themen', 'More topics')}">
+      ${ico('dots', 18)}<span>${t('Mehr', 'More')}</span>
+    </a>
+  </nav>`;
+}
+
+function groupHeader(v, group, number) {
+  const t = translate(v.lang);
+  const parent = v.categories.find((g) => v.children(g.id).includes(group));
+  const links = v.children(group.id);
+  const category = parent ? `<a href="${parent.href}">${esc(parent.label)}</a>${ico('next', 16)}` : '';
+  return `<nav class="path" aria-label="${t('Seitenpfad', 'Breadcrumb')}">
+    <a href="${v.home}">${ico('back', 18)}${t('Alle Bilder', 'All pictures')}</a>
+    ${category}<a href="${v.path('themen')}">${t('Themen', 'Topics')}</a>
+  </nav>
+  <section class="groupHero">
+    <h1>${icons[group.id] ? categoryIcon(icons[group.id], 38) : ''}${esc(group.label)}
+      ${number > 1 ? ' · ' + labels(v.lang).page(number) : ''}</h1>
+    <p>${t('Kostenlos ausmalen und auf A4 drucken.', 'Free coloring pages to print on A4.')}</p>
+    ${search(v, group)}
+  </section>
+  ${
+    links.length
+      ? `<nav class="topicLinks" aria-label="${t('Unterthemen', 'Subtopics')}">
+    ${links.slice(0, 5).map(groupLink).join('')}
+    ${links.length > 5 ? `<a class="topicLink" href="${v.path('themen')}#${group.id}">${t('Mehr', 'More')} ${ico('next', 15)}</a>` : ''}
+  </nav>`
+      : ''
+  }`;
+}
+
+function filters(v, list) {
+  const t = translate(v.lang);
+  const { age, level } = labels(v.lang);
+  const all = t('Alle', 'All');
+  function choices(key, legend, label) {
+    const values = [...new Set(list.map((x) => x[key]))].sort();
+    if (values.length < 2) return '';
+    return `<fieldset class="opts"><legend>${legend}</legend>${['', ...values]
+      .map(
+        (value) =>
+          `<label><input type="radio" name="${key}" value="${value}" ${!value ? 'checked' : ''}>
+        <span>${value ? label(value) : all}</span></label>`,
+      )
+      .join('')}</fieldset>`;
+  }
+  const opts =
+    choices('age', t('Alter', 'Age'), age) + choices('level', t('Schwierigkeit', 'Difficulty'), level);
+  if (!opts) return '';
+  return modal(
+    v.lang,
+    'filters',
+    t('Filter', 'Filters'),
+    `<form id="options">
+    ${opts}<button class="primary" type="submit">${t('Bilder anzeigen', 'Show pictures')}</button>
+    <button type="button" class="plain" data-action="resetFilters">${t('Filter zurücksetzen', 'Reset filters')}</button>
+  </form>`,
+  );
+}
+
+function weekly(v) {
+  const t = translate(v.lang);
+  const choices = Object.fromEntries(
+    Object.entries(v.weeks).map(([week, id]) => {
+      const { thumb, title } = v.byId.get(id);
+      return [week, { thumb, title, id }];
+    }),
+  );
+  const pick = Object.values(choices)[0];
+  const stamp = new Intl.DateTimeFormat(v.lang, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+    new Date(ranking.day),
+  );
+  const start = pick
+    ? `<section id="weekly" class="weekly">
+    <a href="${detailPath(v.lang, pick.id)}">
+      <img alt="" loading="lazy" src="${pick.thumb}" width="176" height="190">
+      <div><h2>${ico('spark', 24)}${t('Bild der Woche', 'Picture of the week')}</h2>
+      <h3>${esc(pick.title)}</h3><span>${t('Bild ansehen', 'View picture')}${ico('right', 18)}</span></div>
+    </a><script type="application/json" id="weeks">${json(choices)}</script>
+  </section>`
+    : '';
+  return `<div id="features">${start}
+    ${
+      v.popular.length
+        ? `<section class="related" id="popular">
+      <div class="sectionHead">${heading(t('Beliebte Bilder', 'Popular pictures'))}
+        <small>${t('Auswahl vom ', 'Picks from ')}${stamp}</small></div>
+      ${cards(v.lang, v.popular)}
+    </section>`
+        : ''
+    }
+    <section class="intro">
+      <h2>${t('Gemeinsam ausmalen', 'Color together')}</h2>
+      <p>${t(
+        'Wähle ein Bild für den Direktdruck. Mit dem Lesezeichen sammelst du bis zu fünf Seiten und druckst sie zusammen.',
+        'Pick a picture to print it right away. Use the bookmark to collect up to five pages and print them together.',
+      )}</p>
+      <button class="secondary surprise" data-action="random">${ico('dice')}${t('Überrasch mich', 'Surprise me')}</button>
+    </section>
+  </div>`;
+}
+
+export function allTopics(v) {
+  const t = translate(v.lang);
+  const title = t('Alle Themen', 'All topics');
+  const description = t(
+    'Ausmalbilder nach Thema finden und direkt auf A4 ausdrucken.',
+    'Find a coloring page by topic and print it on A4.',
+  );
+  const categorized = new Set(v.categories.flatMap((g) => v.children(g.id)));
+  const other = v.topics.filter((g) => g.members.length && !categorized.has(g));
+  return shell(
+    v,
+    { key: 'themen', title, description },
+    `<a class="path" href="${v.home}">${ico('back', 18)}${t('Alle Bilder', 'All pictures')}</a>
+    <h1>${title}</h1><nav class="categoryNav">${v.categories.map(groupLink).join('')}</nav>
+    <div class="topicDirectory">${v.categories
+      .map(
+        (g) => `<section id="${g.id}">
+      <h2><a href="${g.href}">${esc(g.label)}${ico('right', 20)}</a></h2>
+      <div class="gridLinks">${v.children(g.id).map(groupLink).join('')}</div>
+    </section>`,
+      )
+      .join('')}
+      ${
+        other.length
+          ? `<section><h2>${t('Weitere Themen', 'More topics')}</h2>
+      <div class="gridLinks">${other.map(groupLink).join('')}</div></section>`
+          : ''
+      }
+    </div>`,
+  );
+}
+
+export function gallery(v, key = '', number = 1) {
+  const { lang } = v,
+    t = translate(lang);
+  const group = v.groups[key],
+    list = group ? group.members : v.items;
+  const offset = number === 1 ? 0 : INITIAL + (number - 2) * STEP;
+  const part = list.slice(offset, offset + (number === 1 ? INITIAL : STEP));
+  const count = offset + part.length,
+    hasNext = count < list.length;
+  const sub = number > 1 ? ' · ' + labels(lang).page(number) : '';
+  const mainTitle = t(
+    'Kostenlose Ausmalbilder für Kinder zum Ausdrucken',
+    'Free printable coloring pages for kids',
+  );
+  const title =
+    (group ? group.label + t(' – Ausmalbilder zum Ausdrucken', ' – Printable coloring pages') : mainTitle) +
+    sub;
+  const description = group
+    ? t(
+        'Entdecke kostenlose Malvorlagen zum Thema ' +
+          group.label +
+          '. Öffne die Vorschau, drucke auf A4 oder speichere eine PNG-Datei.',
+        'Explore free coloring pages in ' + group.label + '. Preview a picture, print it on A4 or save a PNG.',
+      )
+    : t(
+        'Entdecke Dinos, Einhörner, Tiere und Fahrzeuge. Kostenlose Ausmalbilder auf A4 drucken oder als PNG speichern. Ohne Anmeldung.',
+        'Explore dinosaurs, unicorns, animals and vehicles. Print coloring pages on A4 or save a PNG for free. No account needed.',
+      );
+  const headingText = group ? labels(lang).results(list.length) : t('Bild auswählen', 'Pick a picture') + sub;
+  const options = filters(v, list);
+  const top = group
+    ? groupHeader(v, group, number)
+    : number === 1
+      ? hero(v)
+      : `<a href="${v.home}" class="path">${ico('back', 18)}${t('Startseite', 'Home')}</a><h1>${mainTitle}${sub}</h1>${search(v)}`;
+  return shell(
+    v,
+    {
+      title,
+      description: description + sub,
+      kind: !key && number === 1 ? 'home' : 'inside',
+      key,
+      number,
+      cover: part[0],
+    },
+    `${top}<section id="gallery" data-group="${key}" data-page="${number}" data-parent="${group?.href || v.home}" aria-labelledby="results">
+      <div class="sectionHead"><h2 tabindex="-1" id="results">${ico('spark', 31)}<span>${headingText}</span></h2>
+        ${
+          options
+            ? `<button type="button" data-open="filters" class="filterBtn" aria-haspopup="dialog">
+          ${ico('filter', 19)}${t('Filter', 'Filters')}<span></span></button>`
+            : ''
+        }
+      </div>
+      <div class="tokens" hidden></div><div class="sr" id="match-count" role="status"></div>
+      ${cards(lang, part, true)}
+      <div class="nothing" hidden><h3>${t('Kein passendes Bild gefunden', 'No matching pictures')}</h3>
+        <p>${t('Ändere deine Suche oder entferne einen Filter.', 'Try another search or remove a filter.')}</p>
+        <button data-action="edit" class="primary">${ico('search', 18)}${t('Suche ändern', 'Edit search')}</button>
+        <a href="${v.home}" class="secondary" data-all>${t('Alle Bilder durchsuchen', 'Search all pictures')}</a>
+      </div>
+      <div class="load">
+        ${number > 1 ? `<a href="${urlFor(lang, { key, number: number - 1 })}" class="plain">${t('Zurück', 'Previous')}</a>` : ''}
+        <a data-more class="secondary" href="${hasNext ? urlFor(lang, { key, number: number + 1 }) : v.home}" ${hasNext ? '' : 'hidden'}>
+          ${t('Mehr anzeigen', 'Show more')}${ico('down', 18)}</a>
+        <small>${count}${t(' von ', ' of ')}${list.length}</small>
+      </div>
+    </section>${options}${!group && number === 1 ? weekly(v) : ''}`,
+  );
+}
