@@ -1,0 +1,18 @@
+button,
+.search,
+.save,
+.quick,
+.pagetabs,
+.filterBtn,
+.zoomBtn,
+.shareBtn {
+  display: none !important;
+}
+.monthPanel[hidden] {
+  display: block !important;
+}
+noscript p {
+  padding: 1rem;
+  background: var(--lilac);
+  border-radius: 1rem;
+}
