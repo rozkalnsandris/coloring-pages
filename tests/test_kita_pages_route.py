@@ -36,11 +36,18 @@ class KitaPagesRouteTests(unittest.TestCase):
 
     def test_routes_include_kita_package_route(self):
         routes = json.loads((ROOT / "_routes.json").read_text(encoding="utf-8"))
-        self.assertIn("/kita/herbst", routes["include"])
-        self.assertIn("/kita/winter", routes["include"])
+        # Since the unique-visitor census (2026-12-29) the include list is the
+        # single splat "/*": wrangler rejects include rules that overlap a
+        # splat, so membership is checked as pattern coverage instead.
+        def covered(path):
+            def matches(pattern):
+                return path.startswith(pattern[:-1]) if pattern.endswith("/*") else path == pattern
+            return any(matches(p) for p in routes["include"]) and not any(matches(p) for p in routes["exclude"])
+        self.assertTrue(covered("/kita/herbst"))
+        self.assertTrue(covered("/kita/winter"))
         # The detail guard routes must stay registered.
-        self.assertIn("/detail", routes["include"])
-        self.assertIn("/en/detail", routes["include"])
+        self.assertTrue(covered("/detail"))
+        self.assertTrue(covered("/en/detail"))
 
     def test_dockerfile_ships_functions(self):
         dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
