@@ -146,7 +146,7 @@
   async function loadUniques() {
     try {
       if (typeof fetch !== "function") throw new Error("fetch unavailable");
-      const response = await fetch("/api/uniques", {
+      const response = await fetch(`/api/uniques?ts=${Date.now()}`, {
         credentials: "same-origin",
         cache: "no-store",
         headers: { "Accept": "application/json" },
