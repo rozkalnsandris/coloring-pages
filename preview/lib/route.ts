@@ -1,5 +1,15 @@
 // Static Pages redirects cannot select an HTML file by query string.
 // The builder embeds only the published identifiers and active redirects.
+//
+// Dual-use module: build.ts embeds this file verbatim as the Cloudflare
+// Pages _worker.js, so it must remain valid plain JavaScript - erasable
+// TypeScript only (no annotations). Types are documented with JSDoc.
+/**
+ * @param {URL} url
+ * @param {Set<string>} ids - published activity IDs
+ * @param {Record<string, string>} aliases - retired ID -> current ID
+ * @returns {{ status: number, path?: string, location?: string } | null}
+ */
 export function routeDetail(url, ids, aliases) {
   const match = url.pathname.match(/^\/(en\/)?detail(?:\.html|\/)?$/);
   if (!match) return null;

@@ -9,6 +9,8 @@ import { KITA_PACKAGES, resolveKitaPackage } from '../../js/kita-packages.mjs';
 import { normalize, root } from '../assets/shared.mjs';
 import ideas from './ideas.json' with { type: 'json' };
 
+export type Lang = 'de' | 'en';
+
 const source = (path) => read(new URL('../../' + path, import.meta.url), 'utf8');
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const validId = (id) => typeof id === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) && id.length <= 80;
@@ -34,7 +36,7 @@ const extra = {
   '/themen': '/topics',
 };
 
-export function localPath(lang, key) {
+export function localPath(lang: Lang, key: string): string {
   const de = '/' + (key === 'natur' ? 'essen-natur' : key);
   const en = routes[de] || extra[de];
   if (!en || !/^\/[a-z0-9/-]*$/.test(en)) throw Error('Missing route for ' + key);
@@ -138,7 +140,7 @@ function weekPlan(catalog, instant) {
   return weeks;
 }
 
-export function readSnapshot(folder, instant = new Date()) {
+export function readSnapshot(folder: string, instant: Date = new Date()) {
   const file = (name) => read(join(folder, name + '.json'));
   const [pictures, category, topic, relation] = ['catalog', 'categories', 'topics', 'category-topics'].map(
     file,
@@ -243,7 +245,11 @@ export function readSnapshot(folder, instant = new Date()) {
   };
 }
 
-export function view(snapshot, lang) {
+export type Snapshot = ReturnType<typeof readSnapshot>;
+export type View = ReturnType<typeof view>;
+export type ViewItem = View['items'][number];
+
+export function view(snapshot: Snapshot, lang: Lang) {
   const { categories, topics, links, packs, instant, weeks, examples, popular } = snapshot;
   const path = (key) => localPath(lang, key);
   const groups = Object.fromEntries(

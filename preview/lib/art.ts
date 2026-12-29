@@ -29,7 +29,7 @@ const art = {
   sport:
     '<circle cx="12" cy="12" r="10" fill="#f0ebff" stroke="#42326f"/><path fill="#534683" stroke="none" d="m12 7 5 4-2 6H9l-2-6zm0-5 3 1-3 3-3-3zM2 10l4 1-3 4zm20 0-4 1 3 4zM6 20l3-2 1 3zm12 0-3-2-1 3z"/>',
 };
-export function categoryIcon(key, size = 24) {
+export function categoryIcon(key: string, size: number = 24): string {
   return art[key]
     ? svg('<g stroke-width="1.25">' + art[key] + '</g>', key, size)
     : ico(key === 'all' ? 'grid' : 'dots', size);

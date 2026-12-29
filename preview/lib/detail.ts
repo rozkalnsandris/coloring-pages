@@ -1,7 +1,8 @@
 import { esc, ico, labels, saveButton, translate } from '../assets/shared.mjs';
-import { categoryIcon } from './art.mjs';
-import { cards, heading, icons } from './gallery.mjs';
-import { json, shell } from './shell.mjs';
+import { categoryIcon } from './art.ts';
+import type { View, ViewItem } from './catalog.ts';
+import { cards, heading, icons } from './gallery.ts';
+import { json, shell } from './shell.ts';
 
 function idea(lang, item) {
   const t = translate(lang);
@@ -73,7 +74,7 @@ function related(v, item) {
     .map(([other]) => other);
 }
 
-export function detail(v, item) {
+export function detail(v: View, item: ViewItem): string {
   const { lang } = v,
     t = translate(lang);
   const { age, level, count, page } = labels(lang);

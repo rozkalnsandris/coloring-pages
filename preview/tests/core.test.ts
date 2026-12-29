@@ -13,9 +13,10 @@ import {
 import { weekKey } from '../assets/season.mjs';
 import { schedule } from '../assets/dates.mjs';
 import { fitA4InkBounds } from '../assets/print.mjs';
-import { routeDetail } from '../lib/route.mjs';
-import { localPath } from '../lib/catalog.mjs';
-import { allowedHost } from '../server.mjs';
+import { routeDetail } from '../lib/route.ts';
+import { localPath } from '../lib/catalog.ts';
+import { allowedHost } from '../server.ts';
+import { readFileSync } from 'node:fs';
 
 test('five physical sheets, no partial addition, stable slot order', () => {
   const owl = { id: '9876845', n: 2 },
@@ -157,4 +158,18 @@ test('page data can only select local media for the intended activity and role',
   assert.equal(topicPath('/en/st-martins-day'), '/en/st-martins-day');
   assert.equal(topicPath('/tiere'), '/tiere');
   assert.throws(() => topicPath('//example.org/topic'));
+});
+
+test('modern web platform guard: layers, container queries, oklch, view transitions, popover', () => {
+  const css = readFileSync(new URL('../assets/style.css', import.meta.url), 'utf8');
+  assert.match(css, /@layer /);
+  assert.match(css, /@container /);
+  assert.ok((css.match(/oklch\(/g) || []).length >= 5, 'oklch tokens missing');
+  assert.ok((css.match(/color-mix\(/g) || []).length >= 3, 'color-mix derivations missing');
+  assert.match(css, /@view-transition/);
+  assert.match(css, /@starting-style/);
+  assert.ok((css.match(/@media/g) || []).length <= 12, 'media query budget exceeded');
+  const shellSource = readFileSync(new URL('../lib/shell.ts', import.meta.url), 'utf8');
+  assert.match(shellSource, /popover/);
+  assert.match(shellSource, /popovertarget/);
 });

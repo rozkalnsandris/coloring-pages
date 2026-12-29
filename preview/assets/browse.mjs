@@ -1,5 +1,6 @@
 import { INITIAL, STEP, card, esc, ico, labels, queryItems, root, translate } from './shared.mjs';
 
+/** @param {{ lang: string, index: Function, refresh: Function, alertError: Function, updateLanguage: Function }} deps */
 export function browse({ lang, index, refresh, alertError, updateLanguage }) {
   const panel = document.querySelector('#gallery');
   const search = document.querySelector('.search');

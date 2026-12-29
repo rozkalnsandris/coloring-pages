@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync, realpathSync, lstatSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { routeDetail } from '../lib/route.mjs';
+import { routeDetail } from '../lib/route.ts';
 import { detailPath, mediaPath } from '../assets/shared.mjs';
-import { origin } from '../lib/shell.mjs';
+import { origin } from '../lib/shell.ts';
 
 const root = resolve(process.argv[2]);
 const manifest = JSON.parse(readFileSync(root + '.manifest.json', 'utf8'));
@@ -18,7 +18,7 @@ const indexed = new Map(),
 const childLinks = new Map();
 const read = (path) => readFileSync(join(root, path), 'utf8');
 
-function route(path) {
+function route(path: string) {
   const url = new URL(path, origin);
   assert.equal(url.origin, origin);
   const selected = routeDetail(url, ids, manifest.aliases);
@@ -29,7 +29,7 @@ function route(path) {
   return url.pathname + (url.pathname.endsWith('/') ? 'index' : '') + '.html';
 }
 
-function checkLinks(body, file) {
+function checkLinks(body: string, file: string) {
   const children = new Set();
   for (const [, path] of body.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
     if (path.startsWith('/media/')) {
@@ -80,7 +80,7 @@ for (const file of files) {
 for (const [url, links] of indexed) {
   for (const key of ['de', 'en']) assert.deepEqual(indexed.get(links[key]), links, url);
 }
-function visit(path) {
+function visit(path: string) {
   if (reachable.has(path)) return;
   reachable.add(path);
   for (const link of childLinks.get(path) || []) visit(link);

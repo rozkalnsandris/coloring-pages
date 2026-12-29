@@ -3,6 +3,7 @@ function isCanonicalA4Raster(width, height) {
   return (width === 2480 && height === 3508) || (width === 3508 && height === 2480);
 }
 
+/** @param {{ left: number, top: number, right: number, bottom: number }} bounds @param {number} width @param {number} height @returns {object} */
 export function fitA4InkBounds(bounds, width, height) {
   if (!bounds || !isCanonicalA4Raster(width, height)) return null;
   const landscape = width > height;
@@ -104,6 +105,7 @@ function sheet(image, lang, qr) {
 }
 
 let finishPrevious;
+/** @param {Array<{ preview: string, print: string }>} pages @param {string} lang @returns {Promise<void>} */
 export async function printSheets(pages, lang) {
   finishPrevious?.(false);
   if (!pages.length || pages.length > 12) throw Error('Invalid job');

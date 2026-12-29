@@ -1,5 +1,6 @@
 import { detailPath, esc, ico, labels, LIMIT, move, translate } from './shared.mjs';
 
+/** @param {{ lang: string, data: Function, selection: Function, select: Function, open: Function, print: Function, notice: Function }} deps */
 export function collection({ lang, data, selection, select, open, print, notice }) {
   const t = translate(lang),
     text = labels(lang);

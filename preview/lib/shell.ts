@@ -1,12 +1,24 @@
-import { brand } from './art.mjs';
-import { localPath } from './catalog.mjs';
+import { brand } from './art.ts';
+import type { Lang, View, ViewItem } from './catalog.ts';
+import { localPath } from './catalog.ts';
 import { detailPath, esc, ico, root, translate } from '../assets/shared.mjs';
 
 export const origin = 'https://ausmalwiese.de';
 export const font = 'baloo2-latin-vf-26fb4610d4bc976d.woff2';
-export const json = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
+export const json = (data: unknown): string => JSON.stringify(data).replace(/</g, '\\u003c');
 
-export function urlFor(lang, page) {
+export interface PageRef {
+  key?: string;
+  number?: number;
+  item?: ViewItem;
+  cover?: ViewItem;
+  group?: string;
+  error?: boolean;
+  title?: string;
+  description?: string;
+}
+
+export function urlFor(lang: Lang, page: PageRef): string {
   if (page.item) return detailPath(lang, page.item.id);
   if (page.number > 1) {
     const prefix = page.key ? localPath(lang, page.key) + '/' : root(lang);
@@ -90,7 +102,7 @@ function navigation(v, page) {
         ${tab('kalender', calendar)}${tab('kita', kita)}
       </nav>
       <div class="quick">
-        <button class="language" data-open="languages" aria-haspopup="dialog" aria-label="${t('DE – Sprache ändern', 'EN – Change language')}">${ico('globe', 19)}${lang.toUpperCase()}${ico('down', 15)}</button>
+        <button class="language" popovertarget="languages" aria-haspopup="true" aria-label="${t('DE – Sprache ändern', 'EN – Change language')}">${ico('globe', 19)}${lang.toUpperCase()}${ico('down', 15)}</button>
         <button class="collection" data-action="basket" aria-haspopup="dialog" aria-label="${basket}">
           ${ico('bookmark')}<span class="saveLabel">${basket}</span><span class="count">0</span>
         </button>
@@ -109,7 +121,7 @@ function navigation(v, page) {
     <button data-action="basket">${ico('bookmark')}${basket}</button>
     </nav>`,
     ) +
-    modal(lang, 'languages', languages, `<nav class="menuList">${choose}</nav>`) +
+    languagePopover(lang, languages, choose) +
     modal(lang, 'basket', basket, '') +
     modal(lang, 'aux', '', '');
   const legal = (key, title) =>
@@ -125,7 +137,15 @@ function navigation(v, page) {
   return { header, footer, dialogs };
 }
 
-export function modal(lang, id, label, content) {
+export function languagePopover(lang: Lang, label: string, choose: string): string {
+  return `<div id="languages" popover class="popMenu" role="dialog" aria-labelledby="languages-title">
+    <div class="modalHead"><h2 id="languages-title">${esc(label)}</h2>
+      <button popovertarget="languages" popovertargetaction="hide" aria-label="${translate(lang)('Schließen', 'Close')}">${ico('close')}</button>
+    </div><div class="dialogBody"><nav class="menuList">${choose}</nav></div>
+  </div>`;
+}
+
+export function modal(lang: Lang, id: string, label: string, content: string): string {
   return `<dialog id="${id}" aria-labelledby="${id}-title">
     <div class="modalHead"><h2 id="${id}-title">${esc(label)}</h2>
       <button data-close aria-label="${translate(lang)('Schließen', 'Close')}">${ico('close')}</button>
@@ -133,7 +153,7 @@ export function modal(lang, id, label, content) {
   </dialog>`;
 }
 
-export function shell(v, page, content) {
+export function shell(v: View, page: PageRef, content: string): string {
   const { lang } = v;
   const { header, footer, dialogs } = navigation(v, page);
   const t = translate(lang);
@@ -168,7 +188,7 @@ export function shell(v, page, content) {
 </html>`;
 }
 
-export function missing(v) {
+export function missing(v: View): string {
   const t = translate(v.lang);
   const title = t('Seite nicht gefunden', 'Page not found');
   return shell(

@@ -1,6 +1,7 @@
 import { detailPath, mediaPath, topicPath } from './shared.mjs';
 
 // The same Monday 00:10 Europe/Berlin boundary as the existing weekly feature.
+/** @param {Date} instant @returns {string} Berlin week key */
 export function weekKey(instant) {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Berlin',
@@ -19,6 +20,7 @@ export function weekKey(instant) {
   return year + '-W' + String(week).padStart(2, '0');
 }
 
+/** @param {{ lang: string, updateLanguage: Function }} deps @returns {Promise<void>} */
 export async function season({ lang, updateLanguage }) {
   const $ = (selector) => document.querySelector(selector);
   if ($('#weeks')) {
