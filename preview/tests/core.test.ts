@@ -137,8 +137,9 @@ test('print footer mirrors the live brand prompt, fallback and counted QR assets
   }
   const de = readFileSync(new URL('../assets/qr-de.svg', import.meta.url), 'utf8');
   const en = readFileSync(new URL('../assets/qr-en.svg', import.meta.url), 'utf8');
-  assert.ok(de.includes('https://ausmalwiese.de/q'));
-  assert.ok(en.includes('https://ausmalwiese.de/en/q'));
+  const titleOf = (svg) => svg.match(/<title[^>]*>([^<]+)<\/title>/)?.[1];
+  assert.equal(titleOf(de), 'Ausmalwiese \u2013 https://ausmalwiese.de/q');
+  assert.equal(titleOf(en), 'Ausmalwiese \u2013 https://ausmalwiese.de/en/q');
 });
 
 test('preserves canonical IDs, rejects ambiguous requests and redirects retired aliases only', () => {
