@@ -80,6 +80,27 @@ async function imageFor(url) {
   return image;
 }
 
+/** Footer copy mirrors the live print footer (js/print.js); the English
+ *  strings are the tools/en.json translations of the same entries.
+ * @param {string} lang @returns {{ question: string, scan: string, fallback: string, url: string, alt: string }} */
+export function printFooterCopy(lang) {
+  return lang === 'en'
+    ? {
+        question: 'More coloring pages?',
+        scan: 'Scan here!',
+        fallback: 'at ausmalwiese.de/en/',
+        url: 'ausmalwiese.de',
+        alt: 'QR-Code: https://ausmalwiese.de/en/q',
+      }
+    : {
+        question: 'Noch mehr Ausmalbilder?',
+        scan: 'Einfach scannen!',
+        fallback: 'auf ausmalwiese.de',
+        url: 'ausmalwiese.de',
+        alt: 'QR-Code: https://ausmalwiese.de/q',
+      };
+}
+
 function sheet(image, lang, qr) {
   const page = document.createElement('section');
   const w = image.naturalWidth,
@@ -93,13 +114,35 @@ function sheet(image, lang, qr) {
     image.style.transform = `translate(${fit.offsetX}mm,${fit.offsetY}mm) scale(${fit.scale})`;
   }
   art.append(image);
-  const footer = document.createElement('div');
+  const copy = printFooterCopy(lang);
+  const footer = document.createElement('footer');
   footer.className = 'paperFooter';
-  footer.append(document.querySelector('header .brand').cloneNode(true));
-  const address = document.createElement('span');
-  address.textContent = 'ausmalwiese.de' + (lang === 'en' ? '/en/' : '');
-  footer.append(address);
-  if (qr) footer.append(qr);
+  const brand = document.querySelector('header .brand');
+  const identity = document.createElement('div');
+  identity.className = 'printBrand';
+  const paw = brand?.querySelector('.brand-paw')?.cloneNode(true);
+  if (paw) identity.append(paw);
+  const brandCopy = document.createElement('div');
+  brandCopy.className = 'printBrandCopy';
+  const word = brand?.querySelector('.brand-word')?.cloneNode(true);
+  if (word) brandCopy.append(word);
+  const url = document.createElement('span');
+  url.className = 'printBrandUrl';
+  url.textContent = copy.url;
+  brandCopy.append(url);
+  identity.append(brandCopy);
+  const prompt = document.createElement('div');
+  prompt.className = 'printPrompt';
+  prompt.append(document.createTextNode(copy.question));
+  const action = document.createElement('strong');
+  action.className = 'printPromptAction';
+  action.textContent = qr ? copy.scan : copy.fallback;
+  prompt.append(action);
+  footer.append(identity, prompt);
+  if (qr) {
+    qr.alt = copy.alt;
+    footer.append(qr);
+  }
   page.append(art, footer);
   return page;
 }
@@ -127,7 +170,11 @@ export async function printSheets(pages, lang) {
     await Promise.all(
       [...job.querySelectorAll('.paperFooter')].map((footer) => {
         const code = footer.querySelector('img');
-        return code?.decode().catch(() => code.remove());
+        return code?.decode().catch(() => {
+          code.remove();
+          const action = footer.querySelector('.printPromptAction');
+          if (action) action.textContent = printFooterCopy(lang).fallback;
+        });
       }),
     );
     await document.fonts.ready;

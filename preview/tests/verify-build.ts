@@ -150,6 +150,27 @@ if (manifest.report.embedded || process.argv[3]) {
     );
   }
 }
+for (const [built, live] of [
+  ['/assets/qr-de.svg', 'ausmalwiese-qr-dots.svg'],
+  ['/assets/qr-en.svg', 'ausmalwiese-qr-dots-en.svg'],
+] as const) {
+  assert.equal(
+    read(built),
+    readFileSync(new URL('../../assets/' + live, import.meta.url), 'utf8'),
+    built + ' must stay byte-identical to the live print QR asset',
+  );
+}
+const printSource = read('/assets/print.mjs');
+for (const text of [
+  'Noch mehr Ausmalbilder?',
+  'Einfach scannen!',
+  'auf ausmalwiese.de',
+  'More coloring pages?',
+  'Scan here!',
+  'at ausmalwiese.de/en/',
+  'QR-Code: https://ausmalwiese.de/q',
+  'QR-Code: https://ausmalwiese.de/en/q',
+]) assert(printSource.includes(text), 'Print footer copy missing: ' + text);
 console.log(
   JSON.stringify({
     activities: ids.size,
