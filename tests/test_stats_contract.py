@@ -382,7 +382,12 @@ async function render(metric, selectedDays='7'){
   const window={ColoringStats:{getTraffic:async(days)=>({
     range_days:days,visits:635,crawler_requests:1459,crawlers:[],sampled:true,...metric
   })}};
-  vm.runInNewContext(code,{document,window,Intl,Date,console});
+  const fetch=async()=>({ok:true,json:async()=>({
+    today:{period_key:'2026-12-29',unique:42},
+    week:{period_key:'2026-W53',unique:100},
+    month:{period_key:'2026-12',unique:300},
+    daily:[],weekly:[],monthly:[],basis:'server-side-hmac-census'})});
+  vm.runInNewContext(code,{document,window,Intl,Date,console,fetch});
   await new Promise(resolve=>setImmediate(resolve));
   return {
     visitors:nodes.get('[data-traffic-unique]').textContent,
@@ -398,7 +403,10 @@ async function render(metric, selectedDays='7'){
 (async()=>{
   const v=await render({unique_visitors:12345,unique_visitors_status:'available',
     unique_visitors_basis:'worker-d1-daily-hmac-ip'});
-  if(v.visitors!=='N/A'||v.visits!=='–'||v.requests!=='–'||v.crawlers!=='–'
+  // Andris 2026-12-29: unique visitors come from the own census (42 in
+  // this harness) and survive a Cloudflare fail-closed state; only the
+  // Cloudflare numbers are hidden, as under the retired #182 rule.
+  if(v.visitors!=='42'||v.visits!=='–'||v.requests!=='–'||v.crawlers!=='–'
     ||v.visitsState!=='Unavailable'||v.requestsState!=='Unavailable'
     ||!v.note.includes('not independently verified')||!v.status.includes('hostname not verified'))
     throw Error('Legacy or wrong-host metrics must be hidden '+JSON.stringify(v));

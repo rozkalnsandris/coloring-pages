@@ -1,13 +1,20 @@
 (() => {
-  // This page may render only Cloudflare HTTP Analytics returned by the fixed
-  // read-only /api/stats/traffic proxy. D1 engagement and campaign events are
-  // intentionally restricted to the separate Statistics dashboard.
+  // Cloudflare numbers on this page come only from the fixed read-only
+  // /api/stats/traffic proxy (fail-closed on hostname proof). Unique visitor
+  // numbers are separate: they come from our own server-side census at
+  // /api/uniques (Andris decision 2026-12-29) and are loaded independently,
+  // so a Cloudflare failure never hides or overwrites them.
   const els = {
     status: document.querySelector("[data-traffic-page-status]"),
     range: document.querySelector("[data-traffic-days]"),
     rangeLabel: document.querySelector("[data-traffic-range-label]"),
     refresh: document.querySelector("[data-traffic-refresh]"),
     unique: document.querySelector("[data-traffic-unique]"),
+    uniqueWeek: document.querySelector("[data-traffic-unique-week]"),
+    uniqueMonth: document.querySelector("[data-traffic-unique-month]"),
+    uniqueAvailability: document.querySelector("[data-traffic-unique-availability]"),
+    uniqueHistory: document.querySelector("[data-traffic-unique-history]"),
+    uniqueHistoryEmpty: document.querySelector("[data-traffic-unique-history-empty]"),
     visits: document.querySelector("[data-stats-visits]"),
     requests: document.querySelector("[data-traffic-requests]"),
     visitsAvailability: document.querySelector("[data-traffic-visits-availability]"),
@@ -39,7 +46,8 @@
   }
 
   function resetTraffic(status, note) {
-    els.unique.textContent = "N/A";
+    // Unique visitor cards are owned by loadUniques() and must not be
+    // overwritten here: Cloudflare state says nothing about the census.
     els.visits.textContent = "–";
     els.requests.textContent = "–";
     els.crawlers.textContent = "–";
@@ -59,18 +67,17 @@
       throw new Error("invalid Cloudflare traffic analytics response");
     }
     // A legacy Worker can return valid-looking zone or wrong-host metrics.
-    // Fail closed for ALL traffic numbers without the exact-host source marker.
+    // Fail closed for ALL Cloudflare traffic numbers without the exact-host
+    // source marker. The unique visitor census is a separate own source and
+    // is not affected by this gate.
     const hostProof = data.analytics_host === "ausmalwiese.de" && data.cloudflare_traffic_version === 1;
     if (!hostProof) {
       resetTraffic(
         "Cloudflare analytics hostname not verified.",
-        "The active Worker's Cloudflare analytics hostname is not independently verified. No traffic numbers are displayed."
+        "The active Worker's Cloudflare analytics hostname is not independently verified. No Cloudflare traffic numbers are displayed. Unique visitors are counted separately by our own server-side census."
       );
       return;
     }
-    // The zone-level uniq rollup cannot be claimed as hostname-specific.
-    // Retired D1/IP-HMAC fields must not be read, even on a legacy Worker.
-    els.unique.textContent = "N/A";
     els.visits.textContent = fmt.format(data.visits);
     const requestsAvailable = validCount(data.http_requests);
     els.requests.textContent = requestsAvailable ? fmt.format(data.http_requests) : "N/A";
@@ -88,7 +95,7 @@
     els.crawlerTable.replaceChildren(...validRows.map(renderCrawlerRow));
     els.crawlerEmpty.hidden = validRows.length !== 0;
     els.note.textContent =
-      "Unique visitors: N/A, because a hostname-scoped unique count has not been verified. " +
+      "Unique visitors come from our own server-side census (cards above), not from Cloudflare. " +
       "Cloudflare Website visits are not unique people; crawler request counts must not be subtracted from visits. " +
       (data.sampled ? "Provider sampling is active. " : "Provider data may be sampled. ") +
       (hostProof ? "Hostname: ausmalwiese.de (Worker-declared)."
@@ -97,11 +104,66 @@
     els.status.textContent = "Updated at " + clock + (data.sampled ? " · sampled analytics" : "");
   }
 
+  function renderUniqueHistoryRow(row) {
+    const tr = document.createElement("tr");
+    const day = document.createElement("td");
+    const count = document.createElement("td");
+    day.textContent = row.period_key;
+    count.className = "stats-number";
+    count.textContent = fmt.format(row.unique);
+    tr.append(day, count);
+    return tr;
+  }
+
+  function renderUniques(data) {
+    if (!data || typeof data !== "object"
+        || !validCount(data.today?.unique) || typeof data.today?.period_key !== "string"
+        || !validCount(data.week?.unique) || typeof data.week?.period_key !== "string"
+        || !validCount(data.month?.unique) || typeof data.month?.period_key !== "string"
+        || !Array.isArray(data.daily)) {
+      throw new Error("invalid unique visitor census response");
+    }
+    els.unique.textContent = fmt.format(data.today.unique);
+    if (els.uniqueWeek) els.uniqueWeek.textContent = fmt.format(data.week.unique);
+    if (els.uniqueMonth) els.uniqueMonth.textContent = fmt.format(data.month.unique);
+    if (els.uniqueAvailability) els.uniqueAvailability.textContent = "Returned · own server-side census";
+    if (els.uniqueHistory) {
+      const rows = data.daily.filter(row => row && typeof row.period_key === "string" && validCount(row.unique));
+      els.uniqueHistory.replaceChildren(...rows.map(renderUniqueHistoryRow));
+      if (els.uniqueHistoryEmpty) els.uniqueHistoryEmpty.hidden = rows.length !== 0;
+    }
+  }
+
+  function resetUniques() {
+    els.unique.textContent = "Unavailable";
+    if (els.uniqueWeek) els.uniqueWeek.textContent = "Unavailable";
+    if (els.uniqueMonth) els.uniqueMonth.textContent = "Unavailable";
+    if (els.uniqueAvailability) els.uniqueAvailability.textContent = "Unavailable";
+    if (els.uniqueHistory) els.uniqueHistory.replaceChildren();
+    if (els.uniqueHistoryEmpty) els.uniqueHistoryEmpty.hidden = false;
+  }
+
+  async function loadUniques() {
+    try {
+      if (typeof fetch !== "function") throw new Error("fetch unavailable");
+      const response = await fetch("/api/uniques", {
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Accept": "application/json" },
+      });
+      if (!response.ok) throw new Error("unique visitor census failed: " + response.status);
+      renderUniques(await response.json());
+    } catch (error) {
+      resetUniques();
+      console.error(error);
+    }
+  }
+
   async function load() {
     const token = ++requestNumber;
     const days = els.range.value === "30" ? 30 : 7;
     els.refresh.disabled = true;
-    resetTraffic("Loading Cloudflare analytics …", "Awaiting Cloudflare analytics for the selected period.");
+    resetTraffic("Loading Cloudflare analytics …", "Awaiting Cloudflare analytics for the selected period. Unique visitors load separately from our own server-side census.");
     els.visitsAvailability.textContent = "Loading";
     els.requestsAvailability.textContent = "Loading";
     try {
@@ -111,7 +173,7 @@
       if (token === requestNumber) {
         resetTraffic(
           "Cloudflare traffic analytics unavailable.",
-          "Cloudflare did not return a valid response for this period. No traffic counts are available."
+          "Cloudflare did not return a valid response for this period. No Cloudflare traffic counts are available. Unique visitors are counted separately by our own server-side census."
         );
         console.error(error);
       }
@@ -122,9 +184,11 @@
 
   els.range.addEventListener("change", load);
   els.refresh.addEventListener("click", load);
+  els.refresh.addEventListener("click", loadUniques);
+  loadUniques();
   if (typeof window.ColoringStats?.getTraffic === "function") load();
   else resetTraffic(
     "Cloudflare traffic analytics API unavailable.",
-    "A Cloudflare-only source is required; no fallback traffic counts are displayed."
+    "A Cloudflare-only source is required for visits and requests; no fallback Cloudflare counts are displayed. Unique visitors are counted separately by our own server-side census."
   );
 })();
