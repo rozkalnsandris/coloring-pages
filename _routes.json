@@ -4,7 +4,28 @@
     "/detail",
     "/en/detail",
     "/kita/herbst",
-    "/kita/winter"
+    "/kita/winter",
+    "/api/uniques",
+    "/*"
   ],
-  "exclude": []
+  "exclude": [
+    "/js/*",
+    "/css/*",
+    "/assets/*",
+    "/media/*",
+    "/api/stats/*",
+    "/favicon.ico",
+    "/robots.txt",
+    "/sitemap.xml",
+    "/catalog.json",
+    "/topics.json",
+    "/categories.json",
+    "/category-topics.json",
+    "/legacy-id-aliases.json",
+    "/google7e69cee667102729.html",
+    "/traffic",
+    "/traffic.html",
+    "/stats",
+    "/stats.html"
+  ]
 }

@@ -83,3 +83,25 @@ CREATE TABLE IF NOT EXISTS archived_like_totals (
   page_id TEXT PRIMARY KEY,
   like_count INTEGER NOT NULL DEFAULT 0 CHECK (like_count >= 0)
 );
+
+-- Server-side unique visitor census (Andris decision 2026-12-29).
+-- The raw IP is never stored; a visitor exists only as a period-scoped
+-- HMAC-SHA-256 hash. At period end the hashes are deleted (lazy rollover)
+-- and only the period total remains. The Pages Function also creates these
+-- tables itself via ensureSchema (functions/_unique-visitors.js).
+CREATE TABLE IF NOT EXISTS unique_visitor_hashes (
+  period_type TEXT NOT NULL,
+  period_key TEXT NOT NULL,
+  visitor_hash TEXT NOT NULL,
+  PRIMARY KEY (period_type, period_key, visitor_hash)
+);
+CREATE INDEX IF NOT EXISTS idx_unique_visitor_hashes_period
+  ON unique_visitor_hashes (period_type, period_key);
+
+CREATE TABLE IF NOT EXISTS unique_period_totals (
+  period_type TEXT NOT NULL,
+  period_key TEXT NOT NULL,
+  unique_count INTEGER NOT NULL DEFAULT 0 CHECK (unique_count >= 0),
+  closed_at TEXT,
+  PRIMARY KEY (period_type, period_key)
+);
