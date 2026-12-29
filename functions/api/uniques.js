@@ -10,6 +10,12 @@ function json(body, status = 200) {
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
+      // The zone cache rule caches responses despite origin no-store
+      // (observed live 2026-12-29: cf-cache-status HIT with a frozen
+      // generated_at). The Cloudflare-specific headers below instruct the
+      // edge itself not to store this response.
+      "cdn-cache-control": "no-store",
+      "cloudflare-cdn-cache-control": "no-store",
       "x-robots-tag": "noindex",
     },
   });
