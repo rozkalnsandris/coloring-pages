@@ -24,10 +24,18 @@ def read(rel: str) -> str:
 class UniqueVisitorRoutesTests(unittest.TestCase):
     def test_routes_include_census_function_and_endpoint(self):
         routes = json.loads(read("_routes.json"))
-        self.assertIn("/*", routes["include"])
-        self.assertIn("/api/uniques", routes["include"])
-        for kept in ("/detail", "/en/detail", "/kita/herbst", "/kita/winter"):
-            self.assertIn(kept, routes["include"])
+        # Wrangler rejects include rules overlapping a splat, so the census
+        # include list is exactly the splat; coverage is what matters.
+        self.assertEqual(["/*"], routes["include"])
+        def covered(path):
+            def matches(pattern):
+                return path.startswith(pattern[:-1]) if pattern.endswith("/*") else path == pattern
+            return any(matches(p) for p in routes["include"]) and not any(matches(p) for p in routes["exclude"])
+        for kept in ("/", "/detail", "/en/detail", "/kita/herbst", "/kita/winter", "/api/uniques"):
+            self.assertTrue(covered(kept), kept)
+        for excluded in ("/js/app.js", "/css/app.css", "/assets/x.webp", "/media/x.png",
+                         "/api/stats/traffic", "/traffic", "/traffic.html", "/stats.html", "/sitemap.xml"):
+            self.assertFalse(covered(excluded), excluded)
 
     def test_routes_exclude_assets_and_dashboards(self):
         routes = json.loads(read("_routes.json"))

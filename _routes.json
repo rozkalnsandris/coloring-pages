@@ -1,11 +1,6 @@
 {
   "version": 1,
   "include": [
-    "/detail",
-    "/en/detail",
-    "/kita/herbst",
-    "/kita/winter",
-    "/api/uniques",
     "/*"
   ],
   "exclude": [
