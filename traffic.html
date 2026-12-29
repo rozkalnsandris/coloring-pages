@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow,noarchive">
-  <meta name="description" content="Internal Ausmalwiese Cloudflare traffic analytics dashboard.">
+  <meta name="description" content="Internal Ausmalwiese traffic dashboard: own server-side unique visitor census plus Cloudflare traffic analytics.">
   <title>Traffic analytics – Ausmalwiese</title>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=c5d8c26a8a8349b2">
   <link rel="preload" href="assets/fonts/baloo2-latin-vf-26fb4610d4bc976d.woff2" as="font" type="font/woff2" crossorigin>
@@ -36,11 +36,11 @@
   <main id="main" tabindex="-1">
     <section class="stats-hero" aria-labelledby="traffic-title">
       <div class="container">
-        <span class="stats-eyebrow">Internal dashboard · Cloudflare only</span>
+        <span class="stats-eyebrow">Internal dashboard · Own census + Cloudflare</span>
         <div class="stats-hero-row">
           <div>
             <h1 id="traffic-title">Traffic intelligence</h1>
-            <p>Website traffic, crawler activity and acquisition readiness from Cloudflare analytics only.</p>
+            <p>Unique visitors from our own server-side census (today, this week, this month), plus website traffic and crawler activity from Cloudflare analytics.</p>
           </div>
           <button class="outline-link stats-refresh" type="button" data-traffic-refresh>Refresh <span aria-hidden="true">↻</span></button>
         </div>
@@ -60,7 +60,15 @@
       <div class="container stats-kpi-grid traffic-kpi-grid">
         <article class="stats-kpi">
           <span class="stats-kpi-icon" aria-hidden="true">👤</span>
-          <div><span class="stats-kpi-label">Unique visitors · not verified</span><strong data-traffic-unique>–</strong></div>
+          <div><span class="stats-kpi-label">Unique visitors · today · own census</span><strong data-traffic-unique>–</strong></div>
+        </article>
+        <article class="stats-kpi">
+          <span class="stats-kpi-icon" aria-hidden="true">👥</span>
+          <div><span class="stats-kpi-label">Unique visitors · this week · own census</span><strong data-traffic-unique-week>–</strong></div>
+        </article>
+        <article class="stats-kpi">
+          <span class="stats-kpi-icon" aria-hidden="true">🗓</span>
+          <div><span class="stats-kpi-label">Unique visitors · this month · own census</span><strong data-traffic-unique-month>–</strong></div>
         </article>
         <article class="stats-kpi">
           <span class="stats-kpi-icon" aria-hidden="true">↪</span>
@@ -77,7 +85,7 @@
       </div>
       <div class="container">
         <p class="stats-note" data-traffic-visits-note>
-          Unique visitors stay unavailable until a Cloudflare metric is verified as hostname-scoped and semantically equivalent to people. Visits are sessions/visit starts, not unique people.
+          Unique visitors come from our own server-side census (HMAC day/week/month, no cookies). Cloudflare visits are sessions/visit starts, not unique people.
         </p>
       </div>
     </section>
@@ -100,7 +108,7 @@
               <tbody>
                 <tr><td>Visits</td><td>HTTP Analytics · Worker-declared host</td><td data-traffic-visits-availability>Not loaded</td></tr>
                 <tr><td>HTTP requests</td><td>HTTP Analytics · Worker-declared host</td><td data-traffic-requests-availability>Not loaded</td></tr>
-                <tr><td>Unique people</td><td>Cloudflare provider metric</td><td>Not verified</td></tr>
+                <tr><td>Unique visitors</td><td>Own server-side census · Pages/D1</td><td data-traffic-unique-availability>Not loaded</td></tr>
                 <tr><td>Page views by coloring page</td><td>Cloudflare page/path analytics</td><td>Needs provider/route proof</td></tr>
               </tbody>
             </table>
@@ -129,6 +137,27 @@
             </table>
           </div>
           <p class="stats-note">Existing D1 campaign counters are deliberately not mixed into this Traffic dashboard. New channel numbers appear here only when Cloudflare can provide them with a defined host, path/referrer, time window and bot policy.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="stats-rankings" aria-label="Unique visitor history">
+      <div class="container">
+        <article class="stats-panel">
+          <div class="stats-panel-heading">
+            <div><span class="stats-panel-kicker">Own census</span><h2>Unique visitors per day</h2></div>
+            <span class="stats-panel-caption">Server-side · last 30 days</span>
+          </div>
+          <div class="stats-table-wrap">
+            <table class="stats-table">
+              <thead>
+                <tr><th scope="col">Day</th><th scope="col" class="stats-number">Unique visitors</th></tr>
+              </thead>
+              <tbody data-traffic-unique-history></tbody>
+            </table>
+          </div>
+          <p class="stats-empty" data-traffic-unique-history-empty hidden>No unique visitor history is available yet.</p>
+          <p class="stats-note">Counted on the server at page delivery: one HMAC hash per visitor and day, deleted at period end. No cookies, no device access, no cross-day recognition.</p>
         </article>
       </div>
     </section>
@@ -166,6 +195,6 @@
     }, { once: true });
   </script>
   <script src="js/stats.js?v=dcd4fe20abb5e8df" defer></script>
-  <script src="js/traffic-admin.js?v=cloudflare-only-368-v4" defer></script>
+  <script src="js/traffic-admin.js?v=cloudflare-only-368-v5" defer></script>
 </body>
 </html>
