@@ -75,6 +75,12 @@ class UniqueVisitorMiddlewareTests(unittest.TestCase):
         self.assertNotIn("sessionStorage", mod)
         self.assertNotIn("document.cookie", mod)
         api = read("functions/api/uniques.js")
+        # Zone cache rules can override origin no-store at the edge, so the
+        # endpoint must also send the Cloudflare-specific no-store headers
+        # and the dashboard must cache-bust its fetch (live incident
+        # 2026-12-29: frozen zero snapshot served with cf-cache-status HIT).
+        self.assertIn('"cdn-cache-control": "no-store"', api)
+        self.assertIn('"cloudflare-cdn-cache-control": "no-store"', api)
         self.assertIn("onRequestGet", api)
         self.assertIn("uniques_not_configured", api)
         self.assertIn("no-store", api)
@@ -97,7 +103,7 @@ class UniqueVisitorSurfaceTests(unittest.TestCase):
         self.assertIn("data-traffic-unique-history", html)
         js = read("js/traffic-admin.js")
         self.assertIn("loadUniques", js)
-        self.assertIn("/api/uniques", js)
+        self.assertIn("/api/uniques?ts=${Date.now()}", js)
 
     def test_schema_and_migration_define_census_tables(self):
         for rel in ("cloudflare/stats-schema.sql",
