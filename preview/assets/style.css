@@ -3478,23 +3478,48 @@ dialog .notice {
     align-items: center;
     gap: 4mm;
     background: #fff;
-    color: #252147;
+    color: var(--ink);
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
-  #printJob .brand {
-    font-size: 21pt;
-    text-decoration: none;
+  #printJob .printBrand {
+    display: flex;
+    align-items: center;
+    gap: 1.8mm;
+    white-space: nowrap;
+    font-family: Baloo, system-ui, sans-serif;
+    font-size: 16pt;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 1.07;
   }
   #printJob .brand-paw {
     transform: none;
     margin-right: 0;
   }
-  #printJob .paperFooter > span {
-    margin-left: auto;
+  #printJob .printBrandCopy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2mm;
+  }
+  #printJob .printBrandUrl {
     font:
-      800 13pt Nunito,
+      800 9pt Nunito,
       sans-serif;
+  }
+  #printJob .printPrompt {
+    margin-left: auto;
+    padding-left: 4mm;
+    border-left: 1px solid var(--line);
+    font:
+      700 9pt/1.2 Nunito,
+      sans-serif;
+    white-space: nowrap;
+  }
+  #printJob .printPromptAction {
+    display: block;
+    font-weight: 800;
+    color: var(--violet);
   }
   #printJob .paperFooter img {
     width: 20mm;

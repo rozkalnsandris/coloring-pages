@@ -13,7 +13,7 @@ import {
 } from '../assets/shared.mjs';
 import { weekKey } from '../assets/season.mjs';
 import { schedule } from '../assets/dates.mjs';
-import { fitA4InkBounds } from '../assets/print.mjs';
+import { fitA4InkBounds, printFooterCopy } from '../assets/print.mjs';
 import { routeDetail } from '../lib/route.ts';
 import { localPath } from '../lib/catalog.ts';
 import { allowedHost } from '../server.ts';
@@ -110,6 +110,35 @@ test('print geometry keeps all visible ink clear of the footer in both orientati
   }
   assert.equal(fitA4InkBounds(null, 2480, 3508), null);
   assert.equal(fitA4InkBounds({ left: 0, top: 0, right: 299, bottom: 419 }, 300, 420), null);
+});
+
+test('print footer mirrors the live brand prompt, fallback and counted QR assets', () => {
+  assert.deepEqual(printFooterCopy('de'), {
+    question: 'Noch mehr Ausmalbilder?',
+    scan: 'Einfach scannen!',
+    fallback: 'auf ausmalwiese.de',
+    url: 'ausmalwiese.de',
+    alt: 'QR-Code: https://ausmalwiese.de/q',
+  });
+  assert.deepEqual(printFooterCopy('en'), {
+    question: 'More coloring pages?',
+    scan: 'Scan here!',
+    fallback: 'at ausmalwiese.de/en/',
+    url: 'ausmalwiese.de',
+    alt: 'QR-Code: https://ausmalwiese.de/en/q',
+  });
+  for (const [preview, live] of [
+    ['qr-de.svg', 'ausmalwiese-qr-dots.svg'],
+    ['qr-en.svg', 'ausmalwiese-qr-dots-en.svg'],
+  ]) {
+    const previewBytes = readFileSync(new URL('../assets/' + preview, import.meta.url));
+    const liveBytes = readFileSync(new URL('../../assets/' + live, import.meta.url));
+    assert.ok(previewBytes.equals(liveBytes), preview + ' must stay byte-identical to ' + live);
+  }
+  const de = readFileSync(new URL('../assets/qr-de.svg', import.meta.url), 'utf8');
+  const en = readFileSync(new URL('../assets/qr-en.svg', import.meta.url), 'utf8');
+  assert.ok(de.includes('https://ausmalwiese.de/q'));
+  assert.ok(en.includes('https://ausmalwiese.de/en/q'));
 });
 
 test('preserves canonical IDs, rejects ambiguous requests and redirects retired aliases only', () => {
