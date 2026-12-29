@@ -6,13 +6,13 @@ The source in this directory has no release hook. It leaves the existing applica
 
 ## Run locally
 
-Use Node 24 and a read-only public content snapshot. No package installation is required. Run from the repository root. Replace the sample path with a directory containing a matched set of `catalog.json`, `categories.json`, `topics.json`, `category-topics.json` and their public `media/` derivatives. Only published paths are used. Keep the input and both generated outputs outside Git.
+Use Node 24 and a read-only public content snapshot. Node-side modules are TypeScript run directly by Node 24 type stripping (erasable syntax only, no bundler, no dependencies); browser modules in `assets/` stay plain `.mjs` with JSDoc types. `lib/route.ts` is embedded verbatim as the Pages worker, so it carries JSDoc types instead of annotations. No package installation is required. Run from the repository root. Replace the sample path with a directory containing a matched set of `catalog.json`, `categories.json`, `topics.json`, `category-topics.json` and their public `media/` derivatives. Only published paths are used. Keep the input and both generated outputs outside Git.
 
 ```sh
-node preview/tests/core.test.mjs
-node preview/build.mjs --content /path/to/public --out /tmp/aw-demo
-node preview/tests/verify-build.mjs /tmp/aw-demo /path/to/public
-node preview/server.mjs --root /tmp/aw-demo --content /path/to/public
+node preview/tests/core.test.ts
+node preview/build.ts --content /path/to/public --out /tmp/aw-demo
+node preview/tests/verify-build.ts /tmp/aw-demo /path/to/public
+node preview/server.ts --root /tmp/aw-demo --content /path/to/public
 ```
 
 Open [the German home](http://127.0.0.1:18765/) or [the English home](http://127.0.0.1:18765/en/). Each build needs a new output directory. The builder writes a sibling manifest, for example `/tmp/aw-demo.manifest.json`. Use `--at 2026-12-29T10:00:00Z` to reproduce time-dependent choices. The preview server accepts GET and HEAD only. Its default address is loopback. An explicitly chosen private IPv4 address restricts clients to the same /24 and checks the Host header. It never binds a wildcard.
@@ -31,8 +31,8 @@ Open [the German home](http://127.0.0.1:18765/) or [the English home](http://127
 Create a self-contained snapshot from the same authorized public input. This step only copies the allowlisted derivatives and writes files locally.
 
 ```sh
-node preview/build.mjs --content /path/to/public --out /tmp/aw-portable --with-media
-node preview/tests/verify-build.mjs /tmp/aw-portable
+node preview/build.ts --content /path/to/public --out /tmp/aw-portable --with-media
+node preview/tests/verify-build.ts /tmp/aw-portable
 wrangler pages dev /tmp/aw-portable --ip 127.0.0.1 --port 8788 --compatibility-date 2026-08-08
 ```
 

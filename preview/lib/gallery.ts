@@ -1,7 +1,8 @@
 import { INITIAL, STEP, card, detailPath, esc, ico, labels, translate } from '../assets/shared.mjs';
-import { categoryIcon, flight, line } from './art.mjs';
-import { json, modal, shell, urlFor } from './shell.mjs';
-import { ranking } from './catalog.mjs';
+import { categoryIcon, flight, line } from './art.ts';
+import { json, modal, shell, urlFor } from './shell.ts';
+import { ranking } from './catalog.ts';
+import type { Lang, View, ViewItem } from './catalog.ts';
 
 export const icons = {
   tiere: 'animals',
@@ -15,10 +16,10 @@ export const icons = {
   ausschneiden: 'craft',
   sport: 'sport',
 };
-export const heading = (title) => `<h2>${ico('spark', 28)}${esc(title)}</h2>`;
-export const cards = (lang, items, eager = false) =>
+export const heading = (title: string) => `<h2>${ico('spark', 28)}${esc(title)}</h2>`;
+export const cards = (lang: Lang, items: ViewItem[], eager: boolean = false) =>
   `<div class="cards">${items.map((x, i) => card(lang, x, eager ? i : 99)).join('')}</div>`;
-export const groupLink = (g) =>
+export const groupLink = (g: View['groups'][string]) =>
   `<a class="topicLink" href="${g.href}">${esc(g.label)}<span>${g.members.length}</span></a>`;
 
 function search(v, group) {
@@ -158,7 +159,7 @@ function weekly(v) {
   </div>`;
 }
 
-export function allTopics(v) {
+export function allTopics(v: View): string {
   const t = translate(v.lang);
   const title = t('Alle Themen', 'All topics');
   const description = t(
@@ -190,7 +191,7 @@ export function allTopics(v) {
   );
 }
 
-export function gallery(v, key = '', number = 1) {
+export function gallery(v: View, key: string = '', number: number = 1): string {
   const { lang } = v,
     t = translate(lang);
   const group = v.groups[key],

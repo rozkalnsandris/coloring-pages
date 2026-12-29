@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { monthName, schedule } from '../assets/dates.mjs';
 import { card, esc, ico, translate } from '../assets/shared.mjs';
-import { cards, heading } from './gallery.mjs';
-import { json, shell } from './shell.mjs';
+import { cards, heading } from './gallery.ts';
+import type { View } from './catalog.ts';
+import { json, shell } from './shell.ts';
 
 const back = (v) =>
   `<a class="path" href="${v.home}">${ico('back', 19)}${translate(v.lang)('Alle Ausmalbilder', 'All coloring pages')}</a>`;
@@ -14,7 +15,7 @@ for (const [, type, value] of calendarSource.matchAll(/data-calendar-(month|topi
   else months[cursor].push(value);
 }
 
-export function calendar(v) {
+export function calendar(v: View): string {
   const { lang } = v,
     t = translate(lang);
   const title = t('Malkalender', 'Coloring calendar');
@@ -90,7 +91,7 @@ const englishSteps = {
   ],
 };
 
-export function preschool(v) {
+export function preschool(v: View): string {
   const { lang } = v,
     t = translate(lang);
   const title = t('Ausmalbilder für die Kita', 'Preschool coloring pages');
@@ -127,7 +128,7 @@ export function preschool(v) {
   );
 }
 
-export function preschoolPack(v, pack) {
+export function preschoolPack(v: View, pack: View['packs'][number]): string {
   const { lang } = v,
     t = translate(lang);
   const list = v.take(pack.activityIds),

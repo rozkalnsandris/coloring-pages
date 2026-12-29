@@ -1,4 +1,5 @@
 // Same Berlin dates and seasonal rules as js/calendar.js. Shared by pre-rendering and the client.
+/** @param {Date} [instant] @returns {object} Berlin calendar day parts */
 export function berlinToday(instant = new Date()) {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Berlin',
@@ -101,6 +102,7 @@ const english = {
   '4. Advent': 'Fourth Sunday of Advent',
 };
 
+/** @param {string} lang @param {Date} [instant] @returns {object[]} */
 export function schedule(lang, instant = new Date()) {
   const { year, month, day } = berlinToday(instant);
   const today = utcMidnight(year, month, day);
@@ -125,6 +127,7 @@ export function schedule(lang, instant = new Date()) {
   return { year, month, next, moving };
 }
 
+/** @param {string} lang @param {number} n @returns {string} */
 export function monthName(lang, n) {
   return new Intl.DateTimeFormat(lang, { month: 'long', timeZone: 'UTC' }).format(Date.UTC(2020, n - 1, 1));
 }

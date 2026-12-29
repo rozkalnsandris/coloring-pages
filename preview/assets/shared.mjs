@@ -40,7 +40,9 @@ const icons = {
   spark:
     '<path d="M9 4q.8 7.5 7 9-6.2.9-7 8-.8-7-7-8 6.2-1.5 7-9Z" fill="#ffcd3c" stroke="#df8d15" stroke-width="1.3"/><path fill="#f3a12f" stroke="none" d="M18 0q1 5 5.5 6-4.5.6-5.5 6-1-5.4-5.5-6Q17 5 18 0M19 15q1 3.2 3.8 4-2.8.8-3.8 4-1-3.2-3.8-4 2.8-.8 3.8-4"/>',
 };
+/** @param {string} key @param {number} [size] @returns {string} inline SVG markup */
 export const ico = (key, size) => svg(icons[key], key, size);
+/** @param {string} s @returns {string} HTML-escaped text */
 export const esc = (s) =>
   String(s ?? '').replace(
     /[&<>"']/g,
@@ -51,9 +53,12 @@ export const LIMIT = 5;
 export const INITIAL = 12;
 export const STEP = 24;
 export const root = (lang) => (lang === 'en' ? '/en/' : '/');
+/** @param {'de'|'en'} lang @param {string} id @returns {string} */
 export const detailPath = (lang, id) => root(lang) + 'detail?id=' + encodeURIComponent(id);
+/** @param {'de'|'en'} lang @returns {(de: string, en: string) => string} */
 export const translate = (lang) => (de, en) => (lang === 'en' ? en : de);
 
+/** @param {'de'|'en'} lang @returns {object} UI label bundle for the language */
 export function labels(lang) {
   const t = translate(lang);
   return {
@@ -74,6 +79,7 @@ export function labels(lang) {
   };
 }
 
+/** @param {'de'|'en'} lang @param {{ id: string, title: string }} item @param {string} [kind] @returns {string} */
 export function saveButton(lang, item, kind = '') {
   const label = labels(lang).save(false);
   return `<button type="button" class="save ${kind}" data-save="${item.id}" data-title="${esc(item.title)}"
@@ -81,6 +87,7 @@ export function saveButton(lang, item, kind = '') {
     ${ico('bookmark', 21)}${kind === 'saveLong' ? `<span>${label}</span>` : ''}</button>`;
 }
 
+/** @param {'de'|'en'} lang @param {object} item @param {number} [index] @returns {string} gallery card HTML */
 export function card(lang, item, index = 99) {
   const { age, level, count } = labels(lang);
   const title = esc(item.title);
@@ -99,10 +106,12 @@ export function card(lang, item, index = 99) {
 }
 
 // A collection holds paper sheets, never a count of the activities they came from.
+/** @param {{ id: string, n: number }} item @returns {string[]} one key per physical sheet */
 export function sheetKeys(item) {
   return Array.from({ length: item.n }, (_, i) => item.id + '.' + i);
 }
 
+/** @param {string[]} selection @param {{ id: string, n: number }} item @returns {string[] | null} null when the change would exceed the sheet limit */
 export function changeSelection(selection, item) {
   const group = sheetKeys(item);
   const rest = selection.filter((k) => !group.includes(k));
@@ -110,6 +119,7 @@ export function changeSelection(selection, item) {
   return selection.length + group.length <= LIMIT ? selection.concat(group) : null;
 }
 
+/** @param {string[]} selection @param {number} index @param {number} step @returns {string[]} */
 export function move(selection, index, step) {
   const copy = [...selection];
   const to = index + step;
@@ -119,6 +129,7 @@ export function move(selection, index, step) {
   return copy;
 }
 
+/** @param {string} text @returns {string} search-normalized text (umlaut transliteration) */
 export function normalize(text) {
   return text
     .toLowerCase()
@@ -132,6 +143,7 @@ export function normalize(text) {
     .trim();
 }
 
+/** @param {object[]} items @param {{ group?: string, age?: string, level?: string, q?: string }} filters @returns {object[]} */
 export function queryItems(items, { group, age, level, q }) {
   const terms = normalize(q || '')
     .split(' ')
@@ -147,6 +159,7 @@ export function queryItems(items, { group, age, level, q }) {
 
 // Rebuild local paths from checked segments before assigning a URL property.
 // Never turn unrestricted text from a page payload into a navigation target.
+/** @param {string} value @param {string} role @param {string} [expectedId] @returns {string} */
 export function mediaPath(value, role, expectedId) {
   if (typeof value !== 'string' || value.length > 200) throw Error('Invalid media reference');
   const match =
@@ -163,6 +176,7 @@ export function mediaPath(value, role, expectedId) {
   return '/media/' + encodeURIComponent(match[1]) + '/' + encodeURIComponent(match[2]);
 }
 
+/** @param {string} value @returns {string} */
 export function topicPath(value) {
   if (value === '/' || value === '/en/') return value === '/' ? '/' : '/en/';
   const match = typeof value === 'string' && /^\/(en\/)?([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(value);

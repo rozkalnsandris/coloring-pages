@@ -8,7 +8,7 @@ import { stat, readFile, realpath } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { gzip } from 'node:zlib';
 import { parseArgs, promisify } from 'node:util';
-import { protection, routeDetail } from './lib/route.mjs';
+import { protection, routeDetail } from './lib/route.ts';
 
 const compress = promisify(gzip);
 const types = {
@@ -23,11 +23,11 @@ const types = {
   '.woff2': 'font/woff2',
 };
 
-export function allowedHost(host) {
+export function allowedHost(host: string): boolean {
   return isIPv4(host) && (host === '127.0.0.1' || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host));
 }
 
-export function preview({ root, content, host = '127.0.0.1', port = '18765' }) {
+export function preview({ root, content, host = '127.0.0.1', port = '18765' }: { root?: string; content?: string; host?: string; port?: string }): import('node:http').Server {
   if (!root || !allowedHost(host) || !/^\d+$/.test(port) || Number(port) < 1024 || Number(port) > 65535) {
     throw Error('A build root, a private IPv4 address and an unprivileged port are required');
   }

@@ -12,12 +12,12 @@ import {
 import { dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { readSnapshot, view, localPath } from './lib/catalog.mjs';
-import { protection } from './lib/route.mjs';
-import { missing, urlFor } from './lib/shell.mjs';
-import { allTopics, gallery } from './lib/gallery.mjs';
-import { detail } from './lib/detail.mjs';
-import { calendar, preschool, preschoolPack } from './lib/explore.mjs';
+import { readSnapshot, view, localPath } from './lib/catalog.ts';
+import { protection } from './lib/route.ts';
+import { missing, urlFor } from './lib/shell.ts';
+import { allTopics, gallery } from './lib/gallery.ts';
+import { detail } from './lib/detail.ts';
+import { calendar, preschool, preschoolPack } from './lib/explore.ts';
 import { INITIAL, STEP } from './assets/shared.mjs';
 
 const project = dirname(fileURLToPath(import.meta.url));
@@ -28,13 +28,13 @@ const options = {
   at: { type: 'string' },
 };
 
-function validSize(file) {
+function validSize(file: string): number {
   const stat = lstatSync(file);
   if (!stat.isFile() || !stat.size || stat.size > 25 * 1024 * 1024) throw Error('Invalid Pages asset ' + file);
   return stat.size;
 }
 
-export function build({ content, out, at, 'with-media': embedded = false }) {
+export function build({ content, out, at, 'with-media': embedded = false }: { content?: string; out?: string; at?: string; 'with-media'?: boolean }): Record<string, unknown> {
   if (!content || !out)
     throw Error('Use --content <public input folder> --out <new folder> [--with-media] [--at <ISO timestamp>]');
   const input = realpathSync(content);
@@ -117,7 +117,7 @@ export function build({ content, out, at, 'with-media': embedded = false }) {
   }
 
   const ids = data.items.map((x) => x.id);
-  const worker = readFileSync(join(project, 'lib/route.mjs'), 'utf8')
+  const worker = readFileSync(join(project, 'lib/route.ts'), 'utf8')
     .replace(/\/\*PUBLISHED_IDS\*\/\s*\[\]/, JSON.stringify(ids))
     .replace(/\/\*ACTIVE_ALIASES\*\/\s*\{\}/, JSON.stringify(data.aliases));
   if (
