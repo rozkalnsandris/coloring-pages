@@ -1,11 +1,16 @@
 import { detailPath, esc, ico, labels, LIMIT, move, translate } from './shared.mjs';
 
-/** @param {{ lang: string, data: Function, selection: Function, select: Function, open: Function, print: Function, notice: Function }} deps */
+/** @param {{ lang: 'de'|'en', data: Record<string, {title:string,thumb:string,pages:Array<{preview:string,print:string}>}>, selection: Function, select: Function, open: Function, print: Function, notice: Function }} deps */
 export function collection({ lang, data, selection, select, open, print, notice }) {
   const t = translate(lang),
     text = labels(lang);
   const dialog = document.querySelector('#basket');
   const body = dialog.querySelector('.dialogBody');
+  let lastRemoved;
+  const feedback = document.createElement('div');
+  feedback.className = 'sr';
+  feedback.setAttribute('role', 'status');
+  dialog.append(feedback);
 
   function row(key, index, all) {
     const [id, slot] = key.split('.');
@@ -40,12 +45,19 @@ export function collection({ lang, data, selection, select, open, print, notice 
     const n = available.length;
     body.innerHTML = `<p class="capacity">${n}${t(' von ', ' of ')}${LIMIT} ${t('Seiten', 'pages')}
       <span class="meter" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? 'full' : ''}"></i>`).join('')}</span></p>`;
+    if (lastRemoved) {
+      body.insertAdjacentHTML(
+        'beforeend',
+        `<div class="undoRow"><span>${t('Seite entfernt', 'Page removed')}</span>
+          <button type="button" class="plain" data-undo>${ico('undo', 18)}${t('Rückgängig', 'Undo')}</button></div>`,
+      );
+    }
     if (n) {
       body.insertAdjacentHTML(
         'beforeend',
         `<ol class="sheetList">${available.map(row).join('')}</ol>
-        <button class="primary" data-basket-print>${ico('print')}${t(text.count(n) + ' drucken', 'Print ' + text.count(n))}</button>
-        <button class="plain" data-close>${t('Weiter auswählen', 'Keep browsing')}</button>`,
+        <div class="basketFooter"><button class="primary" data-basket-print>${ico('print')}${t(text.count(n) + ' drucken', 'Print ' + text.count(n))}</button>
+        <button class="plain" data-close>${t('Weiter auswählen', 'Keep browsing')}</button></div>`,
       );
       const primary = body.querySelector('[data-basket-print]');
       primary.addEventListener('click', () => {
@@ -72,29 +84,45 @@ export function collection({ lang, data, selection, select, open, print, notice 
   }
 
   body.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest('[data-undo]') && lastRemoved) {
+      const { key, position } = lastRemoved;
+      const next = [...selection()];
+      if (next.length >= LIMIT || next.includes(key)) return;
+      next.splice(position, 0, key);
+      select(next);
+      lastRemoved = undefined;
+      paint();
+      body.querySelectorAll('.sheetRow')[position]?.querySelector('a')?.focus();
+      feedback.textContent = t('Seite wiederhergestellt', 'Page restored');
+      return;
+    }
     const button = event.target.closest('[data-shift]');
-    if (!button) return;
+    if (!(button instanceof HTMLButtonElement)) return;
     const index = Number(button.dataset.index),
       action = button.dataset.shift;
     const delta = action === 'up' ? -1 : 1;
+    if (action === 'remove') lastRemoved = { key: selection()[index], position: index };
     const next =
       action === 'remove' ? selection().filter((_, i) => i !== index) : move(selection(), index, delta);
     select(next);
     paint();
     const position = action === 'remove' ? Math.min(index, next.length - 1) : index + delta;
     const row = body.querySelectorAll('.sheetRow')[position];
-    (
+    const focusTarget =
       row?.querySelector('[data-shift="' + action + '"]:enabled') ||
       row?.querySelector('button:enabled') ||
-      body.querySelector('[data-close]')
-    ).focus();
-    notice(
+      body.querySelector('[data-undo]') ||
+      body.querySelector('[data-close]');
+    if (focusTarget instanceof HTMLButtonElement) focusTarget.focus();
+    feedback.textContent =
       action === 'remove'
-        ? t('Seite entfernt', 'Page removed')
-        : t('Neue Position ', 'New position ') + (position + 1),
-    );
+        ? t('Seite entfernt', 'Page removed') + ' · ' + text.count(next.length)
+        : t('Neue Position ', 'New position ') + (position + 1);
   });
   return () => {
+    lastRemoved = undefined;
+    feedback.textContent = '';
     paint();
     open(dialog);
   };

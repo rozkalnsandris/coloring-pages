@@ -48,7 +48,7 @@ export default {
     if (!['GET', 'HEAD'].includes(request.method)) {
       return new Response(null, { status: 405, headers: { ...protection, Allow: 'GET, HEAD' } });
     }
-    if (route.location)
+    if ('location' in route)
       return new Response(null, { status: route.status, headers: { ...protection, Location: route.location } });
     const file = await env.ASSETS.fetch(new Request(new URL(route.path, url), { method: request.method }));
     const headers = new Headers(file.headers);

@@ -1,12 +1,17 @@
 import { INITIAL, STEP, card, esc, ico, labels, queryItems, root, translate } from './shared.mjs';
 
-/** @param {{ lang: string, index: Function, refresh: Function, alertError: Function, updateLanguage: Function }} deps */
+/** @param {{ lang: 'de'|'en', index: Function, refresh: Function, alertError: Function, updateLanguage: Function }} deps */
 export function browse({ lang, index, refresh, alertError, updateLanguage }) {
-  const panel = document.querySelector('#gallery');
+  const panel = document.getElementById('gallery');
   const search = document.querySelector('.search');
-  const input = search.elements.q;
-  const options = document.querySelector('#options');
-  const heading = panel.querySelector('#results');
+  const input = search.querySelector('input');
+  const erase = search.querySelector('.erase');
+  const updateErase = () => {
+    erase.toggleAttribute('hidden', !input.value);
+  };
+  const top = document.querySelector('.home') ? document.body : search;
+  const options = /** @type {HTMLFormElement|null} */ (document.getElementById('options'));
+  const heading = document.getElementById('results');
   const original = heading.querySelector('span').textContent;
   // Catch a late back/forward navigation after the results have been rebuilt.
   const leaving = () => {
@@ -19,10 +24,10 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
   const button = panel.querySelector('.filterBtn');
   const grid = panel.querySelector('.cards');
   const tokens = panel.querySelector('.tokens');
-  const more = panel.querySelector('[data-more]');
-  const total = panel.querySelector('.load small');
+  const more = /** @type {HTMLAnchorElement} */ (panel.querySelector('[data-more]'));
+  const total = panel.querySelector('.load').querySelector('small');
   const nothing = panel.querySelector('.nothing');
-  const features = document.querySelector('#features');
+  const features = document.getElementById('features');
   const first = Number(panel.dataset.page) === 1;
   let revision = 0;
   let state = readState();
@@ -30,8 +35,8 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
   function readState() {
     const params = new URLSearchParams(location.search);
     const allowed = (name) =>
-      [...(options?.querySelectorAll('input[name="' + name + '"]') || [])].find(
-        (el) => el.value === params.get(name),
+      [...(options?.querySelectorAll('input') || [])].find(
+        (el) => el.name === name && el.value === params.get(name),
       )?.value || '';
     const n = Number(params.get('show'));
     return {
@@ -59,12 +64,13 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
 
   function showTokens() {
     const tags = {
-      q: state.q && '“' + state.q + '”',
       age: state.age && text.age(state.age),
       level: state.level && text.level(state.level),
     };
     const active = Object.entries(tags).filter(([, label]) => label);
-    tokens.hidden = active.length === 0;
+    tokens.toggleAttribute('hidden', active.length === 0);
+    const filtered = !!state.q || !!active.length;
+    panel.toggleAttribute('data-filtered', filtered);
     tokens.innerHTML =
       active
         .map(
@@ -72,14 +78,16 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
             `<button type="button" class="chip" data-clear="${key}" aria-label="${t('Entfernen', 'Remove')} · ${esc(label)}">${esc(label)}${ico('close', 17)}</button>`,
         )
         .join('') +
-      `<button type="button" class="plain" data-clear="all">${t('Alle löschen', 'Clear all')}</button>`;
+      (active.length > 1 || state.q
+        ? `<button type="button" class="plain" data-clear="all">${t('Alle löschen', 'Clear all')}</button>`
+        : '');
     const filters = Number(!!state.age) + Number(!!state.level);
     if (button) {
       button.classList.toggle('chosen', filters > 0);
       button.querySelector('span').textContent = filters ? '(' + filters + ')' : '';
     }
-    if (features) features.hidden = active.length > 0;
-    return active.length > 0;
+    if (features) features.hidden = filtered;
+    return filtered;
   }
 
   async function render(mode) {
@@ -100,19 +108,29 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
       if (oldCount) grid.insertAdjacentHTML('beforeend', next);
       else grid.innerHTML = next;
       if (mode !== 'typing') input.value = state.q;
+      updateErase();
       const label = text.results(matches.length);
       heading.querySelector('span').textContent = active ? label : original;
       panel.querySelector('#match-count').textContent = label;
-      nothing.hidden = !!matches.length;
+      nothing.toggleAttribute('hidden', !!matches.length);
+      const narrowed = !!(state.age || state.level);
+      nothing.querySelector('[data-action="clearFilters"]').toggleAttribute('hidden', !narrowed);
+      nothing.querySelector('[data-hint]').textContent = narrowed
+        ? t(
+            'Versuche es ohne Filter oder mit einem anderen Suchwort.',
+            'Try removing the filters or changing your search.',
+          )
+        : t('Versuche ein kurzes Wort wie „Katze“ oder „Dino“.', 'Try a short word like “cat” or “dino”.');
       const all = new URL(root(lang), location.origin);
       if (state.q) all.searchParams.set('q', state.q);
-      nothing.querySelector('[data-all]').hidden = !group;
-      nothing.querySelector('[data-all]').href = all.href;
+      const searchAll = nothing.querySelector('a');
+      searchAll.hidden = !group;
+      searchAll.href = all.href;
       more.hidden = matches.length <= state.show;
       total.hidden = !matches.length;
       total.textContent = Math.min(matches.length, state.show) + t(' von ', ' of ') + matches.length;
       const extended = new URL(location.href);
-      extended.searchParams.set('show', state.show + STEP);
+      extended.searchParams.set('show', String(state.show + STEP));
       more.href = extended.href;
       syncOptions();
       refresh();
@@ -121,9 +139,9 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
         const link = [...grid.querySelectorAll('.cardLink')].find(
           (a) => a.getAttribute('href') === history.state?.card,
         );
-        link?.focus({ preventScroll: true });
+        if (link instanceof HTMLAnchorElement) link.focus({ preventScroll: true });
         if (typeof y === 'number') scrollTo({ top: y, behavior: 'instant' });
-        else if (active) heading.scrollIntoView({ block: 'start' });
+        else if (active) top.scrollIntoView({ block: 'start' });
       } else if (mode === 'typing') {
         input.focus({ preventScroll: true });
       } else if (oldCount) {
@@ -131,7 +149,7 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
         grid.children[oldCount]?.scrollIntoView({ block: 'nearest' });
       } else {
         heading.focus({ preventScroll: true });
-        heading.scrollIntoView({ block: 'start' });
+        top.scrollIntoView({ block: 'start' });
       }
     } catch (error) {
       if (
@@ -165,27 +183,80 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
     event.preventDefault();
     apply({ q: input.value.trim() });
   });
+  erase.addEventListener('click', () => {
+    input.value = '';
+    updateErase();
+    input.focus({ preventScroll: true });
+    if (state.q) {
+      state = { ...state, q: '', show: INITIAL };
+      render('typing');
+    }
+  });
   input.addEventListener('input', () => {
+    updateErase();
     if (!input.value && state.q) {
       state = { ...state, q: '', show: INITIAL };
       render('typing');
     }
   });
   if (options) {
-    button.addEventListener('click', syncOptions);
+    const applyButton = /** @type {HTMLButtonElement} */ (options.querySelector('[type=submit]'));
+    const note = options.querySelector('.filterNote');
+    const pending = () => ({ ...Object.fromEntries(new FormData(options)), q: input.value.trim() });
+    let countRequest = 0;
+    async function countMatches() {
+      const current = ++countRequest;
+      const values = pending();
+      const fallback = t('Bilder anzeigen', 'Show pictures');
+      applyButton.textContent = fallback;
+      applyButton.disabled = false;
+      note.setAttribute('hidden', '');
+      try {
+        const data = await index();
+        if (current !== countRequest || !options.closest('dialog').open) return;
+        const n = queryItems(data, { group, ...values }).length;
+        if (n) {
+          applyButton.textContent = t(
+            n === 1 ? '1 Bild anzeigen' : n + ' Bilder anzeigen',
+            n === 1 ? 'Show 1 picture' : 'Show ' + n + ' pictures',
+          );
+        } else {
+          note.textContent = t(
+            'Kein Treffer. Ändere einen Filter oder den Suchbegriff.',
+            'No matches. Change a filter or the search term.',
+          );
+          note.removeAttribute('hidden');
+          applyButton.textContent = text.results(0);
+          applyButton.disabled = true;
+        }
+      } catch {
+        // Submitting the form can retry the index request.
+        if (current === countRequest) applyButton.textContent = fallback;
+      }
+    }
+    button.addEventListener('click', () => {
+      syncOptions();
+      queueMicrotask(countMatches);
+    });
+    options.addEventListener('change', countMatches);
     options.addEventListener('submit', (event) => {
       event.preventDefault();
+      if (applyButton.disabled) return;
       options.closest('dialog').close();
-      apply(Object.fromEntries(new FormData(options)));
+      apply(pending());
     });
     options.querySelector('[data-action="resetFilters"]').addEventListener('click', () => {
       options.closest('dialog').close();
-      apply({ age: '', level: '' });
+      apply({ age: '', level: '', q: input.value.trim() });
     });
   }
   tokens.addEventListener('click', (event) => {
-    const key = event.target.closest('[data-clear]')?.dataset.clear;
+    if (!(event.target instanceof Element)) return;
+    const key = event.target.closest('button')?.dataset.clear;
     if (key) apply(key === 'all' ? { q: '', age: '', level: '' } : { [key]: '' });
+  });
+  nothing.querySelector('[data-action="clearFilters"]').addEventListener('click', () => {
+    apply({ age: '', level: '' });
   });
   nothing.querySelector('[data-action="edit"]').addEventListener('click', () => {
     input.focus();
@@ -199,8 +270,9 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
     render('more');
   });
   grid.addEventListener('click', (event) => {
-    if (event.target.closest('.cardLink')) leaving();
+    if (event.target instanceof Element && event.target.closest('.cardLink')) leaving();
   });
   input.value = state.q;
+  updateErase();
   if (first && (state.q || state.age || state.level || state.show > INITIAL)) render('restore');
 }

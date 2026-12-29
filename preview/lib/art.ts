@@ -10,6 +10,11 @@ const svg = (body, name, size = 22) =>
   body +
   '</svg>';
 const art = {
+  leaf: '<path fill="#ace9a5" stroke="#226b52" d="M4 13C5 6 13 6 21 3c0 11-2 17-11 17-4 0-7-3-6-7Z"/><path stroke="#226b52" d="M3 22 16 9M9 16v-5m1 4h6"/>',
+  letters:
+    '<rect x="3" y="3" width="18" height="18" rx="4" fill="#b9ddff" stroke="#295498"/><path d="m8 17 4-10 4 10m-7-3h6" stroke="#244370" stroke-width="2"/>',
+  season:
+    '<g stroke="#ad5b13"><circle cx="12" cy="12" r="6" fill="#ffce53"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4" stroke-width="1.8"/></g>',
   animals:
     '<g fill="#ff9867" stroke="#a54920"><ellipse rx="2.55" ry="3.2" cx="4.3" cy="11" transform="rotate(-20 4 11)"/><ellipse rx="2.55" ry="3.35" cx="9.5" cy="5.6" transform="rotate(-10 9 6)"/><ellipse rx="2.55" ry="3.35" cx="16.3" cy="6.1" transform="rotate(15 16 6)"/><ellipse rx="2.35" ry="3" cx="20" cy="12" transform="rotate(20 20 12)"/><path d="M7.8 14.4c3-5.7 6.7-4.8 8.7.7 4.8 5.8.5 7.5-3.2 5.5-2.9-1.5-4 .7-6.3.4-3.9-.5-2.1-4.8.8-6.6Z"/></g>',
   dino: '<path fill="#ffb452" stroke="#9e5533" d="M9.8 6 7 4 6 8 3 7l1 5-3 1 2.2 4"/><path stroke="#206e54" fill="#7bda93" d="M3 21c1.6-4.1.8-9 4-13.6 4-6.5 14-4.7 14.8 1.7.6 5-4 6.4-9.2 5.3L12 21H3Z"/><circle cx="13.8" cy="8" r="1.35" stroke="none" fill="#213c35"/><path stroke="#215642" d="M16 11.4q2 1.5 5 .4"/><circle cx="7" cy="16" r="1.5" fill="#2b9f72" stroke="none"/>',

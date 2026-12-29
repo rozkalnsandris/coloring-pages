@@ -135,7 +135,7 @@ export function preschoolPack(v: View, pack: View['packs'][number]): string {
     key = 'kita/' + pack.slug;
   const title = v.groups[pack.slug].label + t(' · 5 Kita-Aktivitäten', ' · 5 preschool activities');
   const description = t(pack.description, 'Color, count, match shapes, trace letters and make a craft.');
-  const steps = t(pack.instructions, englishSteps[pack.slug]);
+  const steps = lang === 'de' ? pack.instructions : englishSteps[pack.slug];
   if (steps.length !== list.length) throw Error('Missing preschool instructions');
   return shell(
     v,

@@ -123,29 +123,41 @@ export async function printSheets(pages, lang) {
       const code = await qr;
       job.append(sheet(image, lang, code?.cloneNode()));
     }
+    // Each sheet can have a small footer code. Its loss must not abort the artwork.
     await Promise.all(
-      [...job.querySelectorAll('.paperFooter img')].map((code) => code.decode().catch(() => code.remove())),
+      [...job.querySelectorAll('.paperFooter')].map((footer) => {
+        const code = footer.querySelector('img');
+        return code?.decode().catch(() => code.remove());
+      }),
     );
     await document.fonts.ready;
   };
   await Promise.race([
     ready(),
-    new Promise((_, reject) => timeout.addEventListener('abort', () => reject(timeout.reason), { once: true })),
+    new Promise((_, reject) =>
+      timeout.addEventListener('abort', () => reject(timeout.reason), { once: true }),
+    ),
   ]);
-  const dialog = document.querySelector('dialog[open]');
+  const dialog = [...document.querySelectorAll('dialog')].find((item) => item.open);
   dialog?.close();
   document.body.append(job);
   let timer;
+  const afterPrint = () => finish();
   function finish(restore = true) {
-    window.removeEventListener('afterprint', finish);
+    window.removeEventListener('afterprint', afterPrint);
     clearTimeout(timer);
     job.remove();
     finishPrevious = undefined;
-    if (restore && dialog && document.visibilityState === 'visible' && !document.querySelector('dialog[open]'))
+    if (
+      restore &&
+      dialog &&
+      document.visibilityState === 'visible' &&
+      !document.querySelector('dialog[open]')
+    )
       dialog.showModal();
   }
   finishPrevious = finish;
-  window.addEventListener('afterprint', finish, { once: true });
+  window.addEventListener('afterprint', afterPrint, { once: true });
   // Some mobile browsers return from print() before the native sheet closes.
   timer = setTimeout(() => finish(false), 120000);
   try {

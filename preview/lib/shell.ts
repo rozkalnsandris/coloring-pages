@@ -8,6 +8,7 @@ export const font = 'baloo2-latin-vf-26fb4610d4bc976d.woff2';
 export const json = (data: unknown): string => JSON.stringify(data).replace(/</g, '\\u003c');
 
 export interface PageRef {
+  kind?: 'detail' | 'home' | 'inside';
   key?: string;
   number?: number;
   item?: ViewItem;
@@ -33,7 +34,7 @@ function metadata(v, page) {
   const canonical = origin + urlFor(lang, page);
   const image = page.item || page.cover || v.items[0];
   const preview = origin + image.pages[0].preview;
-  const schema = {
+  const schema: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': page.item ? 'WebPage' : 'CollectionPage',
     url: canonical,
@@ -78,10 +79,10 @@ function navigation(v, page) {
   const basket = t('Sammlung', 'Collection');
   const menu = t('Menü', 'Menu');
   const languages = t('Sprache', 'Language');
-  const choose = ['de', 'en']
+  const choose = (['de', 'en'] as const)
     .map(
       (l) => `<a class="langlink" data-lang="${l}" href="${page.error ? root(l) : urlFor(l, page)}"
-    hreflang="${l}" lang="${l}" ${lang === l ? 'aria-current="true"' : ''}>${l === 'de' ? 'Deutsch' : 'English'}</a>`,
+    hreflang="${l}" lang="${l}" ${lang === l ? 'aria-current="true"' : ''}>${l === 'de' ? 'Deutsch' : 'English'}${lang === l ? ico('tick', 19) : ''}</a>`,
     )
     .join('');
   const surprise = `<button type="button" class="textbtn surprise" data-action="random">${ico('dice', 20)}${t('Überrasch mich', 'Surprise me')}</button>`;
@@ -102,26 +103,38 @@ function navigation(v, page) {
         ${tab('kalender', calendar)}${tab('kita', kita)}
       </nav>
       <div class="quick">
-        <button class="language" popovertarget="languages" aria-haspopup="true" aria-label="${t('DE – Sprache ändern', 'EN – Change language')}">${ico('globe', 19)}${lang.toUpperCase()}${ico('down', 15)}</button>
+        <button class="language" popovertarget="languages" aria-haspopup="dialog" aria-label="${t('DE – Sprache ändern', 'EN – Change language')}">${ico('globe', 19)}${lang.toUpperCase()}${ico('down', 15)}</button>
+        ${languagePopover(lang, languages, choose)}
         <button class="collection" data-action="basket" aria-haspopup="dialog" aria-label="${basket}">
-          ${ico('bookmark')}<span class="saveLabel">${basket}</span><span class="count">0</span>
+          ${ico('bookmark')}<span class="saveLabel">${basket}</span> <span class="count">0</span>
         </button>
         <button aria-haspopup="dialog" class="menu" aria-label="${menu}" data-open="navigation">${ico('menu', 24)}</button>
       </div>
     </div></header>`;
+  const mobileDestinations = [
+    ['', gallery, 'image'],
+    ['themen', topics, 'grid'],
+    ['kalender', calendar, 'calendar'],
+    ['kita', kita, 'book'],
+  ]
+    .map(
+      ([key, label, icon]) =>
+        `<a href="${path(key)}" ${current === key ? 'aria-current="location"' : ''}>
+      ${ico(icon, 20)}${label}${ico('next', 16)}</a>`,
+    )
+    .join('');
   const dialogs =
     modal(
       lang,
       'navigation',
       menu,
       `<nav class="menuList">
-    <a href="${home}">${gallery}</a>${destinations}
-    <a href="${home}#weekly">${t('Bild der Woche', 'Picture of the week')}</a>
-    <a href="${home}#popular">${t('Beliebte Bilder', 'Popular pictures')}</a>${surprise}
+    ${mobileDestinations}
+    <a href="${home}#weekly">${ico('spark', 20)}${t('Bild der Woche', 'Picture of the week')}</a>
+    <a href="${home}#popular">${ico('star', 20)}${t('Beliebte Bilder', 'Popular pictures')}</a>${surprise}
     <button data-action="basket">${ico('bookmark')}${basket}</button>
     </nav>`,
     ) +
-    languagePopover(lang, languages, choose) +
     modal(lang, 'basket', basket, '') +
     modal(lang, 'aux', '', '');
   const legal = (key, title) =>
@@ -141,7 +154,7 @@ export function languagePopover(lang: Lang, label: string, choose: string): stri
   return `<div id="languages" popover class="popMenu" role="dialog" aria-labelledby="languages-title">
     <div class="modalHead"><h2 id="languages-title">${esc(label)}</h2>
       <button popovertarget="languages" popovertargetaction="hide" aria-label="${translate(lang)('Schließen', 'Close')}">${ico('close')}</button>
-    </div><div class="dialogBody"><nav class="menuList">${choose}</nav></div>
+    </div><div class="dialogBody"><div class="menuList">${choose}</div></div>
   </div>`;
 }
 
@@ -157,11 +170,13 @@ export function shell(v: View, page: PageRef, content: string): string {
   const { lang } = v;
   const { header, footer, dialogs } = navigation(v, page);
   const t = translate(lang);
+  // Opt in before the external stylesheet arrives, including on fast same-origin navigations.
   return `<!doctype html>
 <html lang="${lang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style media="(prefers-reduced-motion: no-preference)">@view-transition{navigation:auto}</style>
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="same-origin">
   <meta name="theme-color" content="#ffffff">

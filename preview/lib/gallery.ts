@@ -6,6 +6,10 @@ import type { Lang, View, ViewItem } from './catalog.ts';
 
 export const icons = {
   tiere: 'animals',
+  alphabet: 'letters',
+  figuren: 'dragon',
+  jahreszeiten: 'season',
+  natur: 'leaf',
   dinosaurier: 'dino',
   einhoerner: 'unicorn',
   fahrzeuge: 'car',
@@ -22,7 +26,7 @@ export const cards = (lang: Lang, items: ViewItem[], eager: boolean = false) =>
 export const groupLink = (g: View['groups'][string]) =>
   `<a class="topicLink" href="${g.href}">${esc(g.label)}<span>${g.members.length}</span></a>`;
 
-function search(v, group) {
+function search(v: View, group?: View['groups'][string]) {
   const t = translate(v.lang);
   const placeholder = group
     ? t('Suche in Auswahl …', 'Search here …')
@@ -30,25 +34,43 @@ function search(v, group) {
   return `<form class="search" role="search" action="${group?.href || v.home}">
     ${ico('search', 23)}<input type="search" inputmode="search" enterkeyhint="search" name="q" maxlength="80"
     autocomplete="off" placeholder="${placeholder}" aria-label="${group ? placeholder : t('Ausmalbilder suchen', 'Find coloring pages')}">
-    <button class="primary">${t('Suchen', 'Search')}</button>
+    <button type="button" class="erase" aria-label="${t('Suche löschen', 'Clear search')}" hidden>${ico('close', 18)}</button>
+    <button class="primary" type="submit">${t('Suchen', 'Search')}</button>
   </form>`;
 }
 
-function hero(v) {
+function topicPicker(v: View): string {
   const t = translate(v.lang);
-  const keys = ['', 'tiere', 'dinosaurier', 'einhoerner', 'fahrzeuge', 'winter', 'lernen'];
+  const links = v.categories.map(
+    (g) =>
+      `<a href="${g.href}">${categoryIcon(icons[g.id], 24)}
+      <span>${esc(g.label)}</span><small>${g.members.length}</small>${ico('next', 16)}</a>`,
+  );
+  const total = v.topics.filter((group) => group.members.length).length;
+  return modal(
+    v.lang,
+    'topicPicker',
+    t('Thema wählen', 'Choose a topic'),
+    `<nav class="pickerRows" aria-label="${t('Kategorien', 'Categories')}">${links.join('')}</nav>
+    <a class="secondary" href="${v.path('themen')}">${ico('grid', 19)}
+      ${t('Alle ' + total + ' Themen', 'All ' + total + ' topics')}${ico('right', 17)}</a>`,
+  );
+}
+
+function hero(v: View) {
+  const t = translate(v.lang);
+  const keys = ['tiere', 'dinosaurier', 'einhoerner', 'fahrzeuge', 'winter', 'lernen'];
   const pills = keys
-    .filter((key) => !key || v.groups[key].members.length)
+    .filter((key) => v.groups[key]?.members.length)
     .map((key) => {
       const g = v.groups[key];
-      const label = key === 'dinosaurier' ? t('Dinos', 'Dinosaurs') : g?.label || t('Alle', 'All');
-      return `<a class="chip ${key ? icons[key] : 'all active'}" href="${g?.href || v.home}"
-      ${key ? '' : 'aria-current="page"'}>${categoryIcon(icons[key] || 'all', key ? 23 : 18)}${esc(label)}</a>`;
+      const label = key === 'dinosaurier' ? t('Dinos', 'Dinos') : g.label;
+      return `<a class="chip ${icons[key]}" href="${g.href}">${categoryIcon(icons[key], 23)}${esc(label)}</a>`;
     })
     .join('');
   return `<section class="hero">
     <div class="hero-copy"><h1>${t('Kostenlose', 'Free')}<br><span>${t('Ausmalbilder', 'Coloring Pages')}${line}</span></h1>
-      <p>${t('Vorschau öffnen, auf A4 drucken und losmalen.', 'Preview, print on A4 and start coloring.')}</p>
+      <p>${t('Bild wählen, auf A4 drucken und losmalen.', 'Pick a picture, print on A4 and start coloring.')}</p>
     </div>
     ${flight}<img class="fox" src="/assets/fox-640.webp" width="960" height="640" alt="" fetchpriority="high"
       srcset="/assets/fox-320.webp 320w, /assets/fox-640.webp 640w, /assets/fox-960.webp 960w"
@@ -57,10 +79,10 @@ function hero(v) {
   </section>
   <nav class="topics" aria-label="${t('Themen entdecken', 'Browse topics')}">
     <div class="rowChips">${pills}</div>
-    <a class="chip more" href="${v.path('themen')}" aria-label="${t('Mehr Themen', 'More topics')}">
-      ${ico('dots', 18)}<span>${t('Mehr', 'More')}</span>
+    <a class="chip more" data-topics href="${v.path('themen')}" aria-label="${t('Mehr Themen', 'More topics')}">
+      <span>${t('Mehr', 'More')}</span>${ico('down', 16)}
     </a>
-  </nav>`;
+  </nav>${topicPicker(v)}`;
 }
 
 function groupHeader(v, group, number) {
@@ -111,13 +133,14 @@ function filters(v, list) {
     'filters',
     t('Filter', 'Filters'),
     `<form id="options">
-    ${opts}<button class="primary" type="submit">${t('Bilder anzeigen', 'Show pictures')}</button>
+    ${opts}<p class="filterNote" hidden></p>
+    <button class="primary" type="submit" aria-live="polite" aria-atomic="true">${t('Bilder anzeigen', 'Show pictures')}</button>
     <button type="button" class="plain" data-action="resetFilters">${t('Filter zurücksetzen', 'Reset filters')}</button>
   </form>`,
   );
 }
 
-function weekly(v) {
+function weekly(v: View) {
   const t = translate(v.lang);
   const choices = Object.fromEntries(
     Object.entries(v.weeks).map(([week, id]) => {
@@ -213,7 +236,9 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
         'Entdecke kostenlose Malvorlagen zum Thema ' +
           group.label +
           '. Öffne die Vorschau, drucke auf A4 oder speichere eine PNG-Datei.',
-        'Explore free coloring pages in ' + group.label + '. Preview a picture, print it on A4 or save a PNG.',
+        'Explore free coloring pages in ' +
+          group.label +
+          '. Preview a picture, print it on A4 or save a PNG.',
       )
     : t(
         'Entdecke Dinos, Einhörner, Tiere und Fahrzeuge. Kostenlose Ausmalbilder auf A4 drucken oder als PNG speichern. Ohne Anmeldung.',
@@ -247,9 +272,10 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
       </div>
       <div class="tokens" hidden></div><div class="sr" id="match-count" role="status"></div>
       ${cards(lang, part, true)}
-      <div class="nothing" hidden><h3>${t('Kein passendes Bild gefunden', 'No matching pictures')}</h3>
-        <p>${t('Ändere deine Suche oder entferne einen Filter.', 'Try another search or remove a filter.')}</p>
+      <div class="nothing" hidden>${ico('search', 29)}<h3>${t('Kein passendes Bild gefunden', 'No matching pictures')}</h3>
+        <p data-hint>${t('Ändere deine Suche oder entferne einen Filter.', 'Try another search or remove a filter.')}</p>
         <button data-action="edit" class="primary">${ico('search', 18)}${t('Suche ändern', 'Edit search')}</button>
+        <button data-action="clearFilters" class="secondary" hidden>${t('Filter zurücksetzen', 'Reset filters')}</button>
         <a href="${v.home}" class="secondary" data-all>${t('Alle Bilder durchsuchen', 'Search all pictures')}</a>
       </div>
       <div class="load">

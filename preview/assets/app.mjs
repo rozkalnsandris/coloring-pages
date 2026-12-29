@@ -7,12 +7,13 @@ import {
   LIMIT,
   mediaPath,
   sheetKeys,
+  swipePage,
   translate,
 } from './shared.mjs';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => document.querySelectorAll(selector);
-const lang = document.documentElement.lang;
+const lang = document.documentElement.lang === 'en' ? 'en' : 'de';
 const t = translate(lang),
   text = labels(lang);
 const selectionKey = 'ausmalwiese.preview.sheets.v1';
@@ -62,9 +63,11 @@ function read() {
 function select(keys) {
   if (keys.length > LIMIT) throw Error('Collection too large');
   selected = keys;
+  refresh();
   try {
     if (keys.length) sessionStorage.setItem(selectionKey, JSON.stringify(keys));
     else sessionStorage.removeItem(selectionKey);
+    return true;
   } catch {
     notice(
       t(
@@ -72,14 +75,14 @@ function select(keys) {
         'Storage is blocked. Your selection will last only on this page.',
       ),
     );
+    return false;
   }
-  refresh();
 }
 
 function refresh() {
   $('.count').textContent = selected.length;
   $('.collection').classList.toggle('hasItems', selected.length > 0);
-  $('.collection').setAttribute('aria-label', collectionLabel + ' · ' + text.count(selected.length));
+  $('.collection').setAttribute('aria-label', collectionLabel + ' ' + text.count(selected.length));
   for (const button of $$('[data-save]')) {
     const on = selected.some((k) => k.startsWith(button.dataset.save + '.'));
     button.classList.toggle('selected', on);
@@ -100,6 +103,7 @@ function refresh() {
 }
 
 function open(dialog) {
+  dismissNotice();
   const prior = $('dialog[open]');
   if (prior === dialog) return;
   prior?.close();
@@ -114,15 +118,52 @@ function extra(title, html, style = '') {
   open(aux);
 }
 
-function notice(message) {
+function dismissNotice() {
   clearTimeout(noticeTimer);
   const target = $('.notice');
-  ($('dialog[open]') || document.body).append(target);
-  target.textContent = message;
-  noticeTimer = setTimeout(() => {
-    target.textContent = '';
-  }, 3000);
+  target?.replaceChildren();
+  target?.classList.remove('receipt');
 }
+
+function notice(message, trigger, receipt = false) {
+  dismissNotice();
+  const target = $('.notice');
+  // Keep the print, page and download buttons clear, even on a short phone.
+  const pad = trigger?.classList.contains('onlymobile') && $('.paperPad');
+  ($('dialog[open]') || pad || document.body).append(target);
+  target.textContent = message;
+  if (receipt) {
+    target.classList.add('receipt');
+    const link = document.createElement('button');
+    link.type = 'button';
+    link.addEventListener('click', () => {
+      // The confirmation is temporary. Return to the original bookmark after closing the dialog.
+      trigger.focus({ preventScroll: true });
+      showBasket().catch(alertError);
+    });
+    link.textContent = t('Öffnen', 'Open');
+    link.setAttribute('aria-label', t('Sammlung öffnen', 'Open collection'));
+    target.append(link);
+    link.addEventListener('focus', () => clearTimeout(noticeTimer));
+    link.addEventListener('blur', () => {
+      noticeTimer = setTimeout(dismissNotice, 500);
+    });
+  }
+  noticeTimer = setTimeout(dismissNotice, receipt ? 4800 : 3000);
+}
+
+// A confirmation must never cover the next control a reader focuses.
+document.addEventListener('focusin', (event) => {
+  if (event.target instanceof Element && !event.target.closest('.notice') && $('.notice.receipt'))
+    dismissNotice();
+});
+window.addEventListener(
+  'scroll',
+  () => {
+    if ($('.notice.receipt') && !document.activeElement?.closest('.notice')) dismissNotice();
+  },
+  { passive: true },
+);
 
 function alertError() {
   notice(
@@ -147,13 +188,15 @@ function save(button) {
     return;
   }
   const added = next.length > selected.length;
-  select(next);
+  if (!select(next)) return;
   notice(
-    (added ? t('Gesammelt', 'Saved') : t('Entfernt', 'Removed')) +
+    (added ? t('Sammlung', 'Collection') : t('Entfernt', 'Removed')) +
       ' · ' +
       next.length +
       t(' von ', ' of ') +
       text.count(LIMIT),
+    button,
+    added,
   );
 }
 
@@ -226,6 +269,46 @@ function setPage(i) {
   if (pages.length > 1) $('.downloadBtn span').textContent = 'PNG · ' + text.page(i + 1);
   for (const button of $$('.pageTab'))
     button.setAttribute('aria-pressed', String(Number(button.dataset.pageIndex) === i));
+}
+
+function selectPage(i) {
+  if (!pages[i]) return;
+  setPage(i);
+  history.replaceState(history.state, '', '#p' + (i + 1));
+  updateLanguage();
+  const status = $('[data-page-status]');
+  if (status) status.textContent = text.page(i + 1) + t(' von ', ' of ') + pages.length;
+}
+
+function enablePageSwipes(surface) {
+  let start,
+    dragged = false;
+  surface.addEventListener('pointerdown', (event) => {
+    dragged = false;
+    start = null;
+    if (!event.isPrimary || event.pointerType === 'mouse') return;
+    start = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  });
+  surface.addEventListener('pointercancel', () => {
+    start = null;
+  });
+  surface.addEventListener('pointerup', (event) => {
+    if (event.pointerId !== start?.id) return;
+    const dx = event.clientX - start.x,
+      dy = event.clientY - start.y;
+    start = null;
+    dragged = Math.hypot(dx, dy) > 12;
+    const current = Number($('.pageTab[aria-pressed="true"]').dataset.pageIndex);
+    const next = swipePage(current, pages.length, dx, dy);
+    if (next !== current) selectPage(next);
+  });
+  surface.addEventListener('click', (event) => {
+    if (dragged && event.detail > 0) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    dragged = false;
+  });
 }
 
 function zoom() {
@@ -301,6 +384,37 @@ async function random() {
   if (items.length) location.assign(detailPath(lang, items[Math.floor(Math.random() * items.length)].id));
 }
 
+// The link still reaches the static topic directory without JavaScript.
+const picker = $('#topicPicker');
+const topics = $('[data-topics]');
+if (topics && picker?.showModal) {
+  topics.setAttribute('aria-haspopup', 'dialog');
+  topics.setAttribute('aria-controls', picker.id);
+  topics.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
+    event.preventDefault();
+    open(picker);
+  });
+}
+
+const language = $('.language');
+const choices = $('#languages');
+if (choices?.showPopover) {
+  choices.addEventListener('toggle', (event) => {
+    if (event.newState === 'open') {
+      choices.querySelector('[aria-current]')?.focus({ preventScroll: true });
+    }
+  });
+  choices.addEventListener('click', (event) => {
+    if (event.target.closest('a')) choices.hidePopover();
+  });
+} else {
+  language.removeAttribute('aria-haspopup');
+  language.removeAttribute('popovertarget');
+  language.addEventListener('click', () => choices.querySelector('a:not([aria-current])')?.click());
+}
+if (pages.length > 1 && $('.zoomBtn')) enablePageSwipes($('.zoomBtn'));
+
 const actions = {
   basket: showBasket,
   random,
@@ -315,18 +429,14 @@ const actions = {
 };
 
 document.addEventListener('click', async (event) => {
+  if (!(event.target instanceof Element)) return;
   const button = event.target.closest('button');
   if (!button) return;
   const { action, save: id, open: name, pageIndex } = button.dataset;
   if (button.hasAttribute('data-close')) return button.closest('dialog').close();
   if (name) return open(document.getElementById(name));
   if (id) return save(button);
-  if (pageIndex !== undefined) {
-    setPage(Number(pageIndex));
-    history.replaceState(null, '', '#p' + (Number(pageIndex) + 1));
-    updateLanguage();
-    return;
-  }
+  if (pageIndex !== undefined) return selectPage(Number(pageIndex));
   if (action && Object.hasOwn(actions, action)) {
     try {
       await actions[action](button);
@@ -362,7 +472,7 @@ function updateLanguage() {
       if (params.get(key)) url.searchParams.set(key, params.get(key));
       else url.searchParams.delete(key);
     }
-    if (/^#(p\d+|m\d+|weekly|popular)$/.test(location.hash)) url.hash = location.hash;
+    url.hash = /^#(p\d+|m\d+|weekly|popular)$/.test(location.hash) ? location.hash : '';
     link.href = url.href;
   }
 }
@@ -380,8 +490,13 @@ if ($('[data-return]') && document.referrer) {
     });
   }
 }
+window.addEventListener('hashchange', () => {
+  if (pages.length > 1) setPage(/^#p\d+$/.test(location.hash) ? Number(location.hash.slice(2)) - 1 : 0);
+  updateLanguage();
+});
 window.addEventListener('pageshow', (event) => {
   if (!event.persisted) return;
+  dismissNotice();
   selected = read();
   refresh();
   if ($('#basket').open) basket?.();

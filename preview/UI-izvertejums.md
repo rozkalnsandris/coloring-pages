@@ -4,7 +4,7 @@
 
 ## Secinājums
 
-**Vienam zīmējumam pašreizējā tiešā druka ir pareizā izvēle.** Attēla lapa jau ir priekšskatījums. Izvēloties “A4 drucken” vai “Print on A4”, lietotājam pietiek ar vienu darbību līdz sistēmas drukas dialogam. Vēl viens vietnes priekšskatījums būtu lieks. Lielākais šķērslis ir ceļš līdz zīmējumam un pašai drukas pogai.
+**Vienam zīmējumam pašreizējā tiešā druka ir pareizā izvēle.** Attēla lapa jau ir priekšskatījums. Izvēloties “Auf A4 drucken” vai “Print on A4”, lietotājam pietiek ar vienu darbību līdz sistēmas drukas dialogam. Vēl viens vietnes priekšskatījums būtu lieks. Lielākais šķērslis ir ceļš līdz zīmējumam un pašai drukas pogai.
 
 Sākumlapas pirmajā ekrānā ir redzams, ka lapas ir bezmaksas. Turpat var meklēt, izvēlēties tēmu vai atvērt vienu no pirmajiem attēliem. Papildu darbības parādās tad, kad tās vajadzīgas. Šis princips atbilst [Nielsen Norman Group sākumlapu vadlīnijām](https://www.nngroup.com/articles/homepage-design-principles/) un [pakāpeniskai papildiespēju atklāšanai](https://www.nngroup.com/articles/progressive-disclosure/).
 
@@ -48,27 +48,42 @@ Mērījumi veikti Chromium ar telefona skārienvadības emulāciju un datora ska
 
 Saskaņotajā privātajā versijā reakcijas un statistika izslēgtas. [Iepriekšējā produkta izvēle](https://github.com/rozkalnsandris/coloring-pages/blob/de4579484c8bd97b463db7c3e1ca7998843e9f7d/docs/SIMPLE_PRIVACY_RULES_V1.md) paredz publiskās reakcijas. Lēmumu par to izmaiņām produkcijā šis audits nepārraksta.
 
+## Otrais posms telefonam
+
+Atskaites punkts ir [Muse pirmais posms](https://github.com/rozkalnsandris/coloring-pages/pull/826). Saglabājām lapsu, ķepiņas logotipu, divas valodas un tiešo drukas darbību. Lielāko uzlabojumu dod mazāk soļu līdz attēlam un saprotamāka rīcība pēc katra pieskāriena.
+
+| Situācija | Kas tagad jādara |
+| --- | --- |
+| Bērns grib dinozauru | Sākumā pieskarties “Dinos”. Īsceļu skaits pielāgojas brīvajai vietai. “Mehr” atver septiņas kategorijas ar darbu skaitu un saiti uz visām 48 tēmām. Ja JavaScript ir atslēgts, saite ved uz tēmu direktoriju. |
+| Meklējums nav īstais | Labot vārdu turpat virs rezultātiem. Filtru logā pirms apstiprināšanas redzams atbilstošo darbu skaits. Ja nav neviena rezultāta, ir paskaidrojums un iespēja atiestatīt filtrus, saglabājot vārdu. Izvēlēto vecumu un grūtības pakāpi var noņemt atsevišķi. |
+| Darbam ir vairākas lapas | Vilkt pa attēlu sāniski vai izmantot numurētās pogas. Pieskāriens attēlam to palielina. PNG saite un valodas pārslēgs seko atvērtajai lapai. Drukas poga norāda, cik lapu izdrukās kopā. [W3C iesaka saglabāt vienkāršu alternatīvu žestiem](https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html). |
+| Gribu izdrukāt dažādus darbus | Pieskarties grāmatzīmei. Saglabāto attēlu iezīmē apmale un ķeksītis. No paziņojuma var uzreiz atvērt atlasi. Poga drukai paliek sasniedzama, kamēr ritina garus nosaukumus. Kļūdaini izņemto lapu var atjaunot iepriekšējā vietā līdz kolekcijas loga aizvēršanai. |
+| Ierīcei ir mazs ekrāns | Ļoti gari virsraksti aizņem mazāk vietas, saglabājot visus vārdus. Detaļlapā saglabāšanas paziņojums vairs neaizsedz drukas vai PNG pogu. Galvenajai darbībai paliek viss pieejamais platums. |
+
+Valodas izvēle izmanto [pārlūka iebūvēto izvēlni](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using). Pieejama aizvēršana ar Escape un pāreja uz otru valodu arī tad, ja pārlūks šo iespēju neatbalsta. [Pārejas starp lapām](https://developer.chrome.com/docs/web-platform/view-transitions/cross-document) ieslēdzas jau dokumenta sākumā, ja lietotājs nav izvēlējies samazinātu kustību.
 
 ## Rezultāts testa versijā
 
-| Elements 390 × 844 skatā | Publiskajā versijā | Testā |
-| --- | ---: | ---: |
-| Pirmā zīmējuma sākums DE | 1 514 px | 413 px |
-| Pirmā zīmējuma sākums EN | 1 488 px | 407 px |
-| “Dino Baby” drukas pogas sākums DE | 818 px | 675 px |
-| Pūces divu lapu darba drukas pogas sākums EN | 1 109 px | 688 px |
+| Elements 390 × 844 skatā | Publiskajā versijā | Sākotnējā testā | Pēc otrā posma |
+| --- | ---: | ---: | ---: |
+| Pirmā zīmējuma sākums DE | 1 514 px | 413 px | 399 px |
+| Pirmā zīmējuma sākums EN | 1 488 px | 407 px | 393 px |
+| “Dino Baby” drukas pogas sākums DE | 818 px | 675 px | 675 px |
+| Pūces divu lapu darba drukas pogas sākums EN | 1 109 px | 688 px | 688 px |
 
 Skaitļi rāda vertikālo atrašanās vietu CSS pikseļos. Tie ir izkārtojuma mērījumi. Faktisko ātrumu cilvēku telefonos var novērtēt tikai ar atbilstošiem [Core Web Vitals mērījumiem](https://web.dev/articles/vitals).
 
+- **Telefona ekrāns.** Chromium un WebKit pārbaudījām 11 lapas 31 ekrāna izmērā. Visos skatītajos izmēros lapas ietilpa platumā. Atsevišķā pārbaudē vienā un tajā pašā virsraksta izkārtojumā ievietojām katras valodas 840 vienas lapas darbu nosaukumus. Papildus pārbaudījām visus piecus vairāku lapu darbus abās valodās, arī 320 × 568 skatā. Izņemot vienu lapu no kolekcijas, var atcelt šo darbību un turpināt drukāt.
 - **Meklēšana un atgriešanās.** Pēc “Tiere → Dinosaurier → Dino Baby → Atpakaļ” atkal redzami 19 dinozauri. “einhoerner” abās valodās saglabā 18 rezultātus. Meklēšana pārvieto fokusu uz rezultātiem. Filtru var noņemt atsevišķi.
 - **Valoda.** Detaļlapu pārslēdzot uz otru valodu, saglabājas izvēlētais darbs un lappuse. Vācu alfabēta vingrinājumā ar K uz papīra paliek “Katze” un “Käse”. Angļu virsraksts tagad parāda vācu vārdus, lai bērnam nebūtu jāmācās K no angļu vārdiem “cat” un “cheese”.
 - **Druka.** Izvēlētās [PNG lapas tiek sagatavotas](https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/decode) un vietne vienreiz izsauc [sistēmas drukas dialogu](https://developer.mozilla.org/en-US/docs/Web/API/Window/print). Jauna cilne vai otra priekšskatījuma poga nav vajadzīga. PDF pārbaudēs ar 1, 2, 3 un 5 lapām saglabāta A4 orientācija, arī jauktajā Kita komplektā. QR no pārbaudes PDF tika nolasīts kā tiešā attiecīgās valodas sākumlapas adrese.
+- **Kļūdas un atgriešanās.** Ja pūces darba otrās drukas lapas ielāde neizdodas, drukas dialogs neatveras un lietotājs redz abas lejupielādes saites. Pēc atkārtota mēģinājuma sagatavojas abas lapas. Pēc pārejas no paplašinātas galerijas uz zīmējumu un atpakaļ paliek visas 36 atvērtās kartītes un iepriekšējā ritinājuma vieta.
 - **Ielāde.** Pirmās kartītes un to saites jau ir HTML. Telefona sākumskata pārbaudē ielādējās četri JavaScript moduļi. Pilns meklēšanas saraksts, kolekcijas dati, drukas kods un drukas PNG ielādējas tikai pēc vajadzības. Sk. [JavaScript sadalīšanu](https://web.dev/learn/performance/code-split-javascript) un [attēlu atlikto ielādi](https://web.dev/articles/browser-level-image-lazy-loading).
 - **SEO.** Abās valodās ir savs virsraksts, apraksts, kanoniskā adrese, savstarpējās [hreflang saites](https://developers.google.com/search/docs/specialty/international/localized-versions), attēlu apraksti un strukturētie dati. Pārbaudīti visi 1 017 lapu pāri. Privāto testu apzināti aizsargā [noindex](https://developers.google.com/search/docs/crawling-indexing/block-indexing) un piekļuves ierobežojums lokālajā tīklā.
 - **Pārnesamība.** Pārbaudītas 2 034 satura lapas un abas kļūdas lapas. Paredzamais pilnā eksporta apjoms ir 4 619 faili, tostarp 2 555 publiski attēlu faili. [Cloudflare Pages robežas](https://developers.cloudflare.com/pages/platform/limits/) pārbaudītas pēc failu skaita un lielākā faila apjoma. Ierobežotā eksportā ar 22 darbiem pārbaudīti arī maršruti un drukas attēli vietējā Pages emulatorā. [Izveides apraksts](README.md) atrodas pie koda.
 
 ## Kas jāvērtē, lietojot telefonu
 
-Pārbaudēs lietota skārienvadības emulācija Chromium un WebKit, pārtverts drukas izsaukums un analizēti A4 PDF. Automātiskajā pieejamības pārbaudē 15 lapu un dialogu stāvokļos nebija atrastu pārkāpumu. Tas vēl neapliecina lietošanu ar īstu ekrāna lasītāju vai konkrēta printera darbību.
+Pārbaudēs lietota skārienvadības emulācija Chromium un WebKit, pārtverts drukas izsaukums un analizēti A4 PDF. Automātiskajā pieejamības pārbaudē 23 lapu un dialogu stāvokļos abos pārlūkos rīks neatrada pārkāpumus. Tas vēl neapliecina lietošanu ar īstu ekrāna lasītāju vai konkrēta printera darbību.
 
-Pirmajā izmēģinājumā vērts vērot, vai cilvēks bez norādēm atver attēlu un atrod drukas pogu. Otrajā reizē var iedot uzdevumu izdrukāt divus dažādus darbus kopā. Ja grāmatzīmi neatrod, nākamais pārbaudāmais uzlabojums būtu īss teksta paskaidrojums pie pirmās saglabāšanas. Pirms publiskas pārcelšanas īpaši jāpārbauda [iPhone drukas dialogs](https://support.apple.com/en-us/109349), Android drukas pakalpojums, papīra orientācija un reālie printera malu ierobežojumi.
+Pirmajā izmēģinājumā vērts vērot, vai cilvēks bez norādēm atver attēlu un atrod drukas pogu. Otrajā reizē var iedot uzdevumu izdrukāt divus dažādus darbus kopā. Vērts pārbaudīt, vai cilvēks atpazīst grāmatzīmi un pats atrod iespēju atjaunot kļūdaini izņemtu lapu. Pirms publiskas pārcelšanas īpaši jāpārbauda [iPhone drukas dialogs](https://support.apple.com/en-us/109349), Android drukas pakalpojums, papīra orientācija un reālie printera malu ierobežojumi.

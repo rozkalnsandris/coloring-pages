@@ -27,7 +27,17 @@ export function allowedHost(host: string): boolean {
   return isIPv4(host) && (host === '127.0.0.1' || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host));
 }
 
-export function preview({ root, content, host = '127.0.0.1', port = '18765' }: { root?: string; content?: string; host?: string; port?: string }): import('node:http').Server {
+export function preview({
+  root,
+  content,
+  host = '127.0.0.1',
+  port = '18765',
+}: {
+  root?: string;
+  content?: string;
+  host?: string;
+  port?: string;
+}): import('node:http').Server {
   if (!root || !allowedHost(host) || !/^\d+$/.test(port) || Number(port) < 1024 || Number(port) > 65535) {
     throw Error('A build root, a private IPv4 address and an unprivileged port are required');
   }
@@ -57,7 +67,7 @@ export function preview({ root, content, host = '127.0.0.1', port = '18765' }: {
       let file,
         status = 200;
       if (route) {
-        if (route.location) return end(route.status, { Location: route.location });
+        if ('location' in route) return end(route.status, { Location: route.location });
         file = route.path + '.html';
         status = route.status;
       } else if (isMedia) file = path;
@@ -102,7 +112,9 @@ export function preview({ root, content, host = '127.0.0.1', port = '18765' }: {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const options = Object.fromEntries(['host', 'port', 'content', 'root'].map((k) => [k, { type: 'string' }]));
+  const options = Object.fromEntries(
+    ['host', 'port', 'content', 'root'].map((k) => [k, { type: 'string' as const }]),
+  );
   const args = parseArgs({ options }).values;
   const host = args.host || '127.0.0.1',
     port = Number(args.port || 18765);

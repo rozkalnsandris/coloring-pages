@@ -9,6 +9,13 @@ const svg = (body, name, size = 22) =>
   body +
   '</svg>';
 const icons = {
+  calendar:
+    '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18M8 14h1m3 0h1m3 0h1M8 17h1m3 0h1"/>',
+  book: '<path d="M12 7c-2-2-6-2-10-2v14c4 0 8 0 10 2 2-2 6-2 10-2V5c-4 0-8 0-10 2Zm0 0v14"/>',
+  image:
+    '<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m3 18 5-4 3 2 5-6 5 5"/>',
+  star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/>',
+  undo: '<path d="m9 5-6 6 6 6m-6-6h10c5 0 7 3 7 8"/>',
   search: '<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
   down: '<path d="m6.5 9.5 5.5 5.5 5.5-5.5"/>',
@@ -17,7 +24,7 @@ const icons = {
   next: '<path d="m9 6 6 6-6 6"/>',
   menu: '<path d="M3 5.5h18M3 12h18M3 18.5h18" stroke-width="2.3"/>',
   bookmark:
-    '<path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5-7 5z"/><path class="plus" d="M9 9.5h6M12 6.5v6"/>',
+    '<path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5-7 5z"/><path class="plus" d="M9 9.5h6M12 6.5v6"/><path class="checked" d="m8.6 10 2.2 2.2L15.6 7.5"/>',
   up: '<path d="m6 15 6-6 6 6"/>',
   globe: '<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/>',
   filter:
@@ -79,7 +86,7 @@ export function labels(lang) {
   };
 }
 
-/** @param {'de'|'en'} lang @param {{ id: string, title: string }} item @param {string} [kind] @returns {string} */
+/** @param {'de'|'en'} lang @param {{ id: string, title: string, n: number }} item @param {string} [kind] @returns {string} */
 export function saveButton(lang, item, kind = '') {
   const label = labels(lang).save(false);
   return `<button type="button" class="save ${kind}" data-save="${item.id}" data-title="${esc(item.title)}"
@@ -103,6 +110,12 @@ export function card(lang, item, index = 99) {
       </div>
     </a>${saveButton(lang, item)}
   </article>`;
+}
+
+// Ignore short drags and vertical scrolling. Tapping the page buttons always works.
+export function swipePage(current, count, dx, dy) {
+  if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.6) return current;
+  return Math.max(0, Math.min(count - 1, current + (dx < 0 ? 1 : -1)));
 }
 
 // A collection holds paper sheets, never a count of the activities they came from.
@@ -163,7 +176,9 @@ export function queryItems(items, { group, age, level, q }) {
 export function mediaPath(value, role, expectedId) {
   if (typeof value !== 'string' || value.length > 200) throw Error('Invalid media reference');
   const match =
-    /^\/media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/((thumb|preview|print)(?:[.-][a-z0-9-]+)?\.(png|webp))$/.exec(value);
+    /^\/media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/((thumb|preview|print)(?:[.-][a-z0-9-]+)?\.(png|webp))$/.exec(
+      value,
+    );
   if (
     !match ||
     match[1].length > 80 ||

@@ -102,7 +102,7 @@ const english = {
   '4. Advent': 'Fourth Sunday of Advent',
 };
 
-/** @param {string} lang @param {Date} [instant] @returns {object[]} */
+/** @param {string} lang @param {Date} [instant] @returns {{year: number, month: number, next: Array<{topic: string, date: string, label: string, name: string}>, moving: Record<string, number>}} */
 export function schedule(lang, instant = new Date()) {
   const { year, month, day } = berlinToday(instant);
   const today = utcMidnight(year, month, day);
@@ -116,7 +116,7 @@ export function schedule(lang, instant = new Date()) {
   );
   const next = [...dates, ...occasionsForYear(year + 1)]
     .filter((x) => x.date >= today)
-    .sort((a, b) => a.date - b.date)
+    .sort((a, b) => a.date.getTime() - b.date.getTime())
     .slice(0, 3)
     .map((d) => ({
       topic: d.topic,

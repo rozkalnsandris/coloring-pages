@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   changeSelection,
   move,
+  swipePage,
   normalize,
   queryItems,
   sheetKeys,
@@ -32,6 +33,23 @@ test('five physical sheets, no partial addition, stable slot order', () => {
   assert.equal(basket[1], '9876845.1');
   assert.deepEqual(changeSelection(reordered, owl), sheetKeys(writing));
   assert.deepEqual(changeSelection(reordered.slice(1), owl), sheetKeys(writing));
+});
+
+test('page swipes respect direction, scroll, the first and last sheet and tap jitter', () => {
+  assert.equal(swipePage(0, 5, -85, 8), 1);
+  assert.equal(swipePage(3, 5, 95, -15), 2);
+  assert.equal(swipePage(0, 5, 120, 0), 0);
+  assert.equal(swipePage(4, 5, -150, 0), 4);
+  assert.equal(swipePage(0, 1, -70, 0), 0);
+  for (const [dx, dy] of [
+    [0, 0],
+    [8, 6],
+    [43, 0],
+    [-4, 220],
+    [70, -68],
+  ]) {
+    assert.equal(swipePage(2, 5, dx, dy), 2);
+  }
 });
 
 test('German transliterations, compound filters, and escaped card titles', () => {
@@ -91,13 +109,14 @@ test('print geometry keeps all visible ink clear of the footer in both orientati
     }
   }
   assert.equal(fitA4InkBounds(null, 2480, 3508), null);
-  assert.equal(fitA4InkBounds({}, 300, 420), null);
+  assert.equal(fitA4InkBounds({ left: 0, top: 0, right: 299, bottom: 419 }, 300, 420), null);
 });
 
 test('preserves canonical IDs, rejects ambiguous requests and redirects retired aliases only', () => {
   const ids = new Set(['cp-000008', '0012345', '3147286']);
   const aliases = { 'cp-000008': '3147286', 'retired-id': '3147286', stale: '9999999' };
-  const route = (path) => routeDetail(new URL(path, 'https://example.org'), ids, aliases);
+  const route = (path: string): { status: number; path?: string; location?: string } | null =>
+    routeDetail(new URL(path, 'https://example.org'), ids, aliases);
   assert.equal(route('/detail?id=cp-000008').status, 200);
   assert.equal(route('/en/detail?id=0012345').path, '/_sheets/en/0012345');
   assert.equal(route('/detail?id=retired-id').location, '/detail?id=3147286');
@@ -166,10 +185,13 @@ test('modern web platform guard: layers, container queries, oklch, view transiti
   assert.match(css, /@container /);
   assert.ok((css.match(/oklch\(/g) || []).length >= 5, 'oklch tokens missing');
   assert.ok((css.match(/color-mix\(/g) || []).length >= 3, 'color-mix derivations missing');
-  assert.match(css, /@view-transition/);
+  assert.match(css, /::view-transition-new\(root\)/);
   assert.match(css, /@starting-style/);
   assert.ok((css.match(/@media/g) || []).length <= 12, 'media query budget exceeded');
   const shellSource = readFileSync(new URL('../lib/shell.ts', import.meta.url), 'utf8');
+  assert.match(shellSource, /prefers-reduced-motion: no-preference[^<]+@view-transition\{navigation:auto\}/);
+  const transition = shellSource.indexOf('@view-transition');
+  assert.ok(transition > 0 && transition < shellSource.indexOf('rel="stylesheet"'));
   assert.match(shellSource, /popover/);
   assert.match(shellSource, /popovertarget/);
 });

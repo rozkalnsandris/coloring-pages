@@ -16,11 +16,11 @@ export function weekKey(instant) {
   const day = new Date(Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute - 10));
   day.setUTCDate(day.getUTCDate() + 4 - (day.getUTCDay() || 7));
   const year = day.getUTCFullYear();
-  const week = 1 + Math.floor((day - Date.UTC(year, 0, 1)) / 604800000);
+  const week = 1 + Math.floor((day.getTime() - Date.UTC(year, 0, 1)) / 604800000);
   return year + '-W' + String(week).padStart(2, '0');
 }
 
-/** @param {{ lang: string, updateLanguage: Function }} deps @returns {Promise<void>} */
+/** @param {{ lang: 'de'|'en', updateLanguage: Function }} deps @returns {Promise<void>} */
 export async function season({ lang, updateLanguage }) {
   const $ = (selector) => document.querySelector(selector);
   if ($('#weeks')) {
@@ -43,7 +43,7 @@ export async function season({ lang, updateLanguage }) {
   const routes = JSON.parse($('#calendar-map').textContent);
   $('[data-year]').textContent = year;
   $('[data-now]').href = '#m' + month;
-  for (const [i, link] of [...document.querySelectorAll('.events a')].entries()) {
+  for (const [i, link] of [...document.querySelector('.events').querySelectorAll('a')].entries()) {
     const event = next[i];
     link.href = topicPath(routes[event.topic]);
     const time = link.querySelector('time');
@@ -59,8 +59,10 @@ export async function season({ lang, updateLanguage }) {
   function show(focus) {
     const m = /^#m([1-9]|1[0-2])$/.test(location.hash) ? Number(location.hash.slice(2)) : month;
     const target = $('#m' + m);
-    for (const panel of document.querySelectorAll('.monthPanel')) panel.hidden = panel !== target;
-    for (const link of document.querySelectorAll('.months a')) {
+    for (const panel of document.querySelectorAll('.monthPanel')) {
+      panel.toggleAttribute('hidden', panel !== target);
+    }
+    for (const link of document.querySelector('.months').querySelectorAll('a')) {
       if (link.hash === '#m' + m) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     }

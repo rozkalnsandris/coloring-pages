@@ -10,6 +10,25 @@ import { normalize, root } from '../assets/shared.mjs';
 import ideas from './ideas.json' with { type: 'json' };
 
 export type Lang = 'de' | 'en';
+type Taxon = { id: string; label: string };
+type Relation = { category: string; topic: string };
+interface Activity {
+  id: string;
+  category: string;
+  categories?: string[];
+  topics?: string[];
+  age: string;
+  difficulty: string;
+  title: string;
+  character?: string;
+  thumb: string;
+  preview: string;
+  print: string;
+}
+interface Group extends Taxon {
+  href: string;
+  members: ViewItem[];
+}
 
 const source = (path) => read(new URL('../../' + path, import.meta.url), 'utf8');
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -82,7 +101,7 @@ function localizedTitle(de, en) {
 
 function keywords(entry, en, groups) {
   const value = [entry.title, entry.character, en.title, ...groups].join(' ');
-  const synonyms = [
+  const synonyms: [RegExp, string][] = [
     [/kätzchen|katze|\bcat\b|kitten/i, 'katze katzen kaetzchen cat cats kitten kitty'],
     [/hündchen|hund|dackel|welpe|\bdog\b/i, 'hund hunde welpe dog dogs puppy'],
     [/auto|feuerwehr|bagger|fahrzeug|lkw/i, 'auto autos car cars vehicle'],
@@ -125,10 +144,15 @@ function filesFor(entry) {
 
 function weekPlan(catalog, instant) {
   // Evaluate the repository's existing browser-only selector at build time.
-  const context = { window: {}, document: { querySelector: () => null }, Date };
+  type Weekly = {
+    chooseEntry: (entries: Activity[], at: Date) => Activity | undefined;
+    isoWeekInBerlin: (at: Date) => string;
+  };
+  const context = { window: {} as { AusmalWeekly?: Weekly }, document: { querySelector: () => null }, Date };
   runInNewContext(source('js/weekly-feature.js'), context);
+  if (!context.window.AusmalWeekly) throw Error('Weekly selector did not load');
   const { chooseEntry, isoWeekInBerlin } = context.window.AusmalWeekly;
-  const weeks = {};
+  const weeks: Record<string, string> = {};
   for (let i = 0; i < 14 && Object.keys(weeks).length < 13; i++) {
     // Use this instant for the first week, then sample Berlin's midweek
     // well clear of the Monday cutoff and daylight saving transitions.
@@ -141,11 +165,11 @@ function weekPlan(catalog, instant) {
 }
 
 export function readSnapshot(folder: string, instant: Date = new Date()) {
-  const file = (name) => read(join(folder, name + '.json'));
+  const file = (name: string) => read(join(folder, name + '.json'), 'utf8');
   const [pictures, category, topic, relation] = ['catalog', 'categories', 'topics', 'category-topics'].map(
     file,
   );
-  const entries = JSON.parse(pictures);
+  const entries: Activity[] = JSON.parse(pictures);
   const cats = JSON.parse(category);
   const themes = JSON.parse(topic);
   const relations = JSON.parse(relation);
@@ -157,11 +181,11 @@ export function readSnapshot(folder: string, instant: Date = new Date()) {
   ) {
     throw Error('Category and topic revisions do not match');
   }
-  const categories = cats.categories,
-    topics = themes.topics;
+  const categories: Taxon[] = cats.categories,
+    topics: Taxon[] = themes.topics;
   const groups = [...categories, ...topics];
-  const ids = new Set(),
-    media = new Set();
+  const ids = new Set<string>(),
+    media = new Set<string>();
   const catIds = new Set(categories.map((x) => x.id)),
     topicIds = new Set(topics.map((x) => x.id));
   if (
@@ -234,7 +258,7 @@ export function readSnapshot(folder: string, instant: Date = new Date()) {
     items,
     categories,
     topics,
-    links: relations.links,
+    links: relations.links as Relation[],
     media,
     aliases,
     packs,
@@ -247,18 +271,31 @@ export function readSnapshot(folder: string, instant: Date = new Date()) {
 
 export type Snapshot = ReturnType<typeof readSnapshot>;
 export type View = ReturnType<typeof view>;
-export type ViewItem = View['items'][number];
+export interface ViewItem {
+  id: string;
+  age: string;
+  level: string;
+  category: string;
+  topics: string[];
+  groups: string[];
+  title: string;
+  idea?: string;
+  n: number;
+  thumb: string;
+  pages: Array<{ preview: string; print: string }>;
+  words: string;
+}
 
 export function view(snapshot: Snapshot, lang: Lang) {
   const { categories, topics, links, packs, instant, weeks, examples, popular } = snapshot;
   const path = (key) => localPath(lang, key);
-  const groups = Object.fromEntries(
+  const groups: Record<string, Group> = Object.fromEntries(
     [...categories, ...topics].map((g) => [
       g.id,
       { id: g.id, label: localizedLabel(lang, g), href: path(g.id), members: [] },
     ]),
   );
-  const items = snapshot.items.map((x) => {
+  const items = snapshot.items.map((x): ViewItem => {
     const { id, age, level, category, topics, words } = x;
     const { thumb, pages } = x.files[lang];
     const item = {
@@ -282,7 +319,7 @@ export function view(snapshot: Snapshot, lang: Lang) {
   for (const group of Object.values(groups)) {
     if (!group.members.length) group.href = root(lang);
   }
-  const byId = new Map(items.map((item) => [item.id, item]));
+  const byId = new Map(items.map((item) => [item.id, item] as const));
   const occurrences = new Map();
   for (const item of [...items].sort((a, b) => a.id.localeCompare(b.id))) {
     const key = item.title.toLowerCase();
@@ -290,13 +327,13 @@ export function view(snapshot: Snapshot, lang: Lang) {
     occurrences.set(key, variant);
     if (variant > 1) item.title += ' · ' + (lang === 'de' ? 'Variante ' : 'Version ') + variant;
   }
-  const children = (category) =>
+  const children = (category: string) =>
     links
       .filter((x) => x.category === category)
       .map((x) => groups[x.topic])
       .filter((g) => g.members.length)
       .sort((a, b) => a.label.localeCompare(b.label, lang));
-  const take = (list) => list.map((id) => byId.get(id)).filter(Boolean);
+  const take = (list: readonly string[]) => list.map((id) => byId.get(id)).filter((item) => !!item);
   return {
     lang,
     home: root(lang),

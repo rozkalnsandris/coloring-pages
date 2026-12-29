@@ -17,12 +17,23 @@ node preview/server.ts --root /tmp/aw-demo --content /path/to/public
 
 Open [the German home](http://127.0.0.1:18765/) or [the English home](http://127.0.0.1:18765/en/). Each build needs a new output directory. The builder writes a sibling manifest, for example `/tmp/aw-demo.manifest.json`. Use `--at 2026-12-29T10:00:00Z` to reproduce time-dependent choices. The preview server accepts GET and HEAD only. Its default address is loopback. An explicitly chosen private IPv4 address restricts clients to the same /24 and checks the Host header. It never binds a wildcard.
 
+## Optional source checks
+
+[Node 24 runs erasable TypeScript without checking types](https://nodejs.org/docs/latest-v24.x/api/typescript.html). For a separate, non-strict check, use a development environment with TypeScript 5.9 and Node 24 type definitions. Check the browser modules separately so the legacy app outside this preview stays out of the browser check.
+
+```sh
+tsc --noEmit --target esnext --module preserve --moduleResolution bundler --resolveJsonModule --allowImportingTsExtensions --erasableSyntaxOnly --allowJs --checkJs false --skipLibCheck --types node preview/*.ts preview/tests/*.ts
+tsc --noEmit --target esnext --module preserve --moduleResolution bundler --allowJs --checkJs --skipLibCheck --types node preview/assets/*.mjs
+```
+
 ## What is in a snapshot
 
 - HTML is pre-rendered in German and English. The first 12 cards, paging links, topic directories, calendar, preschool packs, localized metadata and individual pages work without client routing. Search, filters, collection and the direct print action use JavaScript. PNG links also work without scripts.
 - The builder reuses the repository's media grammar, title fallback, English URL registry, weekly selector, calendar topic assignments and preschool package definitions. It checks matching taxonomy digests, unique IDs, translation availability and page order. A missing required preschool activity stops the build.
 - The nine opening examples are followed by the remaining catalogue in source order. The weekly choice uses Berlin time and the repository's Monday 00:10 rule. Its schedule covers 13 weeks from the build. The dated popular selection stores six public IDs and no counts. Refresh that editorial snapshot separately when appropriate.
-- The search and collection files load on demand. Only the chosen sheet IDs and page indices are stored in session storage. Language changes keep the selection in the same tab. No analytics, reactions, form submissions, accounts or remote scripts are used. Contact and public legal links are explicit destinations. The report helper only copies a reference.
+- The topic picker keeps a regular link to the topic directory as a fallback. The filter dialog previews the number of matches with the current search text. A reset keeps that text, and individual filter tags can be cleared.
+- Multi-page previews support horizontal swipes, numbered buttons and a deep link such as `/en/detail?id=9876845#p2`. The PNG link follows the selected page. The print button prepares the entire activity.
+- The search and collection files load on demand. Only the chosen sheet IDs and page indices are stored in session storage. Language changes keep the selection in the same tab. The limit is five physical sheets. An undo button restores the last removed sheet at its former position while the dialog remains open. No analytics, reactions, form submissions, accounts or remote scripts are used. Contact and public legal links are explicit destinations. The report helper only copies a reference.
 - Printing loads the chosen full-resolution PNGs, measures the ink bounds in small strips, reserves the footer, decodes local QR images and calls the browser print dialog once. Each page has its own A4 orientation. A failed download cancels the entire job and exposes PNG links. A job of several pages can need more memory on older phones. Print dialog settings and supported orientations depend on the browser and printer.
 - The preview includes no production catalogue or coloring media in Git. Its three responsive fox files are UI artwork. Print QR codes point directly to the respective public home pages, without a counter redirect. The public thumbnails and print files remain provider-owned data.
 
@@ -43,8 +54,8 @@ This is a point-in-time preview. Subsequent public imports continue independentl
 ## Review checklist
 
 1. Open a home page at 320, 390 and desktop widths. The first row should be visible under search.
-2. Open Animals, Dinosaurs and a picture, then go back. Check the topic and count. Search for `einhoerner`, switch language, clear the search and show more.
-3. Save a two-page activity plus a three-page activity. Check the five-sheet boundary, reorder an individual sheet, remove one, change language and reopen the collection.
+2. Open More, pick Animals, then Dinosaurs and a picture. Go back and check the topic and count. Search for `einhoerner`, switch language, clear the search and show more. Try a zero-match filter combination and reset the filters without losing the search.
+3. Save a two-page activity plus a three-page activity. Check the five-sheet boundary, reorder an individual sheet, remove and restore a sheet, change language and reopen the collection. Check the print button at 320 × 568 and in landscape. A horizontal swipe should change the page and PNG link. Vertical scrolling should leave the page number alone.
 4. In a test browser intercept `window.print` before navigating. Verify one call per action, no PNG traffic before the click and unchanged sheet order. Exercise a failed PNG response and cancellation. Check a mixed-orientation PDF using the CSS page sizes.
 5. Check every month and both preschool packs. Adding a pack to a nonempty selection should ask before replacing it. Direct pack printing should preserve the current selection.
 6. Verify keyboard focus after search and dialog dismissal, zoom, missing results, absent IDs, static next-page links and the no-JavaScript PNG fallback.

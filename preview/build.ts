@@ -26,17 +26,30 @@ const options = {
   out: { type: 'string' },
   'with-media': { type: 'boolean' },
   at: { type: 'string' },
-};
+} as const;
 
 function validSize(file: string): number {
   const stat = lstatSync(file);
-  if (!stat.isFile() || !stat.size || stat.size > 25 * 1024 * 1024) throw Error('Invalid Pages asset ' + file);
+  if (!stat.isFile() || !stat.size || stat.size > 25 * 1024 * 1024)
+    throw Error('Invalid Pages asset ' + file);
   return stat.size;
 }
 
-export function build({ content, out, at, 'with-media': embedded = false }: { content?: string; out?: string; at?: string; 'with-media'?: boolean }): Record<string, unknown> {
+export function build({
+  content,
+  out,
+  at,
+  'with-media': embedded = false,
+}: {
+  content?: string;
+  out?: string;
+  at?: string;
+  'with-media'?: boolean;
+}): Record<string, unknown> {
   if (!content || !out)
-    throw Error('Use --content <public input folder> --out <new folder> [--with-media] [--at <ISO timestamp>]');
+    throw Error(
+      'Use --content <public input folder> --out <new folder> [--with-media] [--at <ISO timestamp>]',
+    );
   const input = realpathSync(content);
   const target = resolve(out);
   const manifest = target + '.manifest.json';
@@ -69,7 +82,7 @@ export function build({ content, out, at, 'with-media': embedded = false }: { co
       path + (path.endsWith('/') ? 'index' : '') + '.html',
       body.replace(/>\n[ \t]*</g, '><').trim() + '\n',
     );
-  for (const lang of ['de', 'en']) {
+  for (const lang of ['de', 'en'] as const) {
     const v = view(data, lang);
     const prefix = v.home;
     const search = v.items.map(({ id, title, n, age, level, thumb, words, groups }) => ({
@@ -87,7 +100,8 @@ export function build({ content, out, at, 'with-media': embedded = false }: { co
     );
     write('/data/' + lang + '.json', JSON.stringify(search));
     write('/data/' + lang + '-print.json', JSON.stringify(selection));
-    for (const [key, list] of [['', v.items], ...Object.values(v.groups).map((g) => [g.id, g.members])]) {
+    const lists = [['', v.items], ...Object.values(v.groups).map((g) => [g.id, g.members] as const)] as const;
+    for (const [key, list] of lists) {
       if (!list.length) continue;
       const pages = Math.ceil(Math.max(0, list.length - INITIAL) / STEP) + 1;
       for (let number = 1; number <= pages; number++) {

@@ -7,7 +7,15 @@ import { detailPath, mediaPath } from '../assets/shared.mjs';
 import { origin } from '../lib/shell.ts';
 
 const root = resolve(process.argv[2]);
-const manifest = JSON.parse(readFileSync(root + '.manifest.json', 'utf8'));
+interface BuildManifest {
+  report: { embedded: boolean };
+  files: string[];
+  ids: string[];
+  media: string[];
+  aliases: Record<string, string>;
+  legacyPaths: Record<string, string>;
+}
+const manifest: BuildManifest = JSON.parse(readFileSync(root + '.manifest.json', 'utf8'));
 const media = new Set(manifest.media);
 const files = new Set(manifest.files);
 const ids = new Set(manifest.ids);
@@ -24,6 +32,7 @@ function route(path: string) {
   const selected = routeDetail(url, ids, manifest.aliases);
   if (selected) {
     assert.equal(selected.status, 200, path);
+    assert('path' in selected);
     return selected.path + '.html';
   }
   return url.pathname + (url.pathname.endsWith('/') ? 'index' : '') + '.html';
@@ -58,6 +67,14 @@ for (const file of files) {
   assert(body.includes('name="robots" content="noindex,nofollow"'), file);
   assert(!/\/api\/|data-stats|<script[^>]+src="https?:|\/print\.html|href="undefined/.test(body), file);
   assert(!/<img[^>]+src="[^"]+\.png"/.test(body), file);
+  assert.match(body, /popovertarget="languages" aria-haspopup="dialog"/, file);
+  assert.match(body, /id="languages" popover[^>]*role="dialog" aria-labelledby="languages-title"/, file);
+  if (body.includes('id="gallery"')) {
+    assert.match(body, /<input type="search"[^>]+name="q"/, file);
+    assert.match(body, /class="erase" aria-label="[^"]+" hidden/, file);
+    assert.match(body, /id="match-count" role="status"/, file);
+    assert.match(body, /data-action="clearFilters"/, file);
+  }
   checkLinks(body, file);
   if (file.endsWith('/404.html')) continue;
   const lang = body.match(/<html lang="(de|en)">/)[1];
@@ -88,7 +105,11 @@ function visit(path: string) {
 visit('/index.html');
 visit('/en/index.html');
 
-for (const lang of ['de', 'en']) {
+for (const lang of ['de', 'en'] as const) {
+  const home = read(lang === 'en' ? '/en/index.html' : '/index.html');
+  const topics = lang === 'en' ? '/en/topics' : '/themen';
+  assert(home.includes('data-topics href="' + topics + '"'));
+  assert(home.includes('id="topicPicker"'));
   const search = JSON.parse(read('/data/' + lang + '.json'));
   const selection = JSON.parse(read('/data/' + lang + '-print.json'));
   assert.equal(search.length, ids.size);
@@ -98,9 +119,15 @@ for (const lang of ['de', 'en']) {
     const file = route(detailPath(lang, item.id));
     assert(reachable.has(file), 'Unreachable ' + file);
     const detail = read(file);
-    const pages = JSON.parse(detail.match(/<script type="application\/json" id="sheets">([^<]+)<\/script>/)[1]);
+    const pages = JSON.parse(
+      detail.match(/<script type="application\/json" id="sheets">([^<]+)<\/script>/)[1],
+    );
     assert.deepEqual(pages, selection[item.id].pages);
     assert.equal(item.n, pages.length);
+    assert(detail.includes('data-action="print"') && detail.includes('data-action="zoom"'), file);
+    const tabs = [...detail.matchAll(/data-page-index="(\d+)"/g)].map((match) => Number(match[1]));
+    assert.deepEqual(tabs, item.n > 1 ? pages.map((_, i) => i) : [], file);
+    assert.equal(detail.includes('data-page-status role="status"'), item.n > 1, file);
     assert.equal(selection[item.id].title, item.title);
     for (const path of [item.thumb, ...pages.flatMap((p) => [p.preview, p.print])]) {
       assert(media.has(path) && path.startsWith('/media/' + item.id + '/'));

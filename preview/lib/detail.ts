@@ -35,7 +35,7 @@ function idea(lang, item) {
       'Mit einem Klick druckst du alle Seiten. Für eine einzelne PNG-Datei wähle die passende Vorschau aus.',
       'Print all pages together, or select a page in the preview to save just that PNG.',
     );
-  const prompts = [
+  const prompts: [string, string][] = [
     [
       'Welche drei Farben passen zu deinem Bild? Fang mit der hellsten an.',
       'Which three colors would you pick for this picture? Start with the lightest one.',
@@ -127,17 +127,18 @@ export function detail(v: View, item: ViewItem): string {
     <section class="layout" data-activity="${id}">
       <div class="detailHeading">
         <a href="${group.href}" class="chip inDetail">${icons[key] ? categoryIcon(icons[key]) : ''}${topic}</a>
-        <div class="titleRow"><h1>${title}</h1>${saveButton(lang, item, 'onlymobile')}</div>
+        <div class="titleRow${item.title.length > 40 ? ' longTitle' : ''}"><h1>${title}</h1>${saveButton(lang, item, 'onlymobile')}</div>
         <div class="meta"><span>${ico('age', 19)}${age(item.age)}</span><span>${ico('level', 18)}${level(item.level)}</span>
         <span>${ico('page', 17)}${count(n)}</span></div>
       </div>
       <div class="view">
         <div class="paperPad"><div class="paper">
           <img id="preview" alt="${alt}${n > 1 ? ', ' + page(1) : ''}" data-alt="${alt}" src="${pages[0].preview}"
-            width="1000" height="1414" fetchpriority="high">
+            width="1000" height="1414" fetchpriority="high" draggable="false">
         </div><button class="zoomBtn" data-action="zoom" aria-haspopup="dialog"
-          aria-label="${t('Bild vergrößern', 'Enlarge image')}">${ico('zoom', 22)}</button></div>
+          aria-label="${t('Bild vergrößern', 'Enlarge image')}"><span>${ico('zoom', 22)}</span></button></div>
         ${switches}
+        ${n > 1 ? '<span class="sr" data-page-status role="status"></span>' : ''}
       </div>
       <div class="actions">
         <button type="button" class="primary printBtn" data-action="print">${ico('print')}${label}</button>
