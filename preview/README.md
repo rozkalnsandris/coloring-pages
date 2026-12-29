@@ -17,9 +17,9 @@ node preview/server.ts --root /tmp/aw-demo --content /path/to/public
 
 Open [the German home](http://127.0.0.1:18765/) or [the English home](http://127.0.0.1:18765/en/). Each build needs a new output directory. The builder writes a sibling manifest, for example `/tmp/aw-demo.manifest.json`. Use `--at 2026-12-29T10:00:00Z` to reproduce time-dependent choices. The preview server accepts GET and HEAD only. Its default address is loopback. An explicitly chosen private IPv4 address restricts clients to the same /24 and checks the Host header. It never binds a wildcard.
 
-## Optional source checks
+## Source checks
 
-[Node 24 runs erasable TypeScript without checking types](https://nodejs.org/docs/latest-v24.x/api/typescript.html). For a separate, non-strict check, use a development environment with TypeScript 5.9 and Node 24 type definitions. Check the browser modules separately so the legacy app outside this preview stays out of the browser check.
+[Node 24 runs erasable TypeScript without checking types](https://nodejs.org/docs/latest-v24.x/api/typescript.html). CI therefore runs a separate, non-strict type check on every pull request and push to `main` (the `preview` job in `.github/workflows/ci.yml`, together with `preview/tests/core.test.ts`). The checker installs TypeScript 5.9 and the Node 24 type definitions into a throwaway directory, so the repository itself stays dependency-free. The browser modules are checked separately so the legacy app outside this preview stays out of the browser check. To reproduce the check locally, install the same two packages in a development environment and run:
 
 ```sh
 tsc --noEmit --target esnext --module preserve --moduleResolution bundler --resolveJsonModule --allowImportingTsExtensions --erasableSyntaxOnly --allowJs --checkJs false --skipLibCheck --types node preview/*.ts preview/tests/*.ts

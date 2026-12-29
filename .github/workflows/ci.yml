@@ -46,3 +46,30 @@ jobs:
 
       - name: Validate Compose source
         run: docker compose -f deploy/docker-compose.simple.yml config >/dev/null
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Checkout exact source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+
+      - name: Run preview unit tests
+        run: node preview/tests/core.test.ts
+
+      - name: Install TypeScript 5.9 checker (dev-only, repository stays dependency-free)
+        run: npm install --prefix "$RUNNER_TEMP/tscheck" --no-save --ignore-scripts --no-audit --no-fund typescript@5.9 @types/node@24
+
+      - name: Type-check preview Node modules (tsc)
+        run: |
+          "$RUNNER_TEMP/tscheck/node_modules/.bin/tsc" --noEmit --target esnext --module preserve --moduleResolution bundler --resolveJsonModule --allowImportingTsExtensions --erasableSyntaxOnly --allowJs --checkJs false --skipLibCheck --types node --typeRoots "$RUNNER_TEMP/tscheck/node_modules/@types" preview/*.ts preview/tests/*.ts
+
+      - name: Type-check preview browser modules (tsc, checkJs)
+        run: |
+          "$RUNNER_TEMP/tscheck/node_modules/.bin/tsc" --noEmit --target esnext --module preserve --moduleResolution bundler --allowJs --checkJs --skipLibCheck --types node --typeRoots "$RUNNER_TEMP/tscheck/node_modules/@types" preview/assets/*.mjs
