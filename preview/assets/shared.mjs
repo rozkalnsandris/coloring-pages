@@ -144,3 +144,28 @@ export function queryItems(items, { group, age, level, q }) {
       terms.every((term) => (term.length < 3 ? x.words.split(' ').includes(term) : x.words.includes(term))),
   );
 }
+
+// Rebuild local paths from checked segments before assigning a URL property.
+// Never turn unrestricted text from a page payload into a navigation target.
+export function mediaPath(value, role, expectedId) {
+  if (typeof value !== 'string' || value.length > 200) throw Error('Invalid media reference');
+  const match =
+    /^\/media\/([a-z0-9]+(?:-[a-z0-9]+)*)\/((thumb|preview|print)(?:[.-][a-z0-9-]+)?\.(png|webp))$/.exec(value);
+  if (
+    !match ||
+    match[1].length > 80 ||
+    (expectedId !== undefined && match[1] !== expectedId) ||
+    match[3] !== role ||
+    match[4] !== (role === 'print' ? 'png' : 'webp')
+  ) {
+    throw Error('Invalid local media path');
+  }
+  return '/media/' + encodeURIComponent(match[1]) + '/' + encodeURIComponent(match[2]);
+}
+
+export function topicPath(value) {
+  if (value === '/' || value === '/en/') return value === '/' ? '/' : '/en/';
+  const match = typeof value === 'string' && /^\/(en\/)?([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(value);
+  if (!match) throw Error('Invalid topic route');
+  return (match[1] ? '/en/' : '/') + encodeURIComponent(match[2]);
+}

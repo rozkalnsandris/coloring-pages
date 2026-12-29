@@ -1,4 +1,4 @@
-import { detailPath } from './shared.mjs';
+import { detailPath, mediaPath, topicPath } from './shared.mjs';
 
 // The same Monday 00:10 Europe/Berlin boundary as the existing weekly feature.
 export function weekKey(instant) {
@@ -30,7 +30,7 @@ export async function season({ lang, updateLanguage }) {
       return;
     }
     if ($('#weekly img').getAttribute('src') !== current.thumb) {
-      $('#weekly img').src = current.thumb;
+      $('#weekly img').src = mediaPath(current.thumb, 'thumb', current.id);
       $('#weekly h3').textContent = current.title;
       $('#weekly a').href = detailPath(lang, current.id);
     }
@@ -43,7 +43,7 @@ export async function season({ lang, updateLanguage }) {
   $('[data-now]').href = '#m' + month;
   for (const [i, link] of [...document.querySelectorAll('.events a')].entries()) {
     const event = next[i];
-    link.href = routes[event.topic];
+    link.href = topicPath(routes[event.topic]);
     const time = link.querySelector('time');
     time.dateTime = event.date;
     time.textContent = event.label;

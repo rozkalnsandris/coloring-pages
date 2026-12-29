@@ -1,4 +1,14 @@
-import { changeSelection, detailPath, esc, ico, labels, LIMIT, sheetKeys, translate } from './shared.mjs';
+import {
+  changeSelection,
+  detailPath,
+  esc,
+  ico,
+  labels,
+  LIMIT,
+  mediaPath,
+  sheetKeys,
+  translate,
+} from './shared.mjs';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => document.querySelectorAll(selector);
@@ -6,7 +16,11 @@ const lang = document.documentElement.lang;
 const t = translate(lang),
   text = labels(lang);
 const selectionKey = 'ausmalwiese.preview.sheets.v1';
-const pages = JSON.parse($('#sheets')?.textContent || '[]');
+const activityId = $('.layout')?.dataset.activity;
+const pages = JSON.parse($('#sheets')?.textContent || '[]').map((sheet) => ({
+  preview: mediaPath(sheet.preview, 'preview', activityId),
+  print: mediaPath(sheet.print, 'print', activityId),
+}));
 const collectionLabel = t('Sammlung', 'Collection');
 const aux = $('#aux');
 const index = resource('/data/' + lang + '.json');

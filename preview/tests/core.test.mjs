@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { changeSelection, move, normalize, queryItems, sheetKeys, card } from '../assets/shared.mjs';
+import {
+  changeSelection,
+  move,
+  normalize,
+  queryItems,
+  sheetKeys,
+  card,
+  mediaPath,
+  topicPath,
+} from '../assets/shared.mjs';
 import { weekKey } from '../assets/season.mjs';
 import { schedule } from '../assets/dates.mjs';
 import { fitA4InkBounds } from '../assets/print.mjs';
@@ -125,4 +134,27 @@ test('preview never binds a wildcard, public address or hostname', () => {
   }
   for (const host of ['127.0.0.1', '192.168.1.5', '172.16.0.1', '10.20.30.40'])
     assert.equal(allowedHost(host), true);
+});
+
+test('page data can only select local media for the intended activity and role', () => {
+  const cases = [
+    ['/media/cp-000008/thumb.webp', 'thumb', 'cp-000008'],
+    ['/media/0012345/preview-2.webp', 'preview', '0012345'],
+    ['/media/1234567/print-2-a4-safe-' + 'a'.repeat(64) + '.png', 'print', '1234567'],
+  ];
+  for (const [url, role, id] of cases) assert.equal(mediaPath(url, role, id), url);
+  for (const invalid of [
+    'https://example.org/a.png',
+    '//example.org',
+    '/media/x/../print.png',
+    '/media/abc/print.png?x=1',
+    '/media/abc/preview.png',
+    '/media/abc/print.webp',
+  ]) {
+    assert.throws(() => mediaPath(invalid, 'print'));
+  }
+  assert.throws(() => mediaPath(cases[1][0], 'preview', '1234567'));
+  assert.equal(topicPath('/en/st-martins-day'), '/en/st-martins-day');
+  assert.equal(topicPath('/tiere'), '/tiere');
+  assert.throws(() => topicPath('//example.org/topic'));
 });

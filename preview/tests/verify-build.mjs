@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, realpathSync, lstatSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { routeDetail } from '../lib/route.mjs';
-import { detailPath } from '../assets/shared.mjs';
+import { detailPath, mediaPath } from '../assets/shared.mjs';
 import { origin } from '../lib/shell.mjs';
 
 const root = resolve(process.argv[2]);
@@ -104,6 +104,8 @@ for (const lang of ['de', 'en']) {
     assert.equal(selection[item.id].title, item.title);
     for (const path of [item.thumb, ...pages.flatMap((p) => [p.preview, p.print])]) {
       assert(media.has(path) && path.startsWith('/media/' + item.id + '/'));
+      const role = path === item.thumb ? 'thumb' : path.endsWith('.png') ? 'print' : 'preview';
+      assert.equal(mediaPath(path, role, item.id), path);
       linked.add(path);
     }
   }
