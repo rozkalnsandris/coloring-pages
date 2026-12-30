@@ -147,6 +147,7 @@ export function detail(v: View, item: ViewItem): string {
           <button class="secondary shareBtn" data-action="share" aria-label="${share}">${ico('share', 20)}<span>${share}</span></button>
         </div>
         <div class="infoLine">${ico('tick', 18)}${t('Kostenlos und ohne Anmeldung', 'Free, no account needed')}</div>
+        <div class="infoLine">${t('Das Wasserzeichen ist nur in der Vorschau — Ausdruck und PNG-Download sind ohne Wasserzeichen.', 'The watermark is only on the preview — your printout and PNG download come without it.')}</div>
         <div class="story"><h2>${t('Deine Malvorlage', 'Your coloring page')}</h2><p>${esc(story)}</p></div>
         ${saveButton(lang, item, 'saveLong')}
         <button class="issue" data-action="report">${t('Problem mit dem Bild?', 'Problem with this picture?')}</button>
