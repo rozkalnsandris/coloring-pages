@@ -2,6 +2,7 @@ import { INITIAL, STEP, card, detailPath, esc, ico, labels, topicIcon, translate
 import { categoryIcon, flight, line } from './art.ts';
 import { json, modal, shell, urlFor } from './shell.ts';
 import { ranking } from './catalog.ts';
+import { seoText } from './seo.ts';
 import type { Lang, View, ViewItem } from './catalog.ts';
 
 export const icons = {
@@ -91,6 +92,7 @@ function hero(v: View) {
 
 function groupHeader(v, group, number) {
   const t = translate(v.lang);
+  const seo = number === 1 ? seoText(v.lang, group.id) : undefined;
   const parent = v.categories.find((g) => v.children(g.id).includes(group));
   const links = v.children(group.id);
   const category = parent ? `<a href="${parent.href}">${esc(parent.label)}</a>${ico('next', 16)}` : '';
@@ -99,9 +101,9 @@ function groupHeader(v, group, number) {
     ${category}<a href="${v.path('themen')}">${t('Themen', 'Topics')}</a>
   </nav>
   <section class="groupHero">
-    <h1>${icons[group.id] ? categoryIcon(icons[group.id], 38) : ''}${esc(group.label)}
+    <h1>${icons[group.id] ? categoryIcon(icons[group.id], 38) : ''}${esc(seo ? seo.h1 : group.label)}
       ${number > 1 ? ' · ' + labels(v.lang).page(number) : ''}</h1>
-    <p>${t('Kostenlos ausmalen und auf A4 drucken.', 'Free coloring pages to print on A4.')}</p>
+    <p>${seo ? esc(seo.intro) : t('Kostenlos ausmalen und auf A4 drucken.', 'Free coloring pages to print on A4.')}</p>
     ${search(v, group)}
   </section>
   ${
@@ -223,6 +225,7 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
     t = translate(lang);
   const group = v.groups[key],
     list = group ? group.members : v.items;
+  const seo = group && number === 1 ? seoText(lang, key) : undefined;
   const offset = number === 1 ? 0 : INITIAL + (number - 2) * STEP;
   const part = list.slice(offset, offset + (number === 1 ? INITIAL : STEP));
   const count = offset + part.length,
@@ -233,8 +236,11 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
     'Free printable coloring pages for kids',
   );
   const title =
-    (group ? group.label + t(' – Ausmalbilder zum Ausdrucken', ' – Printable coloring pages') : mainTitle) +
-    sub;
+    (seo
+      ? seo.title
+      : group
+        ? group.label + t(' – Ausmalbilder zum Ausdrucken', ' – Printable coloring pages')
+        : mainTitle) + sub;
   const description = group
     ? t(
         'Entdecke kostenlose Malvorlagen zum Thema ' +
@@ -249,6 +255,11 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
         'Explore dinosaurs, unicorns, animals and vehicles. Print coloring pages on A4 or save a PNG for free. No account needed.',
       );
   const headingText = group ? labels(lang).results(list.length) : t('Bild auswählen', 'Pick a picture') + sub;
+  const guide = seo?.guide
+    ? `<section class="intro"><h2>${esc(seo.guide.heading)}</h2>${seo.guide.paragraphs
+        .map((paragraph) => `<p>${esc(paragraph)}</p>`)
+        .join('')}</section>`
+    : '';
   const options = filters(v, list);
   const top = group
     ? groupHeader(v, group, number)
@@ -259,7 +270,7 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
     v,
     {
       title,
-      description: description + sub,
+      description: (seo ? seo.description : description) + sub,
       kind: !key && number === 1 ? 'home' : 'inside',
       key,
       number,
@@ -288,6 +299,6 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
           ${t('Mehr anzeigen', 'Show more')}${ico('down', 18)}</a>
         <small>${count}${t(' von ', ' of ')}${list.length}</small>
       </div>
-    </section>${options}${!group && number === 1 ? weekly(v) : ''}`,
+    </section>${guide}${options}${!group && number === 1 ? weekly(v) : ''}`,
   );
 }
