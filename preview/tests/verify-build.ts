@@ -1,6 +1,6 @@
 // Offline link and localization audit. No browser, accounts, API or public network.
 import assert from 'node:assert/strict';
-import { readFileSync, realpathSync, lstatSync } from 'node:fs';
+import { readFileSync, readdirSync, realpathSync, lstatSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { routeDetail } from '../lib/route.ts';
 import { detailPath, mediaPath, topicIcons } from '../assets/shared.mjs';
@@ -64,6 +64,24 @@ for (const [from, to] of Object.entries(manifest.legacyPaths)) {
   assert(!Object.hasOwn(manifest.legacyPaths, to));
   assert(files.has(route(to)), to);
 }
+
+// Reverse invariant: every file the build left on disk must be registered in
+// the manifest (files, or media for embedded builds). server.ts serves only
+// manifest paths, so a page written to disk without registration would look
+// fine in the output folder yet silently 404 at runtime. This direction is
+// not covered by the per-file loop below, which only walks manifest entries.
+const registered = new Set([...files, ...media]);
+const onDisk: string[] = [];
+(function walk(dir: string, prefix: string) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = prefix + '/' + entry.name;
+    if (entry.isDirectory()) walk(join(dir, entry.name), path);
+    else onDisk.push(path);
+  }
+})(root, '');
+assert(onDisk.length >= files.size, 'disk walk found fewer files than the manifest lists');
+for (const path of onDisk)
+  assert(registered.has(path), 'On disk but not registered in the manifest: ' + path);
 for (const file of files) {
   assert(lstatSync(join(root, file)).isFile());
   if (!file.endsWith('.html')) continue;
