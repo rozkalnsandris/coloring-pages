@@ -1296,6 +1296,36 @@ body:has(dialog[open]) {
   color: oklch(50% 0.19 27);
   font-weight: 700;
 }
+.reportText {
+  margin: 0 0 4px;
+}
+.reportText[hidden] {
+  display: none;
+}
+.reportText label {
+  display: block;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+}
+.reportText textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+  background: #faf9ff;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 11px 13px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+  resize: vertical;
+}
+.reportText textarea:focus-visible {
+  outline: 2px solid var(--dark);
+  outline-offset: 2px;
+}
 #results:focus-visible {
   outline: none;
   text-decoration: underline;

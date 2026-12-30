@@ -440,10 +440,15 @@ test('report reasons and wording mirror the legacy detail page in both languages
   }
   assert.ok(de.includes('data-report-form') && de.includes('data-report-submit'));
   assert.ok(de.includes('>Melden</button>'));
+  assert.ok(de.includes('data-report-text hidden'), 'free-text box starts hidden');
+  assert.ok(de.includes('Was genau ist das Problem?'));
+  assert.ok(de.includes('<textarea name="text" rows="3" maxlength="200"></textarea>'));
   const enForm = reportForm('en');
   assert.ok(enForm.includes('<legend>What went wrong?</legend>'));
   for (const reason of reportReasons) assert.ok(enForm.includes(reason.en), reason.value);
   assert.ok(enForm.includes('>Report</button>'));
+  assert.ok(enForm.includes('What exactly is the problem?'));
+  assert.ok(enForm.includes('maxlength="200"'));
 });
 
 test('sendReport posts the legacy payload and only accepts an ok:true reply', async () => {
@@ -464,6 +469,20 @@ test('sendReport posts the legacy payload and only accepts an ok:true reply', as
     cache: 'no-store',
     body: JSON.stringify({ id: '3147286', page: 2, reason: 'image' }),
   });
+  calls.length = 0;
+  assert.equal(await sendReport(reply(true, { ok: true }), '3147286', 1, 'other', '  Kaputter Rand  '), true);
+  assert.deepEqual(JSON.parse(calls[0][1].body), {
+    id: '3147286',
+    page: 1,
+    reason: 'other',
+    text: 'Kaputter Rand',
+  });
+  calls.length = 0;
+  assert.equal(await sendReport(reply(true, { ok: true }), '3147286', 1, 'other', '   '), true);
+  assert.deepEqual(JSON.parse(calls[0][1].body), { id: '3147286', page: 1, reason: 'other' });
+  calls.length = 0;
+  assert.equal(await sendReport(reply(true, { ok: true }), '3147286', 1, 'other'), true);
+  assert.deepEqual(JSON.parse(calls[0][1].body), { id: '3147286', page: 1, reason: 'other' });
   assert.equal(await sendReport(reply(true, { ok: false }), '3147286', 1, 'print'), false);
   assert.equal(await sendReport(reply(false, { ok: true }), '3147286', 1, 'print'), false);
   assert.equal(
@@ -491,7 +510,9 @@ test('sendReport posts the legacy payload and only accepts an ok:true reply', as
 test('report action sends through the endpoint contract, with no clipboard fallback left', () => {
   const app = readFileSync(new URL('../assets/app.mjs', import.meta.url), 'utf8');
   assert.ok(app.includes("t('Fehler melden', 'Report a problem')"));
-  assert.ok(app.includes('sendReport(fetch, activityId, page, reason)'));
+  assert.ok(app.includes('sendReport(fetch, activityId, page, reason, text)'));
+  assert.ok(app.includes("textWrap.hidden = new FormData(form).get('reason') !== 'other'"));
+  assert.ok(app.includes("reason === 'other' && typeof rawText === 'string'"));
   assert.ok(app.includes('report: openReport'));
   assert.ok(!app.includes('wird nichts gesendet'), 'test-mode copy fallback must be gone');
   assert.ok(!app.includes('does not send a report'), 'test-mode copy fallback must be gone');

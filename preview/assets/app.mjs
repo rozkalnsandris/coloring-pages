@@ -363,18 +363,24 @@ function openReport() {
   aux.addEventListener('cancel', keepOpen);
   aux.addEventListener('close', () => aux.removeEventListener('cancel', keepOpen), { once: true });
   form.querySelector('input[name="reason"]')?.focus({ preventScroll: true });
+  const textWrap = form.querySelector('[data-report-text]');
+  form.addEventListener('change', () => {
+    if (textWrap) textWrap.hidden = new FormData(form).get('reason') !== 'other';
+  });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (reporting) return;
     const reason = new FormData(form).get('reason');
     if (typeof reason !== 'string' || !reason) return;
+    const rawText = new FormData(form).get('text');
+    const text = reason === 'other' && typeof rawText === 'string' ? rawText : '';
     reporting = true;
     submit.disabled = true;
     if (closer) closer.disabled = true;
     status.textContent = '';
     delete status.dataset.state;
     const page = Number($('.pageTab[aria-pressed="true"]')?.dataset.pageIndex || 0) + 1;
-    const sent = await sendReport(fetch, activityId, page, reason);
+    const sent = await sendReport(fetch, activityId, page, reason, text);
     reporting = false;
     submit.disabled = false;
     if (closer) closer.disabled = false;
