@@ -26,7 +26,9 @@ export const cards = (lang: Lang, items: ViewItem[], eager: boolean = false) =>
 export const groupLink = (g: View['groups'][string]) =>
   `<a class="topicLink" href="${g.href}">${esc(g.label)}<span>${g.members.length}</span></a>`;
 const directoryLink = (g: View['groups'][string]) =>
-  `<a class="topicLink" href="${g.href}"><span class="topicIco">${topicIcon(g.id)}</span>${esc(g.label)}<span>${g.members.length}</span></a>`;
+  `<a class="topicLink" href="${g.href}">${topicIcon(g.id)}${esc(g.label)}<span>${g.members.length}</span></a>`;
+const categoryLink = (g: View['groups'][string]) =>
+  `<a class="topicLink" href="${g.href}">${icons[g.id] ? categoryIcon(icons[g.id], 24) : ''}${esc(g.label)}<span>${g.members.length}</span></a>`;
 
 function search(v: View, group?: View['groups'][string]) {
   const t = translate(v.lang);
@@ -197,11 +199,11 @@ export function allTopics(v: View): string {
     v,
     { key: 'themen', title, description },
     `<a class="path" href="${v.home}">${ico('back', 18)}${t('Alle Bilder', 'All pictures')}</a>
-    <h1>${title}</h1><nav class="categoryNav">${v.categories.map(groupLink).join('')}</nav>
+    <h1>${title}</h1><nav class="categoryNav">${v.categories.map(categoryLink).join('')}</nav>
     <div class="topicDirectory">${v.categories
       .map(
         (g) => `<section id="${g.id}">
-      <h2><a href="${g.href}">${esc(g.label)}${ico('right', 20)}</a></h2>
+      <h2><a href="${g.href}">${icons[g.id] ? categoryIcon(icons[g.id], 26) : ''}${esc(g.label)}${ico('right', 20)}</a></h2>
       <div class="gridLinks">${v.children(g.id).map(directoryLink).join('')}</div>
     </section>`,
       )

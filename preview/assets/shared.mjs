@@ -96,6 +96,97 @@ const icons = {
 };
 /** @param {string} key @param {number} [size] @returns {string} inline SVG markup */
 export const ico = (key, size) => svg(icons[key], key, size);
+const colorSvg = (body, name, size = 26) =>
+  '<svg class="cicon i-' +
+  name +
+  '" width="' +
+  size +
+  '" height="' +
+  size +
+  '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' +
+  body +
+  '</svg>';
+/** Filled duotone icons for topics and categories: natural fills, dark outline via currentColor. */
+export const colorIcons = {
+  dino: '<path fill="#93e28a" d="M15.9 3.2c1-.3 2 .3 2.3 1.3.3 1-.3 2.1-1.2 2.4l-1.7.5c-.1 1.9-.7 3.6-1.7 5.1 1 .5 1.7 1.5 2 2.7l.7 3.1h-3l-.8-2.6c-1.1.4-2.3.5-3.5.3l-.7 2.3H5.1l.6-3.1C4.6 16.1 4.1 14.8 4.1 13.4c0-2.8 1.9-5 4.6-5.7l-.5-2.5 2.5.2c1.3-1.2 3-2 4.6-2.2Z"/><circle cx="16.2" cy="5" r=".9" fill="#252147" stroke="none"/><path fill="#43a85c" d="M5.7 18.2c1.6.9 3.6 1.3 5.7 1.2l-.3 1.9H8l-.5-2.4c-.7-.1-1.3-.4-1.8-.7Z"/>',
+  barn: '<path fill="#ff9a8a" d="M4 21v-11L12 4l8 6v11h-5.4v-6.4H9.4V21Z"/><path fill="#ef5b4d" d="M12 3.6 3.4 10.2l1.5 1.9L12 6.5l7.1 5.6 1.5-1.9Z"/><path fill="#fff1cf" d="M9.4 21v-6.4h5.2V21Z"/><path d="M9.4 14.6l5.2 6.4m0-6.4-5.2 6.4" stroke="#a06a35" fill="none"/>',
+  paw: '<g fill="#ffa26b"><ellipse rx="2.5" ry="3.1" cx="4.4" cy="11" transform="rotate(-20 4.4 11)"/><ellipse rx="2.5" ry="3.3" cx="9.5" cy="5.7" transform="rotate(-10 9.5 5.7)"/><ellipse rx="2.5" ry="3.3" cx="16.2" cy="6.2" transform="rotate(15 16.2 6.2)"/><ellipse rx="2.3" ry="3" cx="19.9" cy="12" transform="rotate(20 19.9 12)"/></g><path fill="#f97f45" d="M7.8 14.3c3-5.6 6.7-4.7 8.7.7 4.8 5.7.5 7.4-3.2 5.4-2.9-1.5-4 .7-6.3.4-3.9-.5-2.1-4.7.8-6.5Z"/>',
+  fish: '<path fill="#7fe3d8" d="M7.2 12c2-3.3 4.9-5 8-5 2.4 0 4.5 1.1 6 3 .4.5.4 1.1 0 1.6-1.5 1.9-3.6 3-6 3-3.1 0-6-1.7-8-3.6Z"/><path fill="#25b3a7" d="M7.6 12 3.4 8.4v7.2Z"/><circle cx="17" cy="10.6" r="1" fill="#252147" stroke="none"/><path d="M12.5 8.2c.8 1.2.8 6.4 0 7.6" fill="none" stroke="#25b3a7"/>',
+  lion: '<circle cx="12" cy="12" r="9.2" fill="#f97f45"/><circle cx="7.9" cy="6.6" r="1.9" fill="#f97f45"/><circle cx="16.1" cy="6.6" r="1.9" fill="#f97f45"/><circle cx="12" cy="12.4" r="5.8" fill="#ffd94d"/><circle cx="10" cy="11.6" r=".95" fill="#252147" stroke="none"/><circle cx="14" cy="11.6" r=".95" fill="#252147" stroke="none"/><path fill="#f77fb0" stroke="none" d="M12 13.1l-1 1.2h2Z"/><path d="M10.9 15.6c.6.5 1.6.5 2.2 0" fill="none"/>',
+  car: '<path fill="#8fd0ff" d="m5 10 2-5h8l3 5 3 1 1 6H2l1-6Z"/><path fill="#ffffff" d="m6.2 10 1.9-4h2.9v4zm4.8 0V6h2.9l2.9 4Z"/><circle cx="6.2" cy="17" r="2.5" fill="#8ea3bd"/><circle cx="17.6" cy="17" r="2.5" fill="#8ea3bd"/><circle cx="6.2" cy="17" r="1" fill="#dbe4f0" stroke="none"/><circle cx="17.6" cy="17" r="1" fill="#dbe4f0" stroke="none"/>',
+  crane:
+    '<path fill="#ffd94d" d="M3.2 16.6v-6.8h7.6v6.8Z"/><path fill="#8fd0ff" d="M5 11.4h4.2v3H5Z"/><path fill="#ffb020" d="m10.8 9.8 9-5.2.9 1.5-9.9 5.7Z"/><path d="M19.9 6v3.4c0 1.8 2 1.6 2 3.1 0 1.2-1 2.1-2.2 2.1" fill="none"/><path fill="#ffb020" d="M12.8 16.6h5.4l2.4 2h-7.8Z"/><circle cx="6.8" cy="18.4" r="2" fill="#8ea3bd"/><circle cx="16.4" cy="18.4" r="2" fill="#8ea3bd"/>',
+  ambulance:
+    '<path fill="#ffffff" d="M3 18V8.8A1.8 1.8 0 0 1 4.8 7h9.4A1.8 1.8 0 0 1 16 8.8V18Z"/><path fill="#ffffff" d="M16 10.4h1.7c.7 0 1.3.3 1.7.9l1.8 2.6c.3.4.4.8.4 1.3V18H16Z"/><path fill="#8fd0ff" d="M16.9 11.5h.5c.3 0 .6.1.8.4l1.2 1.7h-2.5Z"/><path fill="#ef5b4d" stroke="none" d="M8.1 9.3h2.7v2.1h2.1v2.7h-2.1v2.1H8.1v-2.1H6v-2.7h2.1Z"/><circle cx="7.4" cy="18.2" r="1.9" fill="#8ea3bd"/><circle cx="16.6" cy="18.2" r="1.9" fill="#8ea3bd"/>',
+  bus: '<rect x="4" y="4" width="16" height="13.5" rx="2.5" fill="#ffd94d"/><path fill="#8fd0ff" d="M6.2 6.4h11.6v3.8H6.2Z"/><path d="M4 11.6h16" fill="none"/><circle cx="7.6" cy="14.6" r="1.1" fill="#ffffff"/><circle cx="16.4" cy="14.6" r="1.1" fill="#ffffff"/><path d="M8 20.6l1-3.1m7 3.1-1-3.1" fill="none"/>',
+  letter:
+    '<rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="#8fd0ff"/><path d="m8 17.2 4-9.7 4 9.7m-6.7-3.1h5.4" fill="none" stroke="#4a90d9" stroke-width="2.1"/>',
+  owl: '<path fill="#cdbcff" d="M7 4.4C5.4 5.8 4.6 7.9 4.6 10.6v3.2a7.4 7.4 0 0 0 14.8 0v-3.2c0-2.7-.8-4.8-2.4-6.2-1.5 1-3.2 1.5-5 1.5s-3.5-.5-5-1.5Z"/><ellipse cx="12" cy="16" rx="3.3" ry="2.9" fill="#fff1cf"/><circle cx="9.3" cy="10.4" r="2" fill="#ffffff"/><circle cx="14.7" cy="10.4" r="2" fill="#ffffff"/><circle cx="9.3" cy="10.4" r=".95" fill="#252147" stroke="none"/><circle cx="14.7" cy="10.4" r=".95" fill="#252147" stroke="none"/><path fill="#ffb020" stroke="none" d="M12 12.7l-1.2 1.5h2.4Z"/>',
+  cube: '<path fill="#c8f2c0" d="M12 3 20.5 7.7 12 12.4 3.5 7.7Z"/><path fill="#93e28a" d="M3.5 7.7 12 12.4V21l-8.5-4.7Z"/><path fill="#43a85c" d="M20.5 7.7 12 12.4V21l8.5-4.7Z"/>',
+  church:
+    '<path fill="#dbe4f0" d="M12 5.6 5 10.2V21.5h14V10.2Z"/><path fill="#ef5b4d" d="M12 4.8 3.8 10.6l1.4 1.9L12 7.9l6.8 4.6 1.4-1.9Z"/><path fill="#ffb020" stroke="none" d="M11.3 1h1.4v1.2h1.2v1.4h-1.2v1.6h-1.4V3.6H10.1V2.2h1.2Z"/><circle cx="12" cy="12.6" r="1.7" fill="#8fd0ff"/><path fill="#8ea3bd" d="M10.2 21.5v-3.4a1.8 1.8 0 0 1 3.6 0v3.4Z"/>',
+  palette:
+    '<path fill="#fff1cf" d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-.9 1.9-1.9 0-.8-.6-1.3-.6-2 0-1 .8-1.7 1.9-1.7h1.6a4.7 4.7 0 0 0 4.7-4.7C21.5 6.6 17.2 3.5 12 3.5Z"/><circle cx="7.7" cy="10.3" r="1.5" fill="#ef5b4d" stroke="none"/><circle cx="11.9" cy="6.9" r="1.5" fill="#4a90d9" stroke="none"/><circle cx="16.3" cy="9.3" r="1.5" fill="#43a85c" stroke="none"/><circle cx="8.2" cy="15.3" r="1.5" fill="#ffb020" stroke="none"/>',
+  scissors:
+    '<path d="M8.4 14.2 19.5 3.2M15.6 14.2 4.5 3.2" fill="none" stroke="#8ea3bd" stroke-width="2.4"/><circle cx="6.2" cy="17.2" r="3.1" fill="#ffc2dd"/><circle cx="17.8" cy="17.2" r="3.1" fill="#ffc2dd"/><circle cx="6.2" cy="17.2" r="1.2" fill="#ffffff" stroke="none"/><circle cx="17.8" cy="17.2" r="1.2" fill="#ffffff" stroke="none"/>',
+  house:
+    '<path fill="#fff1cf" d="M6.2 9.8V20h11.6V9.8Z"/><path fill="#ef5b4d" d="M12 3.8 3.6 11l1.6 1.8L12 7.2l6.8 5.6L20.4 11Z"/><path fill="#d9a066" d="M10 20v-4.8h4V20Z"/><circle cx="12" cy="11.8" r="1.3" fill="#8fd0ff"/>',
+  castle:
+    '<path fill="#cdbcff" d="M4 21V5.4h3v2.8h2.4V5.4h5.2v2.8h2.4V5.4h3V21Z"/><path d="M12 5.4V2.6" fill="none"/><path fill="#ffb020" stroke="none" d="M12 2.6l2.7.9-2.7.9Z"/><path fill="#8b6fe8" d="M10.3 21v-3.6a1.7 1.7 0 0 1 3.4 0V21Z"/><circle cx="6.9" cy="13" r="1.1" fill="#ffffff"/><circle cx="17.1" cy="13" r="1.1" fill="#ffffff"/>',
+  flower:
+    '<g fill="#ffc2dd"><circle cx="12" cy="5" r="2.1"/><circle cx="16" cy="7.8" r="2.1"/><circle cx="14.9" cy="12.3" r="2.1"/><circle cx="9.1" cy="12.3" r="2.1"/><circle cx="8" cy="7.8" r="2.1"/></g><circle cx="12" cy="9.3" r="2" fill="#ffd94d"/><path d="M12 13.6V21" fill="none" stroke="#43a85c" stroke-width="2"/><path fill="#93e28a" d="M12 17.8c-2.3.2-3.9-.8-4.6-2.8 2.3-.2 3.9.8 4.6 2.8Z"/>',
+  apple:
+    '<path fill="#ff9a8a" d="M12 7.8c-1.1-1.3-2.9-2-4.6-1.6C4.9 6.7 3.8 9.3 4.4 12.3c.5 2.6 2 5.3 3.4 6.8.8.9 2 1.1 3.1.4.4-.2.8-.2 1.2 0 1.1.7 2.3.5 3.1-.4 1.4-1.5 2.9-4.2 3.4-6.8.6-3-.5-5.6-3-6.1-1.7-.4-3.5.3-4.6 1.6Z"/><path fill="#ef5b4d" d="M4.7 13.8c.7 2.2 1.9 4.3 3.1 5.5.8.9 2 1.1 3.1.4.4-.2.8-.2 1.2 0 1.1.7 2.3.5 3.1-.4 1.2-1.2 2.4-3.3 3.1-5.5-2 1.2-4.6 1.9-7.3 1.9s-5.3-.7-7.3-1.9Z"/><path d="M12 7.8c0-2 .8-3.5 2.5-4.4" fill="none" stroke="#a06a35"/><path fill="#93e28a" d="M12.6 5c.4-1.9 1.8-3 3.9-3.1.1 2-1 3.5-2.9 4.1Z"/>',
+  flag: '<path d="M6 21.5V3" fill="none" stroke="#a06a35" stroke-width="2"/><path fill="#3c3c44" d="M6 3.8c2.3-1.2 4.2 1 6.5.2 1.3-.5 2.4-.5 3.5.2v2.3c-1.1-.7-2.2-.7-3.5-.2-2.3.8-4.2-1.4-6.5-.2Z"/><path fill="#ef5b4d" d="M6 6.1c2.3-1.2 4.2 1 6.5.2 1.3-.5 2.4-.5 3.5.2v2.3c-1.1-.7-2.2-.7-3.5-.2-2.3.8-4.2-1.4-6.5-.2Z"/><path fill="#ffd94d" d="M6 8.4c2.3-1.2 4.2 1 6.5.2 1.3-.5 2.4-.5 3.5.2v2.3c-1.1-.7-2.2-.7-3.5-.2-2.3.8-4.2-1.4-6.5-.2Z"/>',
+  peaks:
+    '<path fill="#8fd0ff" d="M8.6 20 15 10.3l2.6 3.3 1.5-1.8L21.6 20Z"/><path fill="#ffffff" stroke="none" d="M15 10.3l-1.5 2.4h3Z"/><path fill="#43a85c" d="M5 10.6 7.8 15.4H6.4l2.4 3.4H1.2l2.4-3.4H2.2Z"/><path fill="#a06a35" d="M4.4 18.8h1.2V20H4.4Z"/>',
+  briefcase:
+    '<path fill="none" d="M9 7.5V6A2.5 2.5 0 0 1 11.5 3.5h1A2.5 2.5 0 0 1 15 6v1.5"/><rect x="3.5" y="7.5" width="17" height="12" rx="2.5" fill="#d9a066"/><path fill="#a06a35" d="M3.5 11.9h17v2.4H3.5Z"/><rect x="10.4" y="11.1" width="3.2" height="3" rx="1" fill="#ffd94d"/>',
+  abacus:
+    '<rect x="4" y="3.5" width="16" height="17" rx="2" fill="#fff1cf"/><path d="M4 8h16M4 12.7h16M4 17.4h16" fill="none"/><circle cx="8.2" cy="8" r="1.5" fill="#ef5b4d" stroke="none"/><circle cx="13" cy="8" r="1.5" fill="#4a90d9" stroke="none"/><circle cx="16.5" cy="12.7" r="1.5" fill="#43a85c" stroke="none"/><circle cx="9.6" cy="12.7" r="1.5" fill="#ffb020" stroke="none"/><circle cx="10.2" cy="17.4" r="1.5" fill="#4a90d9" stroke="none"/><circle cx="15" cy="17.4" r="1.5" fill="#ef5b4d" stroke="none"/>',
+  book: '<path fill="#ffb020" d="M12 7C10 5 6 5 2 5v14c4 0 8 0 10 2 2-2 6-2 10-2V5c-4 0-8 0-10 2Z"/><path fill="#fff1cf" d="M12 8.4C10.3 6.8 6.9 6.5 3.8 6.8v11c3.1-.3 6.5 0 8.2 1.6 1.7-1.6 5.1-1.9 8.2-1.6v-11c-3.1-.3-6.5 0-8.2 1.6Z"/><path d="M12 8.4v11" fill="none"/><path d="M5.5 9.8h3.4m-3.4 3h3.4m6.2-3h3.4m-3.4 3h3" fill="none" stroke="#f97f45"/>',
+  rocket:
+    '<path fill="#ffffff" d="M12 2.8c2.7 2.2 4.2 5.3 4.2 9l-4.2 3.6-4.2-3.6c0-3.7 1.5-6.8 4.2-9Z"/><circle cx="12" cy="9.2" r="1.9" fill="#8fd0ff"/><path fill="#8b6fe8" d="M7.8 11.6 5 16.6c1.8.1 3.4-.3 4.7-1.3Zm8.4 0 2.8 5c-1.8.1-3.4-.3-4.7-1.3Z"/><path fill="#ffb020" d="M10.2 17.9c.4 1.5 1 2.7 1.8 3.5.8-.8 1.4-2 1.8-3.5-1.2.6-2.4.6-3.6 0Z"/><path fill="#ef5b4d" stroke="none" d="M11 19.2c.3.8.6 1.4 1 1.9.4-.5.7-1.1 1-1.9-.7.3-1.3.3-2 0Z"/>',
+  ball: '<circle cx="12" cy="12" r="9" fill="#ffffff"/><path fill="#cdbcff" stroke="none" d="M12 3.1a9 9 0 0 1 3.2.6L12 6.4 8.8 3.7a9 9 0 0 1 3.2-.6Z"/><path fill="#8b6fe8" stroke="none" d="m12 7.4 3 2.2-1.1 3.5h-3.8L9 9.6Z"/><path d="M12 3.2v4.2m7.5 1.6-4.5.9m1.8 7.9-2.9-4.7m-7.7 4.7 2.9-4.7M4.5 9l4.5.9" fill="none"/>',
+  carrot:
+    '<path fill="#93e28a" d="M13.4 10.2c-.4-2.2.2-4.2 1.6-5.9.6 1.9.3 3.9-.7 5.7Zm.2.1c-1.7-1.5-2.6-3.4-2.6-5.8 1.5 1.2 2.4 3 2.6 5.8Zm.1-.1c.9-2.1 2.4-3.5 4.5-4.2-.5 2-1.8 3.5-3.7 4.4Z"/><path fill="#ffa26b" d="M13.7 10.2c.8 2.8-.5 6-2.8 8.8-1.4 1.7-3.2 2.9-4.8 3.4-.4-1.6.3-3.7 1.5-5.6 1.9-2.8 4.1-4.7 6.1-4.6Z"/><path d="M9.7 14.7h2.5M8.3 17.7h2.3" fill="none" stroke="#f97f45"/>',
+  pacifier:
+    '<path fill="#ffd94d" d="M10.1 2.9a1.9 1.9 0 0 1 3.8 0v2.9a1.9 1.9 0 0 1-3.8 0Z"/><ellipse cx="12" cy="11.3" rx="7.6" ry="4.1" fill="#ffc2dd"/><circle cx="12" cy="11.3" r="1.6" fill="#f77fb0"/><path d="M8.4 14.8c0 3.1 1.6 5 3.6 5s3.6-1.9 3.6-5" fill="none" stroke="#f77fb0" stroke-width="2"/>',
+  note: '<path fill="#cdbcff" d="M9.5 17.9V5.7L19.5 3.5v12h-2V6.1l-8 1.8Z"/><ellipse cx="6.8" cy="18.1" rx="2.8" ry="2.2" fill="#8b6fe8"/><ellipse cx="17" cy="15.7" rx="2.8" ry="2.2" fill="#8b6fe8"/>',
+  dragon:
+    '<path fill="#ffd94d" d="M8.2 8.4C7.2 6 5.3 4.6 3 4.3c.7 1.9.9 3.8.5 5.7Zm7.6 0c1-2.4 2.9-3.8 5.2-4.1-.7 1.9-.9 3.8-.5 5.7Z"/><path fill="#93e28a" d="M6.2 13.4V10a5.8 5.8 0 0 1 11.6 0v3.4c0 1.4-.7 2.2-1.7 3-.9.8-1.4 1.7-1.6 3H9.5c-.2-1.3-.7-2.2-1.6-3-1-.8-1.7-1.6-1.7-3Z"/><ellipse cx="12" cy="15.4" rx="3.3" ry="2.1" fill="#c8f2c0"/><circle cx="9.5" cy="11.2" r=".95" fill="#252147" stroke="none"/><circle cx="14.5" cy="11.2" r=".95" fill="#252147" stroke="none"/><circle cx="10.9" cy="15.4" r=".6" fill="#252147" stroke="none"/><circle cx="13.1" cy="15.4" r=".6" fill="#252147" stroke="none"/>',
+  person:
+    '<circle cx="12" cy="8" r="3.7" fill="#ffc98f"/><path fill="#a06a35" d="M8.3 8.2C7.9 5.8 9.6 4 12 4s4.1 1.8 3.7 4.2C14.8 6.8 13.5 6.1 12 6.1s-2.8.7-3.7 2.1Z"/><path fill="#8fd0ff" d="M5.2 20.6c.9-3.5 3.6-5.3 6.8-5.3s5.9 1.8 6.8 5.3Z"/>',
+  unicorn:
+    '<path fill="#ffd94d" d="M12 6.4 13.5 1.6h-3Z"/><path fill="#ffc2dd" d="M8.2 6.8 6.2 3.4l3.5 1.1Zm7.6 0 2-3.4-3.5 1.1Z"/><path fill="#ffffff" d="M7.6 6.4C6.7 9.2 6.3 12 6.6 14.9l.4 3.2c.1 1.1 1 1.9 2.1 1.9h5.8c1.1 0 2-.8 2.1-1.9l.4-3.2c.3-2.9-.1-5.7-1-8.5Z"/><ellipse cx="12" cy="16.7" rx="3.2" ry="2.3" fill="#ffc2dd"/><circle cx="9.4" cy="11.2" r=".9" fill="#252147" stroke="none"/><circle cx="14.6" cy="11.2" r=".9" fill="#252147" stroke="none"/><circle cx="10.9" cy="16.7" r=".55" fill="#f77fb0" stroke="none"/><circle cx="13.1" cy="16.7" r=".55" fill="#f77fb0" stroke="none"/>',
+  candle:
+    '<path fill="#ffb020" d="M12 2.6c1 1.3 1.6 2.4 1.6 3.5a1.6 1.6 0 0 1-3.2 0c0-1.1.6-2.2 1.6-3.5Z"/><path fill="#ffd94d" stroke="none" d="M12 5c.5.7.8 1.2.8 1.8a.8.8 0 0 1-1.6 0c0-.6.3-1.1.8-1.8Z"/><path d="M12 8.4v2.4" fill="none"/><rect x="9" y="10.8" width="6" height="10.2" rx="1.2" fill="#ef5b4d"/><path fill="#ffffff" d="M9 12.4c1 .8 2 .8 3 0 1 .8 2 .8 3 0v-1.6H9Z"/>',
+  leaf: '<path fill="#ffa26b" d="M5.5 18.5C5.5 10.5 10.5 5.5 19.5 4.5c0 9-5 14.5-14 14Z"/><path fill="#f97f45" d="M5.5 18.5C8 13.5 12 9.5 16.5 7.5c-1.7 6.1-5.5 10.1-11 11Z"/><path d="M5.5 18.5C8 13.5 12 9.5 16.5 7.5" fill="none" stroke="#252147" stroke-width="1.1"/>',
+  backpack:
+    '<path fill="none" d="M9.8 6.6V5.4A2.4 2.4 0 0 1 12.2 3a2.4 2.4 0 0 1 2.4 2.4v1.2"/><rect x="6" y="6.6" width="12.4" height="13.9" rx="4" fill="#8fd0ff"/><path fill="#4a90d9" d="M6 11.6h12.4v4.9a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4Z"/><rect x="9.2" y="14.2" width="6" height="4.4" rx="1.8" fill="#ffd94d"/>',
+  mask: '<path fill="#cdbcff" d="M3 8.3c3-1.4 6-2 9-2s6 .6 9 2c-.3 3.6-1.9 6.2-4.2 7.3-1.6.7-3.3.5-4.8-.4-1.5.9-3.2 1.1-4.8.4C4.9 14.5 3.3 11.9 3 8.3Z"/><path fill="#ffffff" d="M6.1 11.1c1.3-1.1 2.9-1.1 4.2 0-1.3 1.1-2.9 1.1-4.2 0Zm7.6 0c1.3-1.1 2.9-1.1 4.2 0-1.3 1.1-2.9 1.1-4.2 0Z"/><circle cx="5.4" cy="7.6" r=".9" fill="#ffb020" stroke="none"/><circle cx="18.6" cy="7.6" r=".9" fill="#ffb020" stroke="none"/><circle cx="12" cy="8.6" r=".9" fill="#f77fb0" stroke="none"/>',
+  pine: '<path fill="#ffd94d" stroke="none" d="m12 1.4.7 1.5 1.6.2-1.2 1.1.3 1.6L12 5l-1.4.8.3-1.6-1.2-1.1 1.6-.2Z"/><path fill="#43a85c" d="M12 5.2 7.4 10.4h2.4L6 15.8h4.1v2.4h3.8v-2.4H18l-3.8-5.4h2.4Z"/><path fill="#a06a35" d="M10.9 18.2h2.2V21h-2.2Z"/><circle cx="9.8" cy="13.4" r="1" fill="#ef5b4d" stroke="none"/><circle cx="14.4" cy="14.6" r="1" fill="#ffd94d" stroke="none"/><circle cx="12.2" cy="11" r=".9" fill="#8fd0ff" stroke="none"/>',
+  egg: '<path fill="#ffc2dd" d="M12 3c2.9 0 5.6 4.4 5.6 9.4 0 5-2.5 8.6-5.6 8.6s-5.6-3.6-5.6-8.6C6.4 7.4 9.1 3 12 3Z"/><path fill="#cdbcff" d="M6.5 12.4v-2.7l2.7-1.8 2.8 1.9 2.8-1.9 2.7 1.8v2.7l-2.7 1.7-2.8-1.8-2.8 1.8Z"/><circle cx="9" cy="16.6" r="1" fill="#f77fb0" stroke="none"/><circle cx="12.4" cy="17.8" r="1" fill="#ffb020" stroke="none"/><circle cx="15" cy="16.4" r="1" fill="#4a90d9" stroke="none"/>',
+  pumpkin:
+    '<path fill="#a06a35" d="M12 6.9c.7-2 2.2-3.1 4.2-3.5-.2 1.3-.8 2.4-1.7 3.3Z"/><path fill="#ffa26b" d="M7.6 6.6C4.8 8 3.2 10.8 3.2 13.9a6.4 6.4 0 0 0 5.9 6.4c1 .3 1.9.4 2.9.4s1.9-.1 2.9-.4a6.4 6.4 0 0 0 5.9-6.4c0-3.1-1.6-5.9-4.4-7.3-1.4-.7-2.9-1-4.4-1s-3 .3-4.4 1Z"/><path d="M8.7 7.6c-1 1.9-1.5 4-1.5 6.1 0 2.3.5 4.5 1.6 6.4m6.5-12.5c1 1.9 1.5 4 1.5 6.1 0 2.3-.5 4.5-1.6 6.4" fill="none" stroke="#f97f45"/><path fill="#7a3b12" stroke="none" d="M8.6 12.1 9.9 14H7.4Zm6.8 0 1.2 1.9h-2.5Z"/><path fill="#7a3b12" stroke="none" d="M8.3 17.2l1.4-1.1 1.4 1.1 1.4-1.1 1.4 1.1 1.4-1.1 1.2 1.1c-.7 1.1-2 1.8-3.6 1.9-2 .1-3.8-.6-4.6-1.9Z"/>',
+  heart:
+    '<path fill="#ff9a8a" d="M12 20.6S3.8 15.4 3.8 9.9C3.8 7 6.1 5 8.6 5c1.4 0 2.7.7 3.4 1.8C12.7 5.7 14 5 15.4 5c2.5 0 4.8 2 4.8 4.9 0 5.5-8.2 10.7-8.2 10.7Z"/><path fill="#ef5b4d" d="M12 20.6S5.9 16.8 4.4 12.8c2 1.8 4.6 2.7 7.6 2.7s5.6-.9 7.6-2.7C18.1 16.8 12 20.6 12 20.6Z"/><ellipse cx="8" cy="8.7" rx="1.7" ry="1.1" fill="#ffffff" stroke="none" opacity=".6" transform="rotate(-24 8 8.7)"/>',
+  firework:
+    '<g fill="none" stroke-width="2.2"><path stroke="#ef5b4d" d="M12 3.4V6.8M7 5.3l1.6 2.2M17 5.3l-1.6 2.2"/><path stroke="#4a90d9" d="M4.6 9.9l2.7-.3M19.4 9.9l-2.7-.3"/><path stroke="#43a85c" d="M6.9 15.3l2-1.7m8.2 1.7-2-1.7"/></g><circle cx="12" cy="11.6" r="1.7" fill="#ffd94d"/><path d="M8.2 21c-.2-2.7.5-4.9 2.1-6.6M15.8 21c.2-2.7-.5-4.9-2.1-6.6M12 21v-4.8" fill="none" stroke="#8b6fe8" stroke-width="1.8"/>',
+  sprout:
+    '<path fill="#93e28a" d="M12 13.5C12 10.3 9.8 8.3 6.3 8.3c0 3.5 2.1 5.5 5.7 5.2Z"/><path fill="#43a85c" d="M12 11.5c0-3.2 2.2-5.2 5.7-5.2 0 3.5-2.1 5.5-5.7 5.2Z"/><path d="M12 21.5v-8.2" fill="none" stroke="#43a85c" stroke-width="2"/><path d="M5 21.5h14" fill="none" stroke="#a06a35" stroke-width="2"/>',
+  lantern:
+    '<path d="M9.8 3.5h4.4M12 3.5V6" fill="none"/><rect x="8" y="6" width="8" height="12" rx="2.5" fill="#ffd94d"/><path fill="#ffb020" d="M8 9.8h8v4.4H8Z"/><path fill="#ffffff" stroke="none" d="M12 10.3c.7.7 1.1 1.4 1.1 2.1a1.1 1.1 0 0 1-2.2 0c0-.7.4-1.4 1.1-2.1Z"/><path d="M10 21h4M12 18v3" fill="none"/>',
+  boot: '<rect x="7.8" y="3.2" width="8.4" height="4.6" rx="1.8" fill="#ffffff"/><path fill="#ef5b4d" d="M8.5 7.8h7V12l4.9 3.5c.9.6 1.3 1.5 1.1 2.5-.2 1.1-1.1 1.9-2.3 1.9H8.5Z"/><path fill="#a06a35" d="M8.5 18.4h13c-.3.9-1.1 1.5-2.3 1.5H8.5Z"/>',
+  sun: '<g stroke="#f97f45" stroke-width="2.4" fill="none"><path d="M12 2.8v2.2M12 19v2.2M2.8 12h2.2M19 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></g><circle cx="12" cy="12" r="4.6" fill="#ffd94d"/><circle cx="10.4" cy="11.4" r=".8" fill="#252147" stroke="none"/><circle cx="13.6" cy="11.4" r=".8" fill="#252147" stroke="none"/><path d="M10.2 13.9c.9.8 2.7.8 3.6 0" fill="none" stroke="#252147" stroke-width="1.2"/>',
+  snow: '<g fill="none" stroke="#4a90d9" stroke-width="1.9"><path d="M12 3v18M4.8 8l14.4 8M19.2 8 4.8 16"/><path d="M12 3 9.9 5.1M12 3l2.1 2.1M12 21l-2.1-2.1M12 21l2.1-2.1M4.8 8l2.9-.3M4.8 8l.3 2.9M19.2 16l-2.9.3m2.9-.3-.3-2.9M19.2 8l-2.9-.3M19.2 8l-.3 2.9M4.8 16l2.9.3M4.8 16l.3-2.9"/></g><circle cx="12" cy="12" r="1.4" fill="#8fd0ff"/>',
+  cupcake:
+    '<path d="M12 4.9c.2-1 .8-1.8 1.7-2.3" fill="none" stroke="#43a85c"/><circle cx="12" cy="3.4" r="1.5" fill="#ef5b4d"/><path fill="#ffc2dd" d="M5 14.2c-1-2.3.3-4.4 2.4-4.9C8 6.9 9.8 5.4 12 5.4s4 1.5 4.6 3.9c2.1.5 3.4 2.6 2.4 4.9Z"/><path fill="#cdbcff" d="M6.2 14.2h11.6l-1.4 6a2 2 0 0 1-2 1.6H9.6a2 2 0 0 1-2-1.6Z"/><path d="M10 16.8v3m4-3v3" fill="none" stroke="#8b6fe8"/><path d="M8.6 9.4l1.2 1m3.4-1.8 1.2 1m1.8 1.6 1.2.9" fill="none" stroke="#f77fb0" stroke-width="1.3"/>',
+  weather:
+    '<circle cx="7.8" cy="7.8" r="2.9" fill="#ffd94d"/><g fill="none" stroke="#f97f45" stroke-width="1.9"><path d="M7.8 2.6v1.3M2.6 7.8h1.3M4.1 4.1l.9.9M11.5 4.1l-.9.9"/></g><path fill="#dbe4f0" d="M9.8 20.5h8.7a4.1 4.1 0 0 0 .8-8.1 5.8 5.8 0 0 0-11.3 1.3 4 4 0 0 0 1.8 6.8Z"/><path fill="#b9cbe4" d="M8.9 17.6c.5 1.4 1.7 2.5 3.2 2.9h6.4c1.3-.1 2.4-.8 3-1.9-2.1 1-4.6 1.5-7.2 1.4-2-.1-3.9-.9-5.4-2.4Z"/>',
+};
+/** @param {string} key @param {number} [size] @returns {string} inline colored SVG markup */
+export const colorIcon = (key, size) => colorSvg(colorIcons[key], 'c-' + key, size);
 /** Mini icon per topic, keyed by the language-independent catalog taxon id. @type {Record<string, string>} */
 export const topicIcons = {
   dinosaurier: 'dino',
@@ -147,9 +238,8 @@ export const topicIcons = {
   'kuchen-suesses': 'cupcake',
   wetter: 'weather',
 };
-/** Compact directory icon for a taxon id; size and stroke styling live in .topicIco CSS. @param {string} id @returns {string} */
-export const topicIcon = (id) =>
-  '<svg viewBox="0 0 24 24" aria-hidden="true">' + (icons[topicIcons[id]] ?? '') + '</svg>';
+/** Colored directory icon for a taxon id, rendered at 26px in the topic chip. @param {string} id @returns {string} */
+export const topicIcon = (id) => colorIcon(topicIcons[id], 26);
 
 /** @param {string} s @returns {string} HTML-escaped text */
 export const esc = (s) =>
