@@ -325,15 +325,13 @@ export default {
     }
   }
   let watermarked = 0;
-  let watermarkedThumbs = 0;
   if (embedded && production) {
-    // Production previews and thumbs carry the tile watermark (the info
-    // card on every detail page promises prints and downloads without it):
-    // regenerate each embedded preview copy from its clean print sibling
-    // and brand each embedded thumb copy in place with
-    // preview/tools/tile-watermark.py. Test builds keep source media
+    // Production previews carry the tile watermark (the info card on every
+    // detail page promises prints and downloads without it): regenerate each
+    // embedded preview copy from its clean print sibling with
+    // preview/tools/tile-watermark.py. Test builds keep source previews
     // verbatim. Fail closed: a production build must never ship an
-    // unwatermarked or skipped preview or thumb.
+    // unwatermarked or skipped preview.
     const python = process.env.TILE_WATERMARK_PYTHON || 'python3';
     try {
       execFileSync(python, ['-c', 'import PIL'], { stdio: 'pipe' });
@@ -350,18 +348,9 @@ export default {
       { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 },
     );
     const summary = /processed=(\d+) skipped=(\d+)/.exec(output);
-    const thumbSummary = /thumbs_processed=(\d+) thumbs_skipped=(\d+)/.exec(output);
-    if (
-      !summary ||
-      Number(summary[2]) > 0 ||
-      Number(summary[1]) === 0 ||
-      !thumbSummary ||
-      Number(thumbSummary[2]) > 0 ||
-      Number(thumbSummary[1]) === 0
-    )
+    if (!summary || Number(summary[2]) > 0 || Number(summary[1]) === 0)
       throw Error('Tile watermark step failed: ' + output.trim());
     watermarked = Number(summary[1]);
-    watermarkedThumbs = Number(thumbSummary[1]);
   }
   const report = {
     built: instant.toISOString(),
@@ -377,7 +366,6 @@ export default {
     embedded,
     production,
     watermarked,
-    watermarkedThumbs,
     sitemap: production ? sitemapPages.size * 2 : 0,
   };
   writeFileSync(manifest, JSON.stringify({ report, files, media, ids, aliases: data.aliases, legacyPaths }), {
