@@ -4,10 +4,13 @@
 Regenerates the preview copies inside one embedded preview build output
 (built with `node preview/build.ts --with-media`) from the sibling print
 copies in the same output, and bakes a repeating "ausmalwiese.de" tile
-pattern into them. It never reads or writes the shared public content
-directory for writing: the content dir is only used to read catalog.json
-(the authoritative preview/print pairing) and, as a fallback, a print
-file that is missing from the build output.
+pattern into them. The thumbnail copies in the same output are branded
+in place instead: source thumbnails are unwatermarked by design, so the
+pattern is applied to the build copy's own raster and its content and
+crop are preserved exactly. It never reads or writes the shared public
+content directory for writing: the content dir is only used to read
+catalog.json (the authoritative preview/print pairing) and, as a
+fallback, a print file that is missing from the build output.
 
 Design (approved mockup, 2026-12-30; stronger variant approved the
 same day): many small "ausmalwiese.de" texts in a grid over the whole
@@ -80,6 +83,18 @@ def watermark(image: Image.Image) -> Image.Image:
     return result
 
 
+def process_thumb(task: str) -> str:
+    thumb_path = Path(task)
+    with Image.open(thumb_path) as thumb:
+        thumb.load()
+        branded = watermark(thumb)
+    tmp = thumb_path.with_name(thumb_path.name + ".tmp")
+    branded.save(tmp, **WEBP_OPTIONS)
+    os.chmod(tmp, thumb_path.stat().st_mode & 0o7777)
+    os.replace(tmp, thumb_path)
+    return str(thumb_path)
+
+
 def process(task: tuple[str, str]) -> str:
     preview_path, print_path = Path(task[0]), Path(task[1])
     with Image.open(preview_path) as preview:
@@ -132,13 +147,36 @@ def main() -> int:
                 continue
             tasks.append((str(target), str(source)))
 
+    thumb_tasks: list[str] = []
+    thumb_skipped: list[str] = []
+    for work in catalog:
+        if args.only and work["id"] != args.only:
+            continue
+        thumb_rel = work.get("thumb")
+        if not thumb_rel:
+            thumb_skipped.append(f"{work['id']}: no thumb in catalog")
+            continue
+        target = root / thumb_rel.lstrip("/")
+        if not target.exists():
+            thumb_skipped.append(f"{work['id']} {thumb_rel}: thumb copy missing in build output")
+            continue
+        thumb_tasks.append(str(target))
+
     done = []
     if tasks:
         with Pool(args.jobs) as pool:
             for result in pool.imap_unordered(process, tasks, chunksize=8):
                 done.append(result)
+    thumbs_done = []
+    if thumb_tasks:
+        with Pool(args.jobs) as pool:
+            for result in pool.imap_unordered(process_thumb, thumb_tasks, chunksize=8):
+                thumbs_done.append(result)
     print(f"processed={len(done)} skipped={len(skipped)}")
+    print(f"thumbs_processed={len(thumbs_done)} thumbs_skipped={len(thumb_skipped)}")
     for line in skipped:
+        print("SKIP:", line)
+    for line in thumb_skipped:
         print("SKIP:", line)
     return 0
 
