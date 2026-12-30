@@ -202,13 +202,106 @@ export function build({
       '\n',
     ) + '\n',
   );
-  write('/_worker.js', worker);
+  // The output is a Pages advanced-mode deployment (a _worker.js at the
+  // root), where a functions/ directory is ignored entirely. The unique
+  // visitor census therefore has to live inside the worker: the builder
+  // embeds functions/_unique-visitors.js verbatim (only its `export`
+  // keywords are stripped, so the census logic stays single-sourced) and
+  // wraps the detail worker with the /api/uniques endpoint and the
+  // pageview counter that mirror functions/api/uniques.js and
+  // functions/_middleware.js. Dropping this composition silently kills
+  // the census, as the 2026-12-30 production cutover proved.
+  const census = readFileSync(join(project, '../functions/_unique-visitors.js'), 'utf8').replace(
+    /^export /gm,
+    '',
+  );
+  if (/^export /m.test(census) || !census.includes('function recordUnique') || !census.includes('function readUniques'))
+    throw Error('Census module embedding failed');
+  if (!worker.includes('export default {')) throw Error('Detail worker composition failed');
+  const censusGlue = '\n' +
+    'const detailWorker = ' + worker.slice(worker.indexOf('export default {') + 'export default '.length) +
+    '\n' + census + '\n' + `
+const censusHosts = new Set(['ausmalwiese.de', 'www.ausmalwiese.de']);
+const censusExcludedPaths = new Set(['/traffic', '/traffic.html', '/stats', '/stats.html']);
+function censusJson(body, status) {
+  return new Response(JSON.stringify(body), {
+    status: status || 200,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+      'cdn-cache-control': 'no-store',
+      'cloudflare-cdn-cache-control': 'no-store',
+      'x-robots-tag': 'noindex',
+    },
+  });
+}
+async function handleUniquesRequest(request, env) {
+  if (request.method !== 'GET') return censusJson({ error: 'method_not_allowed' }, 405);
+  if (!env || !env.DB) return censusJson({ error: 'uniques_not_configured' }, 503);
+  try {
+    return censusJson(await readUniques(env, new Date()));
+  } catch {
+    return censusJson({ error: 'uniques_unavailable' }, 500);
+  }
+}
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.pathname === '/api/uniques') return handleUniquesRequest(request, env);
+    const response = await detailWorker.fetch(request, env);
+    try {
+      const userAgent = request.headers.get('user-agent') || '';
+      const ip = request.headers.get('cf-connecting-ip') || '';
+      const purpose = [
+        request.headers.get('purpose') || '',
+        request.headers.get('sec-purpose') || '',
+        request.headers.get('x-moz') || '',
+      ].join(' ').toLowerCase();
+      const contentType = response.headers.get('content-type') || '';
+      const countable =
+        env && env.DB && env.VISITOR_HMAC_KEY &&
+        request.method === 'GET' &&
+        censusHosts.has(url.hostname) &&
+        !url.pathname.startsWith('/api/') &&
+        !censusExcludedPaths.has(url.pathname) &&
+        response.status === 200 &&
+        contentType.includes('text/html') &&
+        !/(prefetch|prerender)/.test(purpose) &&
+        !(request.cf && request.cf.botManagement && request.cf.botManagement.verifiedBot === true) &&
+        userAgent !== '' &&
+        ip !== '';
+      if (countable && ctx && typeof ctx.waitUntil === 'function')
+        ctx.waitUntil(recordUnique(env, { ip, userAgent, now: new Date() }).catch(() => {}));
+    } catch {
+      // Census counting must never affect the served response.
+    }
+    return response;
+  },
+};
+`;
+  const detailHead = worker.slice(0, worker.indexOf('export default {'));
+  write('/_worker.js', detailHead + censusGlue);
   write(
     '/_routes.json',
     JSON.stringify({
       version: 1,
-      include: ['/detail', '/detail/', '/detail.html', '/en/detail', '/en/detail/', '/en/detail.html'],
-      exclude: [],
+      include: ['/*'],
+      exclude: [
+        '/assets/*',
+        '/media/*',
+        '/data/*',
+        '/_sheets/*',
+        '/api/stats/*',
+        '/favicon.ico',
+        '/robots.txt',
+        '/sitemap.xml',
+        '/catalog.json',
+        '/topics.json',
+        '/categories.json',
+        '/category-topics.json',
+        '/legacy-id-aliases.json',
+        '/google7e69cee667102729.html',
+      ],
     }),
   );
   // Google Search Console ownership proof, copied verbatim in both modes.
