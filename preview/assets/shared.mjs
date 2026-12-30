@@ -411,7 +411,7 @@ export function reportForm(lang) {
     ${reportReasons
       .map(
         (reason, index) =>
-          `<label><input type="radio" name="reason" value="${reason.value}"${index === 0 ? ' required' : ''}> ${esc(t(reason.de, reason.en))}</label>`,
+          `<label><input type="radio" name="reason" value="${reason.value}"${index === 0 ? ' required' : ''}><span>${esc(t(reason.de, reason.en))}</span></label>`,
       )
       .join('\n    ')}
     </fieldset>
