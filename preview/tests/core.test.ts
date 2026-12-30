@@ -23,6 +23,7 @@ import { routeDetail } from '../lib/route.ts';
 import { localPath } from '../lib/catalog.ts';
 import { legalContent } from '../lib/legal.ts';
 import { robotsTxt, sitemapXml } from '../lib/shell.ts';
+import { seoText } from '../lib/seo.ts';
 import { allowedHost } from '../server.ts';
 import { readFileSync } from 'node:fs';
 
@@ -312,4 +313,29 @@ test('production crawl surface: open robots and a paired hreflang sitemap', () =
     assert.equal(alternates['x-default'], alternates.de, loc);
     assert.ok(alternates.de && alternates.en, loc);
   }
+test("group pages reuse the live SEO copy in both languages", () => {
+  const de = seoText("de", "dinosaurier");
+  assert.equal(de?.title, "Kostenlose Dinosaurier-Ausmalbilder zum Ausdrucken");
+  assert.equal(de?.h1, "Kostenlose Dinosaurier-Ausmalbilder zum Ausdrucken");
+  assert.match(de?.description ?? "", /^Kostenlose Dinosaurier-Ausmalbilder für Kinder: T-Rex/);
+  assert.match(de?.intro ?? "", /^Dinosaurier-Ausmalbilder für Kinder: Entdecke fröhliche Dinos/);
+  assert.equal(de?.guide?.heading, "Freundliche Dinos für kleine Forscher");
+  assert.equal(de?.guide?.paragraphs.length, 1);
+  const en = seoText("en", "dinosaurier");
+  assert.equal(en?.title, "Free printable dinosaur coloring pages");
+  assert.equal(en?.h1, "Free printable dinosaur coloring pages");
+  assert.match(en?.description ?? "", /^Free dinosaur coloring pages for kids: T\. rex/);
+  assert.match(en?.intro ?? "", /^Dinosaur coloring pages for kids: Discover happy dinosaurs/);
+  assert.equal(en?.guide?.heading, "Friendly dinosaurs for little explorers");
+  // Categories carry title, H1, description and intro but no guide section.
+  assert.equal(seoText("de", "tiere")?.h1, "Kostenlose Tier-Ausmalbilder zum Ausdrucken");
+  assert.equal(seoText("de", "tiere")?.guide, undefined);
+  assert.equal(seoText("en", "herbst")?.h1, "Free printable autumn coloring pages");
+  assert.equal(seoText("de", "herbst")?.guide, undefined);
+  // The catalogue id "natur" reads its copy from essen-natur.html.
+  assert.equal(seoText("de", "natur")?.h1, "Essen & Natur Ausmalbilder");
+  assert.equal(seoText("en", "natur")?.h1, "Food and nature coloring pages");
+  // Registry topics without a live landing page keep the generic heading.
+  assert.equal(seoText("de", "silvester"), undefined);
+  assert.equal(seoText("en", "fasching"), undefined);
 });
