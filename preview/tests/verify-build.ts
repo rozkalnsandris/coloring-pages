@@ -157,6 +157,14 @@ for (const lang of ['de', 'en'] as const) {
       assert(media.has(path) && path.startsWith('/media/' + item.id + '/'));
       const role = path === item.thumb ? 'thumb' : path.endsWith('.png') ? 'print' : 'preview';
       assert.equal(mediaPath(path, role, item.id), path);
+      if (production && manifest.report.embedded && contentArg && role === 'preview') {
+        const branded = readFileSync(join(root, path));
+        const source = readFileSync(join(realpathSync(contentArg), path));
+        assert(
+          !branded.equals(source),
+          path + ': production preview must differ from the source (tile watermark)',
+        );
+      }
       linked.add(path);
     }
   }

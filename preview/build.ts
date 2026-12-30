@@ -10,6 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { readSnapshot, view, localPath } from './lib/catalog.ts';
@@ -323,6 +324,34 @@ export default {
       copyFileSync(join(input, path), dest, constants.COPYFILE_EXCL);
     }
   }
+  let watermarked = 0;
+  if (embedded && production) {
+    // Production previews carry the tile watermark (the info card on every
+    // detail page promises prints and downloads without it): regenerate each
+    // embedded preview copy from its clean print sibling with
+    // preview/tools/tile-watermark.py. Test builds keep source previews
+    // verbatim. Fail closed: a production build must never ship an
+    // unwatermarked or skipped preview.
+    const python = process.env.TILE_WATERMARK_PYTHON || 'python3';
+    try {
+      execFileSync(python, ['-c', 'import PIL'], { stdio: 'pipe' });
+    } catch {
+      throw Error(
+        'Tile watermark needs a Python with Pillow (requirements-build.txt); ' +
+          'set TILE_WATERMARK_PYTHON to a suitable interpreter. Tried: ' +
+          python,
+      );
+    }
+    const output = execFileSync(
+      python,
+      [join(project, 'tools', 'tile-watermark.py'), '--root', target, '--content', input],
+      { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 },
+    );
+    const summary = /processed=(\d+) skipped=(\d+)/.exec(output);
+    if (!summary || Number(summary[2]) > 0 || Number(summary[1]) === 0)
+      throw Error('Tile watermark step failed: ' + output.trim());
+    watermarked = Number(summary[1]);
+  }
   const report = {
     built: instant.toISOString(),
     catalog: data.revision,
@@ -336,6 +365,7 @@ export default {
     pagesFiles: files.length + media.length,
     embedded,
     production,
+    watermarked,
     sitemap: production ? sitemapPages.size * 2 : 0,
   };
   writeFileSync(manifest, JSON.stringify({ report, files, media, ids, aliases: data.aliases, legacyPaths }), {
