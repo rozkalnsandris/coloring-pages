@@ -22,7 +22,7 @@ import { fitA4InkBounds, printFooterCopy } from '../assets/print.mjs';
 import { routeDetail } from '../lib/route.ts';
 import { localPath } from '../lib/catalog.ts';
 import { legalContent } from '../lib/legal.ts';
-import { robotsTxt, sitemapXml } from '../lib/shell.ts';
+import { headersTxt, robotsTxt, sitemapXml } from '../lib/shell.ts';
 import { seoText } from '../lib/seo.ts';
 import { allowedHost } from '../server.ts';
 import { readFileSync } from 'node:fs';
@@ -313,6 +313,60 @@ test('production crawl surface: open robots and a paired hreflang sitemap', () =
     assert.equal(alternates['x-default'], alternates.de, loc);
     assert.ok(alternates.de && alternates.en, loc);
   }
+});
+
+test('headers: test build keeps one closed block, production splits security and cache rules', () => {
+  const blocks = (text: string): Map<string, string> => {
+    const map = new Map<string, string>();
+    let head = '';
+    for (const line of text.split('\n')) {
+      if (line && !line.startsWith(' ')) head = line;
+      else if (line.startsWith('  ') && head)
+        map.set(head, (map.get(head) ?? '') + line.trim() + '\n');
+    }
+    return map;
+  };
+  const closedBlocks = blocks(headersTxt(false));
+  assert.deepEqual([...closedBlocks.keys()], ['/*']);
+  assert.ok(closedBlocks.get('/*')?.includes('X-Robots-Tag: noindex, nofollow'));
+  assert.ok(closedBlocks.get('/*')?.includes('Cache-Control: no-cache'));
+
+  const open = headersTxt(true);
+  assert.ok(!open.includes('X-Robots-Tag'));
+  const openBlocks = blocks(open);
+  const star = openBlocks.get('/*') ?? '';
+  assert.ok(star.includes('X-Content-Type-Options: nosniff'));
+  assert.ok(star.includes('Referrer-Policy: same-origin'));
+  assert.ok(star.includes('Content-Security-Policy:'));
+  assert.ok(star.includes("frame-ancestors 'none'"));
+  assert.ok(
+    !star.includes('Cache-Control'),
+    '/* must not carry Cache-Control: Pages merges it into every matching rule',
+  );
+  const revalidate = 'Cache-Control: public, max-age=0, must-revalidate\n';
+  for (const path of [
+    '/',
+    '/en/',
+    '/:page',
+    '/en/:page',
+    '/kita/*',
+    '/en/preschool/*',
+    '/seite/:number',
+    '/en/page/:number',
+    '/:group/seite/:number',
+    '/en/:group/page/:number',
+    '/assets/*',
+    '/catalog.json',
+    '/topics.json',
+    '/categories.json',
+    '/category-topics.json',
+  ])
+    assert.equal(openBlocks.get(path), revalidate, path);
+  const immutable = 'Cache-Control: public, max-age=31536000, immutable\n';
+  assert.equal(openBlocks.get('/media/*'), immutable);
+  assert.equal(openBlocks.get('/assets/fonts/*'), immutable);
+  assert.equal(openBlocks.get('/sitemap.xml'), 'Cache-Control: public, max-age=3600\n');
+  assert.ok(!open.includes('/css/') && !open.includes('/js/'), 'no legacy asset rules');
 });
 
 test("group pages reuse the live SEO copy in both languages", () => {

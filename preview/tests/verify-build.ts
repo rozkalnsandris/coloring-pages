@@ -235,10 +235,53 @@ for (const [file, markers] of Object.entries({
 const robots = read('/robots.txt');
 const headersFile = read('/_headers');
 const workerFile = read('/_worker.js');
+const redirectsFile = read('/_redirects');
+for (const rule of [
+  '/en/datenschutz.html /en/privacy-policy.html 301',
+  '/en/impressum.html /en/legal-notice.html 301',
+  '/en/kalender.html /en/calendar.html 301',
+  '/kita/ /kita 308',
+  '/kita/herbst/ /kita/herbst 308',
+])
+  assert(redirectsFile.split('\n').includes(rule), 'missing pilot redirect: ' + rule);
 if (production) {
   assert(robots.includes('Allow: /') && !robots.includes('Disallow'), 'production robots must open indexing');
   assert(robots.includes('Sitemap: ' + origin + '/sitemap.xml'), 'production robots must name the sitemap');
   assert(!headersFile.includes('X-Robots-Tag'), 'production _headers must not noindex');
+  const headerBlocks = new Map<string, string>();
+  {
+    let head = '';
+    for (const line of headersFile.split('\n')) {
+      if (line && !line.startsWith(' ')) head = line;
+      else if (line.startsWith('  ') && head)
+        headerBlocks.set(head, (headerBlocks.get(head) ?? '') + line.trim() + '\n');
+    }
+  }
+  const star = headerBlocks.get('/*') ?? '';
+  assert(star.includes('X-Content-Type-Options: nosniff'), 'production /* keeps the security headers');
+  assert(star.includes('Referrer-Policy: same-origin'), 'production /* keeps the security headers');
+  assert(star.includes('Content-Security-Policy:'), 'production /* keeps the CSP');
+  assert(!star.includes('Cache-Control'), 'production /* must not carry Cache-Control');
+  const revalidate = 'Cache-Control: public, max-age=0, must-revalidate\n';
+  for (const path of [
+    '/',
+    '/en/',
+    '/:page',
+    '/en/:page',
+    '/kita/*',
+    '/en/preschool/*',
+    '/assets/*',
+    '/catalog.json',
+    '/topics.json',
+    '/categories.json',
+    '/category-topics.json',
+  ])
+    assert.equal(headerBlocks.get(path), revalidate, 'cache rule for ' + path);
+  const immutable = 'Cache-Control: public, max-age=31536000, immutable\n';
+  assert.equal(headerBlocks.get('/media/*'), immutable, 'cache rule for /media/*');
+  assert.equal(headerBlocks.get('/assets/fonts/*'), immutable, 'cache rule for /assets/fonts/*');
+  assert.equal(headerBlocks.get('/sitemap.xml'), 'Cache-Control: public, max-age=3600\n', 'cache rule for /sitemap.xml');
+  assert(!headersFile.includes('/css/') && !headersFile.includes('/js/'), 'no legacy asset rules');
   assert(!workerFile.includes('noindex'), 'production worker must not noindex');
   assert(files.has('/sitemap.xml'), 'production build must contain sitemap.xml');
   const xml = read('/sitemap.xml');
@@ -257,6 +300,11 @@ if (production) {
   assert(robots.includes('Disallow: /'), 'test robots must close indexing');
   assert(!files.has('/sitemap.xml'), 'test build must not contain sitemap.xml');
   assert(headersFile.includes('X-Robots-Tag'), 'test _headers must noindex');
+  assert(
+    headersFile.startsWith('/*\n') && headersFile.includes('Cache-Control: no-cache'),
+    'test _headers stays the single closed block',
+  );
+  assert(!headersFile.includes('/media/*'), 'test _headers has no production cache rules');
   assert(workerFile.includes('noindex'), 'test worker must noindex');
 }
 console.log(

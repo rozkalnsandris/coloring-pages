@@ -13,8 +13,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { readSnapshot, view, localPath } from './lib/catalog.ts';
-import { protection } from './lib/route.ts';
-import { missing, robotsTxt, sitemapXml, urlFor } from './lib/shell.ts';
+import { headersTxt, missing, robotsTxt, sitemapXml, urlFor } from './lib/shell.ts';
 import { legalPage } from './lib/legal.ts';
 import { allTopics, gallery } from './lib/gallery.ts';
 import { detail } from './lib/detail.ts';
@@ -183,11 +182,25 @@ export function build({
     if (from === to || !files.includes(to + '.html')) continue;
     for (const suffix of ['', '/', '.html']) legacyPaths[from + suffix] = to;
   }
+  // The live Pages pilot serves five rules the generated legacy map does
+  // not produce (two 308 trailing-slash rules, three .html targets in full
+  // form). They go first: the first matching _redirects rule wins, so the
+  // pilot form beats the generated '/en/kalender.html -> /en/calendar'.
+  const pilotRules = [
+    '/en/datenschutz.html /en/privacy-policy.html 301',
+    '/en/impressum.html /en/legal-notice.html 301',
+    '/en/kalender.html /en/calendar.html 301',
+    '/kita/ /kita 308',
+    '/kita/herbst/ /kita/herbst 308',
+  ];
+  const generatedRules = Object.entries(legacyPaths).map(
+    ([from, to]) => from + ' ' + to + ' 301',
+  );
   write(
     '/_redirects',
-    Object.entries(legacyPaths)
-      .map(([from, to]) => from + ' ' + to + ' 301')
-      .join('\n') + '\n',
+    [...pilotRules.filter((rule) => !generatedRules.includes(rule)), ...generatedRules].join(
+      '\n',
+    ) + '\n',
   );
   write('/_worker.js', worker);
   write(
@@ -203,15 +216,7 @@ export function build({
     '/google7e69cee667102729.html',
     readFileSync(join(project, '../google7e69cee667102729.html')),
   );
-  write(
-    '/_headers',
-    '/*\n' +
-      Object.entries(protection)
-        .filter(([k]) => !production || k !== 'X-Robots-Tag')
-        .map(([k, v]) => '  ' + k + ': ' + v)
-        .join('\n') +
-      '\n',
-  );
+  write('/_headers', headersTxt(production));
   write('/robots.txt', robotsTxt(production));
   if (production) {
     const refs = [...sitemapPages.values()];

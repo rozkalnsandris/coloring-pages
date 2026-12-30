@@ -2,6 +2,7 @@ import { brand } from './art.ts';
 import type { Lang, View, ViewItem } from './catalog.ts';
 import { localPath } from './catalog.ts';
 import { detailPath, esc, ico, root, translate } from '../assets/shared.mjs';
+import { protection } from './route.ts';
 
 export const origin = 'https://ausmalwiese.de';
 export const font = 'baloo2-latin-vf-26fb4610d4bc976d.woff2';
@@ -255,4 +256,50 @@ export function robotsTxt(production: boolean): string {
   return production
     ? 'User-agent: *\nAllow: /\n\nSitemap: ' + origin + '/sitemap.xml\n'
     : 'User-agent: *\nDisallow: /\n';
+}
+
+export function headersTxt(production: boolean): string {
+  const entries = (pairs: [string, string][]): string =>
+    pairs.map(([k, v]) => '  ' + k + ': ' + v).join('\n');
+  if (!production)
+    return '/*\n' + entries(Object.entries(protection)) + '\n';
+  // Production mirrors the live Pages pilot. Pages merges the Cache-Control
+  // values of ALL matching _headers rules, so the /* block carries security
+  // headers only and cache lifetimes are listed per path shape. HTML is the
+  // version manifest for every asset (an old cached document kept the
+  // pre-#717 basket alive in real browsers), so documents - and the
+  // unhashed /assets/* files they reference - revalidate on every visit,
+  // while /media/* and the content-hashed fonts stay immutable for a year.
+  const security = Object.entries(protection).filter(
+    ([k]) => k !== 'X-Robots-Tag' && k !== 'Cache-Control',
+  );
+  const revalidate = 'public, max-age=0, must-revalidate';
+  const immutable = 'public, max-age=31536000, immutable';
+  const cache: [string, string][] = [
+    ['/', revalidate],
+    ['/en/', revalidate],
+    ['/:page', revalidate],
+    ['/en/:page', revalidate],
+    ['/kita/*', revalidate],
+    ['/en/preschool/*', revalidate],
+    ['/seite/:number', revalidate],
+    ['/en/page/:number', revalidate],
+    ['/:group/seite/:number', revalidate],
+    ['/en/:group/page/:number', revalidate],
+    ['/media/*', immutable],
+    ['/assets/fonts/*', immutable],
+    ['/assets/*', revalidate],
+    ['/catalog.json', revalidate],
+    ['/topics.json', revalidate],
+    ['/categories.json', revalidate],
+    ['/category-topics.json', revalidate],
+    ['/sitemap.xml', 'public, max-age=3600'],
+  ];
+  return (
+    '/*\n' +
+    entries(security) +
+    '\n\n' +
+    cache.map(([path, value]) => path + '\n  Cache-Control: ' + value).join('\n\n') +
+    '\n'
+  );
 }
