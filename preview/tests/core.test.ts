@@ -21,6 +21,8 @@ import { schedule } from '../assets/dates.mjs';
 import { fitA4InkBounds, printFooterCopy } from '../assets/print.mjs';
 import { routeDetail } from '../lib/route.ts';
 import { localPath } from '../lib/catalog.ts';
+import { legalContent } from '../lib/legal.ts';
+import { robotsTxt, sitemapXml } from '../lib/shell.ts';
 import { allowedHost } from '../server.ts';
 import { readFileSync } from 'node:fs';
 
@@ -258,4 +260,56 @@ test('loupe opens the picture fitted once, with no second larger zoom level', ()
   const css = readFileSync(new URL('../assets/style.css', import.meta.url), 'utf8');
   assert.ok(!css.includes('.large'), 'large zoom CSS rules must be gone');
   assert.ok(!css.includes('zoom-out'), 'zoom-out cursor only served the large mode');
+});
+
+test('legal pages lift the live text and translate it like the live English build', () => {
+  const deImprint = legalContent('de', 'impressum');
+  assert.ok(deImprint.includes('<h1>Impressum</h1>'));
+  assert.ok(deImprint.includes('Andris Rožkalns'));
+  assert.ok(deImprint.includes('Meylantstraße 10'));
+  assert.ok(!deImprint.includes('email_off'), 'live email-protection comments must be stripped');
+  const enImprint = legalContent('en', 'impressum');
+  assert.ok(enImprint.includes('<h1>Legal notice</h1>'));
+  assert.ok(enImprint.includes('Provider and contact details'));
+  assert.ok(enImprint.includes('Andris Rožkalns'), 'untranslated names stay as they are');
+  const dePrivacy = legalContent('de', 'datenschutz');
+  assert.ok(dePrivacy.includes('<h1>Datenschutzerklärung</h1>'));
+  assert.ok(dePrivacy.includes('Andris Rožkalns'));
+  const enPrivacy = legalContent('en', 'datenschutz');
+  assert.ok(enPrivacy.includes('<h1>Privacy policy</h1>'));
+  assert.ok(enPrivacy.includes('1. Data controller'));
+  assert.equal(localPath('de', 'impressum'), '/impressum');
+  assert.equal(localPath('en', 'impressum'), '/en/legal-notice');
+  assert.equal(localPath('de', 'datenschutz'), '/datenschutz');
+  assert.equal(localPath('en', 'datenschutz'), '/en/privacy-policy');
+});
+
+test('production crawl surface: open robots and a paired hreflang sitemap', () => {
+  const closed = robotsTxt(false);
+  assert.ok(closed.includes('Disallow: /') && !closed.includes('Sitemap:'));
+  const open = robotsTxt(true);
+  assert.ok(open.includes('Allow: /') && !open.includes('Disallow'));
+  assert.ok(open.includes('Sitemap: https://ausmalwiese.de/sitemap.xml'));
+  const xml = sitemapXml([
+    { key: '' },
+    { key: 'themen' },
+    { key: 'impressum' },
+    { item: { id: '1234567' } },
+  ]);
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(locs.length, 8);
+  for (const url of [
+    'https://ausmalwiese.de/impressum',
+    'https://ausmalwiese.de/en/legal-notice',
+    'https://ausmalwiese.de/detail?id=1234567',
+    'https://ausmalwiese.de/en/detail?id=1234567',
+  ])
+    assert.ok(locs.includes(url), url);
+  for (const [, loc, cluster] of xml.matchAll(/<url><loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)) {
+    const alternates = Object.fromEntries(
+      [...cluster.matchAll(/hreflang="(de|en|x-default)" href="([^"]+)"/g)].map(([, l, href]) => [l, href]),
+    );
+    assert.equal(alternates['x-default'], alternates.de, loc);
+    assert.ok(alternates.de && alternates.en, loc);
+  }
 });

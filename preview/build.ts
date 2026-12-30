@@ -14,7 +14,8 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { readSnapshot, view, localPath } from './lib/catalog.ts';
 import { protection } from './lib/route.ts';
-import { missing, urlFor } from './lib/shell.ts';
+import { missing, robotsTxt, sitemapXml, urlFor } from './lib/shell.ts';
+import { legalPage } from './lib/legal.ts';
 import { allTopics, gallery } from './lib/gallery.ts';
 import { detail } from './lib/detail.ts';
 import { calendar, preschool, preschoolPack } from './lib/explore.ts';
@@ -25,6 +26,7 @@ const options = {
   content: { type: 'string' },
   out: { type: 'string' },
   'with-media': { type: 'boolean' },
+  production: { type: 'boolean' },
   at: { type: 'string' },
 } as const;
 
@@ -40,15 +42,17 @@ export function build({
   out,
   at,
   'with-media': embedded = false,
+  production = false,
 }: {
   content?: string;
   out?: string;
   at?: string;
   'with-media'?: boolean;
+  production?: boolean;
 }): Record<string, unknown> {
   if (!content || !out)
     throw Error(
-      'Use --content <public input folder> --out <new folder> [--with-media] [--at <ISO timestamp>]',
+      'Use --content <public input folder> --out <new folder> [--with-media] [--production] [--at <ISO timestamp>]',
     );
   const input = realpathSync(content);
   const target = resolve(out);
@@ -67,6 +71,7 @@ export function build({
     }
   }
   mkdirSync(target, { recursive: true });
+  const sitemapPages = new Map();
   const files = [];
   function write(path, bytes) {
     const file = join(target, path);
@@ -83,7 +88,8 @@ export function build({
       body.replace(/>\n[ \t]*</g, '><').trim() + '\n',
     );
   for (const lang of ['de', 'en'] as const) {
-    const v = view(data, lang);
+    const v = view(data, lang, production);
+    const notePage = (page) => sitemapPages.set(urlFor('de', page), page);
     const prefix = v.home;
     const search = v.items.map(({ id, title, n, age, level, thumb, words, groups }) => ({
       id,
@@ -106,13 +112,27 @@ export function build({
       const pages = Math.ceil(Math.max(0, list.length - INITIAL) / STEP) + 1;
       for (let number = 1; number <= pages; number++) {
         html(urlFor(lang, { key, number }), gallery(v, key, number));
+        notePage({ key, number });
       }
     }
-    for (const item of v.items) html('/_sheets/' + lang + '/' + item.id, detail(v, item));
+    for (const item of v.items) {
+      html('/_sheets/' + lang + '/' + item.id, detail(v, item));
+      notePage({ item });
+    }
     html(v.path('themen'), allTopics(v));
+    notePage({ key: 'themen' });
     html(v.path('kalender'), calendar(v));
+    notePage({ key: 'kalender' });
     html(v.path('kita'), preschool(v));
-    for (const pack of v.packs) html(v.path('kita/' + pack.slug), preschoolPack(v, pack));
+    notePage({ key: 'kita' });
+    for (const pack of v.packs) {
+      html(v.path('kita/' + pack.slug), preschoolPack(v, pack));
+      notePage({ key: 'kita/' + pack.slug });
+    }
+    for (const key of ['impressum', 'datenschutz'] as const) {
+      html(v.path(key), legalPage(v, key));
+      notePage({ key });
+    }
     html(prefix + '404', missing(v));
   }
 
@@ -131,7 +151,7 @@ export function build({
   }
 
   const ids = data.items.map((x) => x.id);
-  const worker = readFileSync(join(project, 'lib/route.ts'), 'utf8')
+  let worker = readFileSync(join(project, 'lib/route.ts'), 'utf8')
     .replace(/\/\*PUBLISHED_IDS\*\/\s*\[\]/, JSON.stringify(ids))
     .replace(/\/\*ACTIVE_ALIASES\*\/\s*\{\}/, JSON.stringify(data.aliases));
   if (
@@ -140,6 +160,13 @@ export function build({
     !worker.includes(JSON.stringify(ids))
   )
     throw Error('Pages router generation failed');
+  if (production) {
+    // The test deployment hides itself behind X-Robots-Tag; production must not.
+    const open = worker.replace(/ *'X-Robots-Tag': 'noindex, nofollow',\n/, '');
+    if (open === worker || open.includes('X-Robots-Tag'))
+      throw Error('Pages router production transform failed');
+    worker = open;
+  }
   // Keep the old German slugs under /en/ usable. The standard Pages HTML
   // redirects handle .html on normal page paths, including both calendars.
   const legacyPaths = {};
@@ -171,15 +198,25 @@ export function build({
       exclude: [],
     }),
   );
+  // Google Search Console ownership proof, copied verbatim in both modes.
+  write(
+    '/google7e69cee667102729.html',
+    readFileSync(join(project, '../google7e69cee667102729.html')),
+  );
   write(
     '/_headers',
     '/*\n' +
       Object.entries(protection)
+        .filter(([k]) => !production || k !== 'X-Robots-Tag')
         .map(([k, v]) => '  ' + k + ': ' + v)
         .join('\n') +
       '\n',
   );
-  write('/robots.txt', 'User-agent: *\nDisallow: /\n');
+  write('/robots.txt', robotsTxt(production));
+  if (production) {
+    const refs = [...sitemapPages.values()];
+    write('/sitemap.xml', sitemapXml([...refs.filter((r) => !r.item), ...refs.filter((r) => r.item)]));
+  }
   if (files.length + media.length > 20000) throw Error('Pages file budget exceeded');
   if (embedded) {
     for (const path of media) {
@@ -200,6 +237,8 @@ export function build({
     media: media.length,
     pagesFiles: files.length + media.length,
     embedded,
+    production,
+    sitemap: production ? sitemapPages.size * 2 : 0,
   };
   writeFileSync(manifest, JSON.stringify({ report, files, media, ids, aliases: data.aliases, legacyPaths }), {
     flag: 'wx',

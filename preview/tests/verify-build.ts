@@ -8,7 +8,7 @@ import { origin } from '../lib/shell.ts';
 
 const root = resolve(process.argv[2]);
 interface BuildManifest {
-  report: { embedded: boolean };
+  report: { embedded: boolean; production?: boolean };
   files: string[];
   ids: string[];
   media: string[];
@@ -16,6 +16,11 @@ interface BuildManifest {
   legacyPaths: Record<string, string>;
 }
 const manifest: BuildManifest = JSON.parse(readFileSync(root + '.manifest.json', 'utf8'));
+const production = manifest.report.production === true;
+if (process.argv.includes('--production'))
+  assert(production, '--production given but the build was not made with --production');
+if (process.argv.includes('--test')) assert(!production, '--test given but the build is a production build');
+const contentArg = process.argv[3]?.startsWith('--') ? undefined : process.argv[3];
 const media = new Set(manifest.media);
 const files = new Set(manifest.files);
 const ids = new Set(manifest.ids);
@@ -62,9 +67,10 @@ for (const [from, to] of Object.entries(manifest.legacyPaths)) {
 for (const file of files) {
   assert(lstatSync(join(root, file)).isFile());
   if (!file.endsWith('.html')) continue;
+  if (file === '/google7e69cee667102729.html') continue;
   const body = read(file);
   assert.equal([...body.matchAll(/<h1(?:>| )/g)].length, 1, file);
-  assert(body.includes('name="robots" content="noindex,nofollow"'), file);
+  assert.equal(body.includes('name="robots" content="noindex,nofollow"'), !production, file);
   assert(!/\/api\/|data-stats|<script[^>]+src="https?:|\/print\.html|href="undefined/.test(body), file);
   assert(!/<img[^>]+src="[^"]+\.png"/.test(body), file);
   assert.match(body, /popovertarget="languages" aria-haspopup="dialog"/, file);
@@ -139,8 +145,8 @@ for (const lang of ['de', 'en'] as const) {
 }
 assert.equal(linked.size, media.size);
 assert.equal(reachable.size, indexed.size, 'Orphaned navigation page');
-if (manifest.report.embedded || process.argv[3]) {
-  const folder = realpathSync(manifest.report.embedded ? root : process.argv[3]);
+if (manifest.report.embedded || contentArg) {
+  const folder = realpathSync(manifest.report.embedded ? root : contentArg);
   for (const path of media) {
     const file = join(folder, path);
     const info = lstatSync(file);
@@ -185,11 +191,55 @@ for (const file of ['/themen.html', '/en/topics.html']) {
   for (const [, link] of navLinks)
     assert.ok(link.includes('<svg'), file + ': category link without icon');
 }
-if (process.argv[3]) {
-  const catalogTopics = JSON.parse(readFileSync(join(process.argv[3], 'topics.json'), 'utf8')).topics;
+if (contentArg) {
+  const catalogTopics = JSON.parse(readFileSync(join(contentArg, 'topics.json'), 'utf8')).topics;
   assert.equal(catalogTopics.length, 48, 'catalog topic count changed; review topicIcons');
   for (const topic of catalogTopics)
     assert.ok(topicIcons[topic.id], 'catalog topic without mini icon: ' + topic.id);
+}
+// Crawl surface: the legal pages and the GSC proof exist in both modes;
+// the sitemap and open indexing exist only in production builds.
+assert.equal(
+  read('/google7e69cee667102729.html'),
+  readFileSync(new URL('../../google7e69cee667102729.html', import.meta.url), 'utf8'),
+  'GSC verification file must be copied verbatim',
+);
+for (const [file, markers] of Object.entries({
+  '/impressum.html': ['<h1>Impressum</h1>', 'Andris Rožkalns', 'Meylantstraße 10'],
+  '/datenschutz.html': ['<h1>Datenschutzerklärung</h1>', 'Andris Rožkalns'],
+  '/en/legal-notice.html': ['<h1>Legal notice</h1>', 'Provider and contact details', 'Andris Rožkalns'],
+  '/en/privacy-policy.html': ['<h1>Privacy policy</h1>', '1. Data controller', 'Andris Rožkalns'],
+})) {
+  assert(files.has(file), file);
+  const body = read(file);
+  for (const marker of markers) assert(body.includes(marker), file + ' missing: ' + marker);
+}
+const robots = read('/robots.txt');
+const headersFile = read('/_headers');
+const workerFile = read('/_worker.js');
+if (production) {
+  assert(robots.includes('Allow: /') && !robots.includes('Disallow'), 'production robots must open indexing');
+  assert(robots.includes('Sitemap: ' + origin + '/sitemap.xml'), 'production robots must name the sitemap');
+  assert(!headersFile.includes('X-Robots-Tag'), 'production _headers must not noindex');
+  assert(!workerFile.includes('noindex'), 'production worker must not noindex');
+  assert(files.has('/sitemap.xml'), 'production build must contain sitemap.xml');
+  const xml = read('/sitemap.xml');
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert(locs.length > 1700, 'sitemap URL count too low: ' + locs.length);
+  assert.equal(locs.length, indexed.size, 'sitemap must list every built page exactly once');
+  const entries = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)];
+  assert.equal(entries.length, locs.length);
+  for (const [, loc, cluster] of entries) {
+    const alternates = Object.fromEntries(
+      [...cluster.matchAll(/hreflang="(de|en|x-default)" href="([^"]+)"/g)].map(([, l, href]) => [l, href]),
+    );
+    assert.deepEqual(alternates, indexed.get(loc), loc);
+  }
+} else {
+  assert(robots.includes('Disallow: /'), 'test robots must close indexing');
+  assert(!files.has('/sitemap.xml'), 'test build must not contain sitemap.xml');
+  assert(headersFile.includes('X-Robots-Tag'), 'test _headers must noindex');
+  assert(workerFile.includes('noindex'), 'test worker must noindex');
 }
 console.log(
   JSON.stringify({
@@ -197,6 +247,6 @@ console.log(
     pages: reachable.size,
     languagePairs: indexed.size / 2,
     media: linked.size,
-    checkedFiles: Boolean(manifest.report.embedded || process.argv[3]),
+    checkedFiles: Boolean(manifest.report.embedded || contentArg),
   }),
 );

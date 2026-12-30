@@ -87,13 +87,16 @@ function navigation(v, page) {
     .join('');
   const surprise = `<button type="button" class="textbtn surprise" data-action="random">${ico('dice', 20)}${t('Überrasch mich', 'Surprise me')}</button>`;
   const destinations = `<a href="${path('themen')}">${topics}</a><a href="${path('kalender')}">${calendar}</a><a href="${path('kita')}">${kita}</a>`;
-  const current = page.key?.startsWith('kita')
-    ? 'kita'
-    : page.key === 'kalender'
-      ? 'kalender'
-      : page.key
-        ? 'themen'
-        : '';
+  const current =
+    page.key === 'impressum' || page.key === 'datenschutz'
+      ? ''
+      : page.key?.startsWith('kita')
+        ? 'kita'
+        : page.key === 'kalender'
+          ? 'kalender'
+          : page.key
+            ? 'themen'
+            : '';
   const tab = (key, label) =>
     `<a href="${path(key)}" ${current === key ? 'class="mainlink" aria-current="location"' : ''}>${label}</a>`;
   const header = `<a href="#main" class="skip">${t('Zum Inhalt', 'Skip to content')}</a>
@@ -137,8 +140,7 @@ function navigation(v, page) {
     ) +
     modal(lang, 'basket', basket, '') +
     modal(lang, 'aux', '', '');
-  const legal = (key, title) =>
-    `<a href="${origin + path(key)}" rel="noreferrer">${title}${ico('external', 14)}</a>`;
+  const legal = (key, title) => `<a href="${path(key)}">${title}</a>`;
   const footer = `<footer><div class="wrap foot">${logo}
     <nav aria-label="${t('Entdecken', 'Explore')}">${destinations}</nav>
     <nav aria-label="${languages}">${choose}</nav>
@@ -177,7 +179,7 @@ export function shell(v: View, page: PageRef, content: string): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style media="(prefers-reduced-motion: no-preference)">@view-transition{navigation:auto}</style>
-  <meta name="robots" content="noindex,nofollow">
+  ${v.production ? '' : '<meta name="robots" content="noindex,nofollow">'}
   <meta name="referrer" content="same-origin">
   <meta name="theme-color" content="#ffffff">
   <title>${esc(page.title)} | Ausmalwiese</title>
@@ -213,4 +215,44 @@ export function missing(v: View): string {
     <p>${t('Der Link führt zu keinem verfügbaren Bild.', 'This link does not lead to an available picture.')}</p>
     <a class="primary" href="${v.home}">${t('Alle Ausmalbilder', 'All coloring pages')}</a></section>`,
   );
+}
+
+const escXml = (value: string): string =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+export interface SitemapRef {
+  key?: string;
+  number?: number;
+  item?: { id: string };
+}
+
+// One <url> per language, both carrying the full hreflang cluster with
+// x-default on the German URL - the same shape as the live sitemap.
+export function sitemapXml(pages: SitemapRef[]): string {
+  const lines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+  ];
+  for (const page of pages) {
+    const de = origin + urlFor('de', page as PageRef);
+    const en = origin + urlFor('en', page as PageRef);
+    const alternates = (
+      [
+        ['de', de],
+        ['en', en],
+        ['x-default', de],
+      ] as const
+    )
+      .map(([lang, href]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${escXml(href)}"/>`)
+      .join('');
+    for (const loc of [de, en]) lines.push(`  <url><loc>${escXml(loc)}</loc>${alternates}</url>`);
+  }
+  lines.push('</urlset>');
+  return lines.join('\n') + '\n';
+}
+
+export function robotsTxt(production: boolean): string {
+  return production
+    ? 'User-agent: *\nAllow: /\n\nSitemap: ' + origin + '/sitemap.xml\n'
+    : 'User-agent: *\nDisallow: /\n';
 }
