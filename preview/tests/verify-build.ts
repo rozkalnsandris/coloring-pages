@@ -232,10 +232,21 @@ for (const [file, markers] of Object.entries({
   const body = read(file);
   for (const marker of markers) assert(body.includes(marker), file + ' missing: ' + marker);
 }
+const routesFile = JSON.parse(read('/_routes.json'));
 const robots = read('/robots.txt');
 const headersFile = read('/_headers');
 const workerFile = read('/_worker.js');
 const redirectsFile = read('/_redirects');
+// Census parity invariant: the build ships an advanced-mode _worker.js,
+// where a functions/ directory is ignored, so the unique visitor census
+// must be embedded in the worker itself and the worker must see every
+// page route. A build without these silently serves 404 on /api/uniques
+// and stops counting (the 2026-12-30 production cutover regression).
+assert(routesFile.include.includes('/*'), '_routes.json must route /* through the worker (census)');
+for (const excluded of ['/assets/*', '/media/*', '/api/stats/*'])
+  assert(routesFile.exclude.includes(excluded), '_routes.json must exclude ' + excluded);
+for (const marker of ['/api/uniques', 'function recordUnique', 'function readUniques', 'server-side-hmac-census'])
+  assert(workerFile.includes(marker), '_worker.js is missing the embedded census: ' + marker);
 for (const rule of [
   '/en/datenschutz.html /en/privacy-policy.html 301',
   '/en/impressum.html /en/legal-notice.html 301',
@@ -282,7 +293,10 @@ if (production) {
   assert.equal(headerBlocks.get('/assets/fonts/*'), immutable, 'cache rule for /assets/fonts/*');
   assert.equal(headerBlocks.get('/sitemap.xml'), 'Cache-Control: public, max-age=3600\n', 'cache rule for /sitemap.xml');
   assert(!headersFile.includes('/css/') && !headersFile.includes('/js/'), 'no legacy asset rules');
-  assert(!workerFile.includes('noindex'), 'production worker must not noindex');
+  assert(
+    !workerFile.includes("'X-Robots-Tag': 'noindex, nofollow'"),
+    'production worker must not noindex pages (the census JSON noindex header is fine)',
+  );
   assert(files.has('/sitemap.xml'), 'production build must contain sitemap.xml');
   const xml = read('/sitemap.xml');
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
