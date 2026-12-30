@@ -29,6 +29,20 @@ export function routeDetail(url, ids, aliases) {
   return { status: 200, path: '/_sheets/' + lang + '/' + id };
 }
 
+/**
+ * Pages the old site published but the new one deliberately closes:
+ * statistics live only in the admin panel now (decision 2026-12-30).
+ * They answer with the same styled 404 as an unknown detail ID, which
+ * also keeps them out of the census (it only counts 200 responses).
+ * @param {URL} url
+ * @returns {{ status: number, path: string } | null}
+ */
+export function routeClosed(url) {
+  const match = url.pathname.match(/^\/(en\/)?(traffic|stats)(?:\.html|\/)?$/);
+  if (!match) return null;
+  return { status: 404, path: (match[1] ? '/en/' : '/') + '404' };
+}
+
 const published = new Set(/*PUBLISHED_IDS*/ []);
 const redirects = /*ACTIVE_ALIASES*/ {};
 export const protection = {
@@ -43,7 +57,7 @@ export const protection = {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const route = routeDetail(url, published, redirects);
+    const route = routeDetail(url, published, redirects) ?? routeClosed(url);
     if (!route) return env.ASSETS.fetch(request);
     if (!['GET', 'HEAD'].includes(request.method)) {
       return new Response(null, { status: 405, headers: { ...protection, Allow: 'GET, HEAD' } });

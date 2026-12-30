@@ -19,7 +19,7 @@ import {
 import { weekKey } from '../assets/season.mjs';
 import { schedule } from '../assets/dates.mjs';
 import { fitA4InkBounds, printFooterCopy } from '../assets/print.mjs';
-import { routeDetail } from '../lib/route.ts';
+import { routeClosed, routeDetail } from '../lib/route.ts';
 import { localPath } from '../lib/catalog.ts';
 import { legalContent } from '../lib/legal.ts';
 import { headersTxt, robotsTxt, sitemapXml } from '../lib/shell.ts';
@@ -175,6 +175,16 @@ test('preserves canonical IDs, rejects ambiguous requests and redirects retired 
   assert.equal(localPath('en', 'kita/herbst'), '/en/preschool/autumn');
   assert.equal(localPath('de', 'natur'), '/essen-natur');
   assert.equal(localPath('en', 'kalender'), '/en/calendar');
+});
+
+test('closed statistics pages answer with the styled 404 in both languages', () => {
+  const closed = (path: string) => routeClosed(new URL(path, 'https://example.org'));
+  for (const path of ['/traffic', '/traffic/', '/traffic.html', '/stats', '/stats/', '/stats.html'])
+    assert.deepEqual(closed(path), { status: 404, path: '/404' }, path);
+  for (const path of ['/en/traffic', '/en/traffic/', '/en/stats', '/en/stats.html'])
+    assert.deepEqual(closed(path), { status: 404, path: '/en/404' }, path);
+  for (const path of ['/trafficx', '/traffic/foo', '/stats-2026', '/en/animals', '/detail'])
+    assert.equal(closed(path), null, path);
 });
 
 test('preview never binds a wildcard, public address or hostname', () => {
