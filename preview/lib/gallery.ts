@@ -1,5 +1,6 @@
-import { INITIAL, STEP, card, detailPath, esc, ico, labels, topicIcon, translate } from '../assets/shared.mjs';
-import { categoryIcon, flight, line } from './art.ts';
+import { INITIAL, STEP, card, detailPath, esc, ico, labels, translate } from '../assets/shared.mjs';
+import { flight, line } from './art.ts';
+import { categoryIcon, topicIcon } from './topic-art.ts';
 import { json, modal, shell, urlFor } from './shell.ts';
 import { ranking } from './catalog.ts';
 import { seoText } from './seo.ts';
@@ -8,7 +9,7 @@ import type { Lang, View, ViewItem } from './catalog.ts';
 export const icons = {
   tiere: 'animals',
   alphabet: 'letters',
-  figuren: 'dragon',
+  figuren: 'crown',
   jahreszeiten: 'season',
   natur: 'leaf',
   dinosaurier: 'dino',
@@ -17,7 +18,7 @@ export const icons = {
   winter: 'winter',
   lernen: 'learn',
   weltraum: 'space',
-  maerchen: 'dragon',
+  maerchen: 'castle',
   ausschneiden: 'craft',
   sport: 'sport',
 };
@@ -26,10 +27,8 @@ export const cards = (lang: Lang, items: ViewItem[], eager: boolean = false) =>
   `<div class="cards">${items.map((x, i) => card(lang, x, eager ? i : 99)).join('')}</div>`;
 export const groupLink = (g: View['groups'][string]) =>
   `<a class="topicLink" href="${g.href}">${esc(g.label)}<span>${g.members.length}</span></a>`;
-const directoryLink = (g: View['groups'][string]) =>
-  `<a class="topicLink" href="${g.href}">${topicIcon(g.id)}${esc(g.label)}<span>${g.members.length}</span></a>`;
 const categoryLink = (g: View['groups'][string]) =>
-  `<a class="topicLink" href="${g.href}">${icons[g.id] ? categoryIcon(icons[g.id], 24) : ''}${esc(g.label)}<span>${g.members.length}</span></a>`;
+  `<a class="topicLink" href="${g.href}">${categoryIcon(icons[g.id], 26)}${esc(g.label)}<span>${g.members.length}</span></a>`;
 
 function search(v: View, group?: View['groups'][string]) {
   const t = translate(v.lang);
@@ -190,6 +189,12 @@ function weekly(v: View) {
 
 export function allTopics(v: View): string {
   const t = translate(v.lang);
+  const directoryLink = (group: View['groups'][string]) => {
+    const n = group.members.length;
+    const unit = n === 1 ? t('Bild', 'picture') : t('Bilder', 'pictures');
+    return `<a class="topicLink" href="${group.href}">${topicIcon(group.id)}${esc(group.label)}
+      <span>${n} ${unit}</span></a>`;
+  };
   const title = t('Alle Themen', 'All topics');
   const description = t(
     'Ausmalbilder nach Thema finden und direkt auf A4 ausdrucken.',
@@ -201,11 +206,11 @@ export function allTopics(v: View): string {
     v,
     { key: 'themen', title, description },
     `<a class="path" href="${v.home}">${ico('back', 18)}${t('Alle Bilder', 'All pictures')}</a>
-    <h1>${title}</h1><nav class="categoryNav">${v.categories.map(categoryLink).join('')}</nav>
+    <h1>${title}</h1><nav class="categoryNav" aria-label="${t('Kategorien', 'Categories')}">${v.categories.map(categoryLink).join('')}</nav>
     <div class="topicDirectory">${v.categories
       .map(
         (g) => `<section id="${g.id}">
-      <h2><a href="${g.href}">${icons[g.id] ? categoryIcon(icons[g.id], 26) : ''}${esc(g.label)}${ico('right', 20)}</a></h2>
+      <h2><a href="${g.href}">${icons[g.id] ? categoryIcon(icons[g.id], 32) : ''}${esc(g.label)}${ico('right', 20)}</a></h2>
       <div class="gridLinks">${v.children(g.id).map(directoryLink).join('')}</div>
     </section>`,
       )
