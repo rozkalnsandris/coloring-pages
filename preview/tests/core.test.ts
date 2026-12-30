@@ -19,7 +19,16 @@ import {
 import { weekKey } from '../assets/season.mjs';
 import { schedule } from '../assets/dates.mjs';
 import { fitA4InkBounds, printFooterCopy } from '../assets/print.mjs';
-import { routeDetail } from '../lib/route.ts';
+import {
+  routeDetail,
+  isBotUserAgent,
+  periodKeys,
+  hmacHex,
+  recordUnique,
+  readUniques,
+  uniquesResponse,
+  censusHit,
+} from '../lib/route.ts';
 import { localPath } from '../lib/catalog.ts';
 import { legalContent } from '../lib/legal.ts';
 import { headersTxt, robotsTxt, sitemapXml } from '../lib/shell.ts';
@@ -394,4 +403,159 @@ test("group pages reuse the live SEO copy in both languages", () => {
   // Registry topics without a live landing page keep the generic heading.
   assert.equal(seoText("de", "silvester"), undefined);
   assert.equal(seoText("en", "fasching"), undefined);
+});
+
+test('census: bot filter, period keys and HMAC match the retired Functions', async () => {
+  assert.equal(
+    isBotUserAgent('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'),
+    true,
+  );
+  assert.equal(
+    isBotUserAgent(
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36',
+    ),
+    false,
+  );
+  assert.equal(isBotUserAgent(''), true);
+  assert.deepEqual(periodKeys(new Date('2026-01-01T12:00:00Z')), {
+    day: '2026-01-01',
+    week: '2026-W01',
+    month: '2026-01',
+  });
+  assert.equal(
+    await hmacHex('key', 'The quick brown fox jumps over the lazy dog'),
+    'f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8',
+  );
+});
+
+class FakeStatement {
+  db: FakeDb;
+  sql: string;
+  args: unknown[] = [];
+  constructor(db: FakeDb, sql: string) {
+    this.db = db;
+    this.sql = sql;
+  }
+  bind(...args: unknown[]) {
+    this.args = args;
+    return this;
+  }
+  async all() {
+    return this.db.query(this);
+  }
+}
+
+class FakeDb {
+  hashes = new Set<string>();
+  prepare(sql: string) {
+    return new FakeStatement(this, sql);
+  }
+  async batch(statements: FakeStatement[]) {
+    for (const s of statements) this.apply(s);
+    return [];
+  }
+  apply(s: FakeStatement) {
+    if (s.sql.includes('INSERT OR IGNORE INTO unique_visitor_hashes')) {
+      this.hashes.add(s.args.map(String).join('|'));
+    } else if (s.sql.includes('DELETE FROM unique_visitor_hashes')) {
+      for (const h of [...this.hashes]) {
+        const [type, key] = h.split('|');
+        if (type === s.args[0] && key !== s.args[1]) this.hashes.delete(h);
+      }
+    }
+  }
+  query(s: FakeStatement) {
+    if (s.sql.includes('FROM unique_visitor_hashes')) {
+      const wanted: Record<string, unknown> = { day: s.args[0], week: s.args[1], month: s.args[2] };
+      const counts: Record<string, number> = { day: 0, week: 0, month: 0 };
+      for (const h of this.hashes) {
+        const [type, key] = h.split('|');
+        if (wanted[type] === key) counts[type]++;
+      }
+      return {
+        results: Object.entries(counts)
+          .filter(([, c]) => c > 0)
+          .map(([period_type, c]) => ({ period_type, c })),
+      };
+    }
+    return { results: [] };
+  }
+}
+
+const CHROME_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36';
+
+test('census: recordUnique dedupes per period, bots never count, readUniques totals', async () => {
+  const db = new FakeDb();
+  const env = { DB: db, VISITOR_HMAC_KEY: 'test-secret' };
+  const now = new Date('2026-01-01T12:00:00Z');
+  await recordUnique(env, { ip: '203.0.113.7', userAgent: CHROME_UA, now });
+  await recordUnique(env, { ip: '203.0.113.7', userAgent: CHROME_UA, now });
+  assert.equal(db.hashes.size, 3); // one hash per period type, deduplicated
+  await recordUnique(env, { ip: '203.0.113.8', userAgent: CHROME_UA, now });
+  assert.equal(db.hashes.size, 6);
+  await recordUnique(env, { ip: '203.0.113.9', userAgent: 'Googlebot/2.1', now });
+  assert.equal(db.hashes.size, 6); // bots are filtered before hashing
+  await recordUnique({ DB: db }, { ip: '203.0.113.10', userAgent: CHROME_UA, now });
+  assert.equal(db.hashes.size, 6); // without the HMAC secret nothing is recorded
+  const data = await readUniques(env, now);
+  assert.equal(data.today.unique, 2);
+  assert.equal(data.week.unique, 2);
+  assert.equal(data.month.unique, 2);
+  assert.equal(data.today.period_key, '2026-01-01');
+  assert.equal(data.week.period_key, '2026-W01');
+  assert.equal(data.basis, 'server-side-hmac-census');
+  assert.deepEqual(data.daily, [{ period_key: '2026-01-01', unique: 2 }]);
+});
+
+test('census endpoint: error contract and headers match the retired Function', async () => {
+  const url = 'https://ausmalwiese.de/api/uniques';
+  const unconfigured = await uniquesResponse(new Request(url), {});
+  assert.equal(unconfigured.status, 503);
+  assert.deepEqual(await unconfigured.json(), { error: 'uniques_not_configured' });
+  assert.equal(unconfigured.headers.get('cache-control'), 'no-store');
+  const env = { DB: new FakeDb(), VISITOR_HMAC_KEY: 'test-secret' };
+  const posted = await uniquesResponse(new Request(url, { method: 'POST' }), env);
+  assert.equal(posted.status, 405);
+  assert.deepEqual(await posted.json(), { error: 'method_not_allowed' });
+  const ok = await uniquesResponse(new Request(url), env);
+  assert.equal(ok.status, 200);
+  assert.equal(ok.headers.get('cache-control'), 'no-store');
+  assert.equal(ok.headers.get('cdn-cache-control'), 'no-store');
+  assert.equal(ok.headers.get('cloudflare-cdn-cache-control'), 'no-store');
+  const body = await ok.json();
+  assert.equal(body.basis, 'server-side-hmac-census');
+  assert.equal(body.today.unique, 0);
+  assert.equal(typeof body.generated_at, 'string');
+});
+
+test('census hit: only real HTML page views on the counted hosts register', () => {
+  const env = { DB: new FakeDb(), VISITOR_HMAC_KEY: 'test-secret' };
+  const html = new Response('<!doctype html>', {
+    headers: { 'content-type': 'text/html; charset=utf-8' },
+  });
+  const view = (path: string, host = 'ausmalwiese.de') =>
+    new Request(`https://${host}${path}`, {
+      headers: { 'user-agent': CHROME_UA, 'cf-connecting-ip': '203.0.113.7' },
+    });
+  assert.deepEqual(censusHit(view('/tiere'), env, html), {
+    ip: '203.0.113.7',
+    userAgent: CHROME_UA,
+  });
+  assert.equal(censusHit(view('/tiere', 'preview.example.org'), env, html), null);
+  assert.equal(censusHit(view('/api/uniques'), env, html), null);
+  assert.equal(censusHit(view('/traffic'), env, html), null);
+  assert.equal(
+    censusHit(view('/tiere'), env, new Response('{}', { headers: { 'content-type': 'application/json' } })),
+    null,
+  );
+  assert.equal(
+    censusHit(
+      view('/gibts-nicht'),
+      env,
+      new Response('nope', { status: 404, headers: { 'content-type': 'text/html' } }),
+    ),
+    null,
+  );
+  assert.equal(censusHit(view('/tiere'), { DB: env.DB }, html), null); // no HMAC secret, no count
 });

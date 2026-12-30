@@ -236,6 +236,16 @@ const robots = read('/robots.txt');
 const headersFile = read('/_headers');
 const workerFile = read('/_worker.js');
 const redirectsFile = read('/_redirects');
+const routesFile = JSON.parse(read('/_routes.json')) as {
+  include?: string[];
+  exclude?: string[];
+};
+assert(routesFile.include?.includes('/*'), '_routes must route pages through the worker');
+assert(routesFile.include?.includes('/api/uniques'), '_routes must include the census endpoint');
+for (const excluded of ['/assets/*', '/media/*', '/_sheets/*', '/data/*'])
+  assert(routesFile.exclude?.includes(excluded), '_routes must exclude ' + excluded);
+for (const marker of ['/api/uniques', 'unique_visitor_hashes', 'VISITOR_HMAC_KEY', 'recordUnique'])
+  assert(workerFile.includes(marker), 'worker missing census marker: ' + marker);
 for (const rule of [
   '/en/datenschutz.html /en/privacy-policy.html 301',
   '/en/impressum.html /en/legal-notice.html 301',
@@ -282,7 +292,10 @@ if (production) {
   assert.equal(headerBlocks.get('/assets/fonts/*'), immutable, 'cache rule for /assets/fonts/*');
   assert.equal(headerBlocks.get('/sitemap.xml'), 'Cache-Control: public, max-age=3600\n', 'cache rule for /sitemap.xml');
   assert(!headersFile.includes('/css/') && !headersFile.includes('/js/'), 'no legacy asset rules');
-  assert(!workerFile.includes('noindex'), 'production worker must not noindex');
+  assert(
+    !workerFile.includes("'X-Robots-Tag': 'noindex, nofollow'"),
+    'production worker must not noindex pages (the census API keeps its own noindex header)',
+  );
   assert(files.has('/sitemap.xml'), 'production build must contain sitemap.xml');
   const xml = read('/sitemap.xml');
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);

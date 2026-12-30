@@ -203,12 +203,30 @@ export function build({
     ) + '\n',
   );
   write('/_worker.js', worker);
+  // The worker is the only server-side hook left in advanced mode, so it
+  // must see every HTML page: it carries the detail guard, the /api/uniques
+  // census endpoint and the census counting hook (the retired Pages
+  // Functions middleware counted page views the same way). Pure static
+  // payloads stay excluded so assets keep the direct Pages fast path.
   write(
     '/_routes.json',
     JSON.stringify({
       version: 1,
-      include: ['/detail', '/detail/', '/detail.html', '/en/detail', '/en/detail/', '/en/detail.html'],
-      exclude: [],
+      include: ['/*', '/api/uniques'],
+      exclude: [
+        '/assets/*',
+        '/media/*',
+        '/_sheets/*',
+        '/data/*',
+        '/robots.txt',
+        '/sitemap.xml',
+        '/catalog.json',
+        '/topics.json',
+        '/categories.json',
+        '/category-topics.json',
+        '/legacy-id-aliases.json',
+        '/google7e69cee667102729.html',
+      ],
     }),
   );
   // Google Search Console ownership proof, copied verbatim in both modes.
