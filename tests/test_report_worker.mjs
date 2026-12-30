@@ -91,6 +91,65 @@ test("invalid id, page, reason, extra data and contact parameters are denied", a
   assert.equal(mail.length, 0);
 });
 
+test("optional text is trimmed and added to the email after the link", async () => {
+  const { env, mail } = setup();
+  const { status, body } = await call(env, {
+    ...defaults,
+    reason: "other",
+    text: "  Der untere Teil fehlt.\nBitte pruefen.  ",
+  });
+  assert.equal(status, 200);
+  assert.deepEqual(body, { ok: true });
+  assert.equal(mail.length, 1);
+  assert.match(
+    mail[0].text,
+    /\nLink: https:\/\/ausmalwiese\.de\/detail\?id=1234567&page=1\nNachricht: Der untere Teil fehlt\.\nBitte pruefen\.\n$/,
+  );
+});
+
+test("blank or missing text keeps the email unchanged", async () => {
+  for (const payload of [
+    { ...defaults, reason: "other" },
+    { ...defaults, reason: "other", text: "" },
+    { ...defaults, reason: "other", text: "   \n  " },
+  ]) {
+    const { env, mail } = setup();
+    const { status, body } = await call(env, payload);
+    assert.equal(status, 200);
+    assert.deepEqual(body, { ok: true });
+    assert.equal(mail.length, 1);
+    assert.ok(!mail[0].text.includes("Nachricht:"));
+    assert.match(mail[0].text, /&page=1\n$/);
+  }
+});
+
+test("text over 200 characters, with control characters or of a wrong type is denied", async () => {
+  const { env, mail } = setup();
+  const cases = [
+    { ...defaults, reason: "other", text: "a".repeat(201) },
+    { ...defaults, reason: "other", text: "kaputt\u0007" },
+    { ...defaults, reason: "other", text: "mit\tTab" },
+    { ...defaults, reason: "other", text: "mit\rWagenruecklauf" },
+    { ...defaults, reason: "other", text: 42 },
+    { ...defaults, reason: "other", text: null },
+    { ...defaults, reason: "other", text: ["a"] },
+    { ...defaults, reason: "other", text: "ok", message: "extra key still denied" },
+  ];
+  for (const payload of cases) {
+    const response = await call(env, payload);
+    assert.equal(response.status, 400, JSON.stringify(payload).slice(0, 60));
+    assert.deepEqual(response.body, { ok: false });
+  }
+  assert.equal(mail.length, 0);
+
+  const exact = setup();
+  const ok = await call(exact.env, { ...defaults, reason: "other", text: "a".repeat(200) });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(ok.body, { ok: true });
+  assert.equal(exact.mail.length, 1);
+  assert.ok(exact.mail[0].text.includes("Nachricht: " + "a".repeat(200)));
+});
+
 test("body and content type are bounded", async () => {
   const { env, mail } = setup();
   const wrongType = await worker.fetch(new Request(ORIGIN + "/api/report", {

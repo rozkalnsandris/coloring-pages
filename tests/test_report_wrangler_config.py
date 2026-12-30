@@ -10,7 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "cloudflare" / "wrangler.report.json"
 WORKER = ROOT / "cloudflare" / "report-worker.mjs"
-EXPECTED_WORKER_SHA256 = "7278f326db45a472127b5c2b9f77f0079143901b1bd600bbbc095af111f6c09f"
+EXPECTED_WORKER_SHA256 = "d899f38ba8649d31d8b8016888cc538114405c7ef45f513ae556212eb406225d"
 
 ROUTES = [
     {"pattern": "ausmalwiese.de/api/report", "zone_name": "ausmalwiese.de"},
