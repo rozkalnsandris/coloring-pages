@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { brand } from './art.ts';
 import type { Lang, View, ViewItem } from './catalog.ts';
 import { localPath } from './catalog.ts';
@@ -7,6 +9,15 @@ import { protection } from './route.ts';
 export const origin = 'https://ausmalwiese.de';
 export const font = 'baloo2-latin-vf-26fb4610d4bc976d.woff2';
 export const json = (data: unknown): string => JSON.stringify(data).replace(/</g, '\\u003c');
+
+// Browsers can already have an earlier stylesheet under a long edge TTL.
+// Change its URL only when the bytes change, once per build.
+function stylesheet(name: string): string {
+  const bytes = readFileSync(new URL('../assets/' + name, import.meta.url));
+  return '/assets/' + name + '?v=' + createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+}
+const style = stylesheet('style.css');
+const basic = stylesheet('basic.css');
 
 export interface PageRef {
   kind?: 'detail' | 'home' | 'inside';
@@ -142,12 +153,13 @@ function navigation(v, page) {
     modal(lang, 'basket', basket, '') +
     modal(lang, 'aux', '', '');
   const legal = (key, title) => `<a href="${path(key)}">${title}</a>`;
+  const collectionNote = t('Deine Sammlung bleibt in diesem Tab.', 'Your collection is saved in this tab only.');
   const footer = `<footer><div class="wrap foot">${logo}
     <nav aria-label="${t('Entdecken', 'Explore')}">${destinations}</nav>
     <nav aria-label="${languages}">${choose}</nav>
     </div><div class="wrap legal">
-      <span>${t('Testversion · Auswahl nur in diesem Tab', 'Test version · Selection saved in this tab only')}</span>
-      <a href="mailto:andris@rozkalns.net">${t('Kontakt', 'Contact')}</a>
+      <span>${v.production ? '' : t('Testversion · ', 'Test version · ')}${collectionNote}</span>
+      <!--email_off--><a href="mailto:andris@rozkalns.net">${t('Kontakt', 'Contact')}</a><!--/email_off-->
       ${legal('impressum', t('Impressum', 'Legal notice'))}${legal('datenschutz', t('Datenschutz', 'Privacy policy'))}
     </div></footer>`;
   return { header, footer, dialogs };
@@ -187,11 +199,11 @@ export function shell(v: View, page: PageRef, content: string): string {
   ${page.error ? '' : metadata(v, page)}
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/${font}" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/style.css">
-  <noscript><link rel="stylesheet" href="/assets/basic.css"></noscript>
+  <link rel="stylesheet" href="${style}">
+  <noscript><link rel="stylesheet" href="${basic}"></noscript>
   <script type="module" src="/assets/app.mjs"></script>
 </head>
-<body>
+<body${v.production ? '' : ' data-preview'}>
   ${header}
   <main class="wrap ${page.kind || 'inside'}" id="main" tabindex="-1">
     <noscript><p>${t(
@@ -288,18 +300,17 @@ export function headersTxt(production: boolean): string {
     ['/en/:group/page/:number', revalidate],
     ['/media/*', immutable],
     ['/assets/fonts/*', immutable],
-    ['/assets/*', revalidate],
-    ['/catalog.json', revalidate],
-    ['/topics.json', revalidate],
-    ['/categories.json', revalidate],
-    ['/category-topics.json', revalidate],
-    ['/sitemap.xml', 'public, max-age=3600'],
+    // A single segment excludes /assets/fonts/* from this second cache rule.
+    ['/assets/:file', revalidate],
+    ['/data/:file', revalidate],
   ];
+  // Root registries already inherit revalidation from /:page. Only the
+  // sitemap needs to replace that rule with a different lifetime.
   return (
     '/*\n' +
     entries(security) +
     '\n\n' +
     cache.map(([path, value]) => path + '\n  Cache-Control: ' + value).join('\n\n') +
-    '\n'
+    '\n\n/sitemap.xml\n  ! Cache-Control\n  Cache-Control: public, max-age=3600\n'
   );
 }

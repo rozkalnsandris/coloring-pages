@@ -1,5 +1,6 @@
 // Offline link and localization audit. No browser, accounts, API or public network.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, realpathSync, lstatSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { routeClosed, routeDetail } from '../lib/route.ts';
@@ -30,6 +31,9 @@ const indexed = new Map(),
   reachable = new Set();
 const childLinks = new Map();
 const read = (path) => readFileSync(join(root, path), 'utf8');
+const styles = ['/assets/style.css', '/assets/basic.css'].map((path) =>
+  path + '?v=' + createHash('sha256').update(read(path)).digest('hex').slice(0, 16),
+);
 
 function route(path: string) {
   const url = new URL(path, origin);
@@ -49,7 +53,9 @@ function checkLinks(body: string, file: string) {
     if (path.startsWith('/media/')) {
       assert(media.has(path), path);
       linked.add(path);
-    } else if (path.startsWith('/assets/')) assert(files.has(path), path);
+    } else if (path.startsWith('/assets/')) {
+      assert(files.has(path) || (styles.includes(path) && files.has(new URL(path, origin).pathname)), path);
+    }
     else {
       const target = route(path);
       assert(files.has(target), file + ' -> ' + path);
@@ -88,7 +94,12 @@ for (const file of files) {
   if (file === '/google7e69cee667102729.html') continue;
   const body = read(file);
   assert.equal([...body.matchAll(/<h1(?:>| )/g)].length, 1, file);
+  for (const href of styles) assert(body.includes('rel="stylesheet" href="' + href + '"'), file);
+  assert.match(body, /<!--email_off--><a href="mailto:[^"]+">(Kontakt|Contact)<\/a><!--\/email_off-->/, file);
   assert.equal(body.includes('name="robots" content="noindex,nofollow"'), !production, file);
+  assert.equal(body.includes('<body data-preview>'), !production, file);
+  assert.equal(/Testversion · |Test version · /.test(body), !production, file);
+  assert.match(body, /Deine Sammlung bleibt in diesem Tab\.|Your collection is saved in this tab only\./, file);
   assert(!/\/api\/|data-stats|<script[^>]+src="https?:|\/print\.html|href="undefined/.test(body), file);
   assert(!/<img[^>]+src="[^"]+\.png"/.test(body), file);
   assert.match(body, /popovertarget="languages" aria-haspopup="dialog"/, file);
@@ -149,10 +160,10 @@ for (const lang of ['de', 'en'] as const) {
     assert.deepEqual(pages, selection[item.id].pages);
     assert.equal(item.n, pages.length);
     assert(detail.includes('data-action="print"') && detail.includes('data-action="zoom"'), file);
+    assert(detail.includes('data-action="report"') && detail.includes('data-report-status'), file);
     const tabs = [...detail.matchAll(/data-page-index="(\d+)"/g)].map((match) => Number(match[1]));
     assert.deepEqual(tabs, item.n > 1 ? pages.map((_, i) => i) : [], file);
     assert.equal(detail.includes('data-page-status role="status"'), item.n > 1, file);
-    assert(detail.includes('data-action="report"') && detail.includes('data-report-status'), file);
     assert.equal(selection[item.id].title, item.title);
     for (const path of [item.thumb, ...pages.flatMap((p) => [p.preview, p.print])]) {
       assert(media.has(path) && path.startsWith('/media/' + item.id + '/'));
@@ -245,6 +256,7 @@ const routesFile = JSON.parse(read('/_routes.json'));
 const robots = read('/robots.txt');
 const headersFile = read('/_headers');
 const workerFile = read('/_worker.js');
+assert.equal(workerFile.includes('withPageNonce(await detailWorker.fetch(request, env))'), production);
 const redirectsFile = read('/_redirects');
 // Census parity invariant: the build ships an advanced-mode _worker.js,
 // where a functions/ directory is ignored, so the unique visitor census
@@ -272,14 +284,30 @@ for (const closed of ['/en/traffic', '/en/stats']) {
 }
 for (const file of files)
   assert(!/^\/(?:en\/)?(?:traffic|stats)(?:\.html|\/)/.test(file), 'closed statistics page in build: ' + file);
-for (const rule of [
-  '/en/datenschutz.html /en/privacy-policy.html 301',
-  '/en/impressum.html /en/legal-notice.html 301',
-  '/en/kalender.html /en/calendar.html 301',
-  '/kita/ /kita 308',
-  '/kita/herbst/ /kita/herbst 308',
-])
-  assert(redirectsFile.split('\n').includes(rule), 'missing pilot redirect: ' + rule);
+const redirectMap = new Map<string, string>();
+for (const rule of redirectsFile.trim().split('\n')) {
+  const [from, to, status] = rule.split(' ');
+  assert(!redirectMap.has(from), 'Duplicate source in _redirects: ' + from);
+  assert(files.has(route(to)), 'Redirect target missing: ' + to);
+  redirectMap.set(from, to + ' ' + status);
+}
+for (const [from, to] of Object.entries(manifest.legacyPaths))
+  assert.equal(redirectMap.get(from), to + ' 301', from);
+for (const [from, to] of [
+  ['/en/datenschutz', '/en/privacy-policy'],
+  ['/en/impressum', '/en/legal-notice'],
+  ['/en/kalender', '/en/calendar'],
+  ['/kita-herbst', '/kita/herbst'],
+  ['/kita-winter', '/kita/winter'],
+  ['/en/kita-herbst', '/en/preschool/autumn'],
+  ['/en/kita-winter', '/en/preschool/winter'],
+]) {
+  for (const suffix of ['', '/', '.html'])
+    assert.equal(redirectMap.get(from + suffix), to + ' 301', from + suffix);
+  assert(!redirectMap.has(to), 'Redirect chain: ' + to);
+}
+for (const path of ['/kita', '/kita/herbst', '/kita/winter'])
+  assert.equal(redirectMap.get(path + '/'), path + ' 308');
 if (production) {
   assert(robots.includes('Allow: /') && !robots.includes('Disallow'), 'production robots must open indexing');
   assert(robots.includes('Sitemap: ' + origin + '/sitemap.xml'), 'production robots must name the sitemap');
@@ -306,17 +334,17 @@ if (production) {
     '/en/:page',
     '/kita/*',
     '/en/preschool/*',
-    '/assets/*',
-    '/catalog.json',
-    '/topics.json',
-    '/categories.json',
-    '/category-topics.json',
+    '/assets/:file',
+    '/data/:file',
   ])
     assert.equal(headerBlocks.get(path), revalidate, 'cache rule for ' + path);
+  for (const json of ['/catalog.json', '/topics.json', '/categories.json', '/category-topics.json'])
+    assert(!headerBlocks.has(json), 'duplicate revalidation for ' + json);
   const immutable = 'Cache-Control: public, max-age=31536000, immutable\n';
   assert.equal(headerBlocks.get('/media/*'), immutable, 'cache rule for /media/*');
   assert.equal(headerBlocks.get('/assets/fonts/*'), immutable, 'cache rule for /assets/fonts/*');
-  assert.equal(headerBlocks.get('/sitemap.xml'), 'Cache-Control: public, max-age=3600\n', 'cache rule for /sitemap.xml');
+  assert(!headerBlocks.has('/assets/*'), 'font caching must not overlap with unversioned assets');
+  assert.equal(headerBlocks.get('/sitemap.xml'), '! Cache-Control\nCache-Control: public, max-age=3600\n', 'cache rule for /sitemap.xml');
   assert(!headersFile.includes('/css/') && !headersFile.includes('/js/'), 'no legacy asset rules');
   assert(
     !workerFile.includes("'X-Robots-Tag': 'noindex, nofollow'"),

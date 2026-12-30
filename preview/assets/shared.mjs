@@ -254,6 +254,19 @@ export const STEP = 24;
 export const root = (lang) => (lang === 'en' ? '/en/' : '/');
 /** @param {'de'|'en'} lang @param {string} id @returns {string} */
 export const detailPath = (lang, id) => root(lang) + 'detail?id=' + encodeURIComponent(id);
+/** @param {URL} url @param {number} count @returns {number} One-based sheet number. */
+export function detailPage(url, count) {
+  const legacy = url.searchParams.getAll('page');
+  const selected = /^#p([1-9]\d*)$/.exec(url.hash)?.[1] ?? (legacy.length === 1 ? legacy[0] : '');
+  return /^[1-9]\d*$/.test(selected) && Number(selected) <= count ? Number(selected) : 1;
+}
+/** Share just the active sheet, without any unrelated query parameters.
+ * @param {string} origin @param {'de'|'en'} lang @param {string} id @param {number} page */
+export function pictureLink(origin, lang, id, page) {
+  const url = new URL(detailPath(lang, id), origin);
+  if (page > 1) url.hash = 'p' + page;
+  return url.href;
+}
 /** @param {'de'|'en'} lang @returns {(de: string, en: string) => string} */
 export const translate = (lang) => (de, en) => (lang === 'en' ? en : de);
 
@@ -406,7 +419,7 @@ export const reportReasons = [
 /** @param {'de'|'en'} lang @returns {string} report form HTML for the detail dialog */
 export function reportForm(lang) {
   const t = translate(lang);
-  return `<form data-report-form><fieldset class="reportReasons">
+  return `<form data-report-form autocomplete="off"><fieldset class="reportReasons">
     <legend>${t('Was ist das Problem?', 'What went wrong?')}</legend>
     ${reportReasons
       .map(
@@ -416,11 +429,22 @@ export function reportForm(lang) {
       .join('\n    ')}
     </fieldset>
     <p class="reportText" data-report-text hidden>
-      <label>${t('Was genau ist das Problem?', 'What exactly is the problem?')}<textarea name="text" rows="3" maxlength="200"></textarea></label>
+      <label>${t('Was genau ist das Problem? (optional)', 'What exactly is the problem? (optional)')}
+        <textarea name="text" rows="3" maxlength="200" aria-describedby="report-note report-count"></textarea>
+      </label>
+      <span class="reportHint">
+        <span id="report-note">${t('Bitte keine persönlichen Daten angeben.', 'Please leave out personal information.')}</span>
+        <span id="report-count">0 / 200</span>
+      </span>
     </p>
     <p class="reportStatus" data-report-form-status role="status" aria-live="polite"></p>
     <button type="submit" class="primary" data-report-submit>${t('Melden', 'Report')}</button>
   </form>`;
+}
+
+/** @param {string} origin @param {boolean} preview */
+export function canSendReport(origin, preview) {
+  return !preview && ['https://ausmalwiese.de', 'https://www.ausmalwiese.de'].includes(origin);
 }
 
 /** @param {'de'|'en'} lang @returns {{ success: string, error: string }} status lines after a report attempt */
@@ -445,7 +469,7 @@ export function reportMessages(lang) {
  * identical to the legacy one. @returns {Promise<boolean>}
  */
 export async function sendReport(send, id, page, reason, text) {
-  const note = typeof text === 'string' ? text.trim() : '';
+  const note = reason === 'other' && typeof text === 'string' ? text.trim() : '';
   const payload = note ? { id, page, reason, text: note } : { id, page, reason };
   try {
     const response = await send('/api/report', {
@@ -453,6 +477,9 @@ export async function sendReport(send, id, page, reason, text) {
       headers: { 'content-type': 'application/json', accept: 'application/json' },
       credentials: 'same-origin',
       cache: 'no-store',
+      redirect: 'error',
+      referrerPolicy: 'origin',
+      signal: AbortSignal.timeout(20000),
       body: JSON.stringify(payload),
     });
     const result = await response.json().catch(() => null);
