@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, realpathSync, lstatSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { routeDetail } from '../lib/route.ts';
-import { detailPath, mediaPath } from '../assets/shared.mjs';
+import { detailPath, mediaPath, topicIcons } from '../assets/shared.mjs';
 import { origin } from '../lib/shell.ts';
 
 const root = resolve(process.argv[2]);
@@ -171,6 +171,21 @@ for (const text of [
   'QR-Code: https://ausmalwiese.de/q',
   'QR-Code: https://ausmalwiese.de/en/q',
 ]) assert(printSource.includes(text), 'Print footer copy missing: ' + text);
+// Every topic row on both topics directories carries its own mini icon.
+for (const file of ['/themen.html', '/en/topics.html']) {
+  const page = read(file);
+  const directory = page.slice(page.indexOf('class="topicDirectory"'));
+  const rows = [...directory.matchAll(/<a class="topicLink" href="[^"]+">([\s\S]*?)<\/a>/g)];
+  assert.ok(rows.length >= 48, file + ': expected at least 48 topic rows, got ' + rows.length);
+  for (const [, row] of rows)
+    assert.ok(row.includes('<span class="topicIco"><svg'), file + ': topic row without mini icon');
+}
+if (process.argv[3]) {
+  const catalogTopics = JSON.parse(readFileSync(join(process.argv[3], 'topics.json'), 'utf8')).topics;
+  assert.equal(catalogTopics.length, 48, 'catalog topic count changed; review topicIcons');
+  for (const topic of catalogTopics)
+    assert.ok(topicIcons[topic.id], 'catalog topic without mini icon: ' + topic.id);
+}
 console.log(
   JSON.stringify({
     activities: ids.size,
