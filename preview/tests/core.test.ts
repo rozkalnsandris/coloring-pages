@@ -313,6 +313,8 @@ test('production crawl surface: open robots and a paired hreflang sitemap', () =
     assert.equal(alternates['x-default'], alternates.de, loc);
     assert.ok(alternates.de && alternates.en, loc);
   }
+});
+
 test("group pages reuse the live SEO copy in both languages", () => {
   const de = seoText("de", "dinosaurier");
   assert.equal(de?.title, "Kostenlose Dinosaurier-Ausmalbilder zum Ausdrucken");
