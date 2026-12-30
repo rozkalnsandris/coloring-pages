@@ -6,6 +6,9 @@ import {
   labels,
   LIMIT,
   mediaPath,
+  reportForm,
+  reportMessages,
+  sendReport,
   sheetKeys,
   swipePage,
   translate,
@@ -322,10 +325,10 @@ function zoom() {
   );
 }
 
-async function share(report) {
+async function share() {
   const title = $('h1').textContent.trim();
   const url = new URL(location.pathname + location.search + location.hash, location.origin).href;
-  if (!report && navigator.share) {
+  if (navigator.share) {
     try {
       await navigator.share({ title, url });
       return;
@@ -333,31 +336,61 @@ async function share(report) {
       if (error.name === 'AbortError') return;
     }
   }
-  const info = report
-    ? t(
-        'Kopiere den Bildhinweis für deine Rückmeldung. In der Testversion wird nichts gesendet.',
-        'Copy the picture reference for your feedback. This test does not send a report.',
-      )
-    : t(
-        'Der Testlink funktioniert nur im selben lokalen Netzwerk.',
-        'The test link works on the same local network only.',
-      );
-  const value = report
-    ? title +
-      ' · ' +
-      $('.layout').dataset.activity +
-      ' · ' +
-      lang.toUpperCase() +
-      ' · ' +
-      text.page(Number($('.pageTab[aria-pressed="true"]')?.dataset.pageIndex || 0) + 1)
-    : url;
-  const label = report ? t('Bildhinweis', 'Picture reference') : t('Link teilen', 'Share link');
+  const label = t('Link teilen', 'Share link');
   extra(
     label,
-    `<p>${info}</p><input class="copyurl" readonly aria-label="${label}" value="${esc(value)}">
+    `<p>${t(
+      'Der Testlink funktioniert nur im selben lokalen Netzwerk.',
+      'The test link works on the same local network only.',
+    )}</p><input class="copyurl" readonly aria-label="${label}" value="${esc(url)}">
     <button class="secondary" data-action="copy">${ico('copy', 18)}${t('Kopieren', 'Copy')}</button>`,
   );
   $('.copyurl').select();
+}
+
+let reporting = false;
+
+function openReport() {
+  if (!activityId) return;
+  extra(t('Fehler melden', 'Report a problem'), reportForm(lang));
+  const form = aux.querySelector('[data-report-form]');
+  const status = form.querySelector('[data-report-form-status]');
+  const submit = form.querySelector('button[data-report-submit]');
+  const closer = aux.querySelector('button[data-close]');
+  const keepOpen = (event) => {
+    if (reporting) event.preventDefault();
+  };
+  aux.addEventListener('cancel', keepOpen);
+  aux.addEventListener('close', () => aux.removeEventListener('cancel', keepOpen), { once: true });
+  form.querySelector('input[name="reason"]')?.focus({ preventScroll: true });
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (reporting) return;
+    const reason = new FormData(form).get('reason');
+    if (typeof reason !== 'string' || !reason) return;
+    reporting = true;
+    submit.disabled = true;
+    if (closer) closer.disabled = true;
+    status.textContent = '';
+    delete status.dataset.state;
+    const page = Number($('.pageTab[aria-pressed="true"]')?.dataset.pageIndex || 0) + 1;
+    const sent = await sendReport(fetch, activityId, page, reason);
+    reporting = false;
+    submit.disabled = false;
+    if (closer) closer.disabled = false;
+    const messages = reportMessages(lang);
+    if (!sent) {
+      status.textContent = messages.error;
+      status.dataset.state = 'error';
+      return;
+    }
+    aux.close();
+    const done = $('p[data-report-status]');
+    if (done) {
+      done.textContent = messages.success;
+      done.dataset.state = 'success';
+    }
+  });
 }
 
 async function copy() {
@@ -413,8 +446,8 @@ const actions = {
   basket: showBasket,
   random,
   zoom,
-  share: () => share(false),
-  report: () => share(true),
+  share,
+  report: openReport,
   copy,
   packAdd: () => addPack(false),
   replacePack: () => addPack(true),
