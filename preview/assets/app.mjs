@@ -316,16 +316,10 @@ function zoom() {
   const title = preview.alt;
   extra(
     title,
-    `<div class="zoomArea"><button class="zoomInner" aria-pressed="false"
-    aria-label="${t('Zoom umschalten', 'Toggle zoom')}">
-      <img alt="${esc(title)}" src="${esc(preview.src)}"></button></div>`,
+    `<div class="zoomArea"><div class="zoomInner">
+      <img alt="${esc(title)}" src="${esc(preview.src)}"></div></div>`,
     'loupe',
   );
-  const button = $('.zoomInner');
-  button.addEventListener('click', () => {
-    const large = button.querySelector('img').classList.toggle('large');
-    button.setAttribute('aria-pressed', String(large));
-  });
 }
 
 async function share(report) {
