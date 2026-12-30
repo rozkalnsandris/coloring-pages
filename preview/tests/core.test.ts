@@ -6,6 +6,10 @@ import {
   swipePage,
   normalize,
   queryItems,
+  reportForm,
+  reportMessages,
+  reportReasons,
+  sendReport,
   sheetKeys,
   card,
   colorIcon,
@@ -404,4 +408,92 @@ test("group pages reuse the live SEO copy in both languages", () => {
   // Registry topics without a live landing page keep the generic heading.
   assert.equal(seoText("de", "silvester"), undefined);
   assert.equal(seoText("en", "fasching"), undefined);
+});
+
+test('report reasons and wording mirror the legacy detail page in both languages', () => {
+  const legacy = readFileSync(new URL('../../detail.html', import.meta.url), 'utf8');
+  const legacyReasons = [...legacy.matchAll(/name="reason" value="([a-z]+)"[^>]*>\s*([^<]+)/g)].map(
+    (match) => [match[1], match[2].trim()],
+  );
+  assert.deepEqual(
+    reportReasons.map((reason) => [reason.value, reason.de]),
+    legacyReasons,
+  );
+  const en = JSON.parse(readFileSync(new URL('../../tools/en.json', import.meta.url), 'utf8'));
+  for (const reason of reportReasons) assert.equal(reason.en, en[reason.de], reason.value);
+  assert.equal(reportMessages('de').success, '✓ Danke! Deine Meldung wurde gesendet.');
+  assert.equal(reportMessages('en').success, en['✓ Danke! Deine Meldung wurde gesendet.']);
+  assert.equal(
+    reportMessages('en').error,
+    en['Die Meldung konnte nicht gesendet werden. Bitte versuche es später erneut.'],
+  );
+  assert.equal(en['Fehler melden'], 'Report a problem');
+  assert.equal(en['Was ist das Problem?'], 'What went wrong?');
+  assert.equal(en['Melden'], 'Report');
+
+  const de = reportForm('de');
+  assert.ok(de.includes('<legend>Was ist das Problem?</legend>'));
+  assert.ok(de.includes('value="print" required'));
+  for (const reason of reportReasons) {
+    assert.ok(de.includes('value="' + reason.value + '"'), reason.value);
+    assert.ok(de.includes(reason.de), reason.value);
+  }
+  assert.ok(de.includes('data-report-form') && de.includes('data-report-submit'));
+  assert.ok(de.includes('>Melden</button>'));
+  const enForm = reportForm('en');
+  assert.ok(enForm.includes('<legend>What went wrong?</legend>'));
+  for (const reason of reportReasons) assert.ok(enForm.includes(reason.en), reason.value);
+  assert.ok(enForm.includes('>Report</button>'));
+});
+
+test('sendReport posts the legacy payload and only accepts an ok:true reply', async () => {
+  const calls: [string, any][] = [];
+  const reply =
+    (ok: boolean, body: unknown) =>
+    async (url: string, init: any) => {
+      calls.push([url, init]);
+      return { ok, json: async () => body };
+    };
+  assert.equal(await sendReport(reply(true, { ok: true }), '3147286', 2, 'image'), true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], '/api/report');
+  assert.deepEqual(calls[0][1], {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    credentials: 'same-origin',
+    cache: 'no-store',
+    body: JSON.stringify({ id: '3147286', page: 2, reason: 'image' }),
+  });
+  assert.equal(await sendReport(reply(true, { ok: false }), '3147286', 1, 'print'), false);
+  assert.equal(await sendReport(reply(false, { ok: true }), '3147286', 1, 'print'), false);
+  assert.equal(
+    await sendReport(async () => {
+      throw Error('offline');
+    }, '3147286', 1, 'print'),
+    false,
+  );
+  assert.equal(
+    await sendReport(
+      async () => ({
+        ok: true,
+        json: async () => {
+          throw Error('not json');
+        },
+      }),
+      '3147286',
+      1,
+      'print',
+    ),
+    false,
+  );
+});
+
+test('report action sends through the endpoint contract, with no clipboard fallback left', () => {
+  const app = readFileSync(new URL('../assets/app.mjs', import.meta.url), 'utf8');
+  assert.ok(app.includes("t('Fehler melden', 'Report a problem')"));
+  assert.ok(app.includes('sendReport(fetch, activityId, page, reason)'));
+  assert.ok(app.includes('report: openReport'));
+  assert.ok(!app.includes('wird nichts gesendet'), 'test-mode copy fallback must be gone');
+  assert.ok(!app.includes('does not send a report'), 'test-mode copy fallback must be gone');
+  assert.ok(!app.includes('Bildhinweis'), 'picture-reference copy dialog must be gone');
 });

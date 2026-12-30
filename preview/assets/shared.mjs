@@ -390,3 +390,66 @@ export function topicPath(value) {
   if (!match) throw Error('Invalid topic route');
   return (match[1] ? '/en/' : '/') + encodeURIComponent(match[2]);
 }
+
+// Error reporting keeps the legacy detail page contract: the same reason
+// values and wording as detail.html (English from tools/en.json) and the
+// same POST /api/report exchange as js/report.js.
+/** @type {{ value: string, de: string, en: string }[]} */
+export const reportReasons = [
+  { value: 'print', de: 'Drucken funktioniert nicht', en: 'Printing does not work' },
+  { value: 'image', de: 'Bild ist abgeschnitten oder fehlerhaft', en: 'The image is cropped or incorrect' },
+  { value: 'craft', de: 'Ausschneiden/Kleben passt nicht', en: 'The cut and paste pieces do not fit' },
+  { value: 'wrong', de: 'Falsche oder unpassende Vorlage', en: 'Wrong or inappropriate coloring page' },
+  { value: 'other', de: 'Anderer Fehler', en: 'Another problem' },
+];
+
+/** @param {'de'|'en'} lang @returns {string} report form HTML for the detail dialog */
+export function reportForm(lang) {
+  const t = translate(lang);
+  return `<form data-report-form><fieldset class="reportReasons">
+    <legend>${t('Was ist das Problem?', 'What went wrong?')}</legend>
+    ${reportReasons
+      .map(
+        (reason, index) =>
+          `<label><input type="radio" name="reason" value="${reason.value}"${index === 0 ? ' required' : ''}> ${esc(t(reason.de, reason.en))}</label>`,
+      )
+      .join('\n    ')}
+    </fieldset>
+    <p class="reportStatus" data-report-form-status role="status" aria-live="polite"></p>
+    <button type="submit" class="primary" data-report-submit>${t('Melden', 'Report')}</button>
+  </form>`;
+}
+
+/** @param {'de'|'en'} lang @returns {{ success: string, error: string }} status lines after a report attempt */
+export function reportMessages(lang) {
+  const t = translate(lang);
+  return {
+    success: t('✓ Danke! Deine Meldung wurde gesendet.', '✓ Thank you! Your report was sent.'),
+    error: t(
+      'Die Meldung konnte nicht gesendet werden. Bitte versuche es später erneut.',
+      'Could not send your report. Please try again later.',
+    ),
+  };
+}
+
+/**
+ * POST one report exactly like the legacy client; true only when the
+ * endpoint answers ok with { ok: true }, false on every failure.
+ * @param {(url: string, init: object) => Promise<{ ok: boolean, json: () => Promise<any> }>} send
+ * @param {string} id @param {number} page @param {string} reason @returns {Promise<boolean>}
+ */
+export async function sendReport(send, id, page, reason) {
+  try {
+    const response = await send('/api/report', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      credentials: 'same-origin',
+      cache: 'no-store',
+      body: JSON.stringify({ id, page, reason }),
+    });
+    const result = await response.json().catch(() => null);
+    return Boolean(response.ok && result?.ok === true);
+  } catch {
+    return false;
+  }
+}
