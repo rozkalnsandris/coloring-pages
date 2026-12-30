@@ -245,3 +245,17 @@ test('modern web platform guard: layers, container queries, oklch, view transiti
   assert.match(shellSource, /popover/);
   assert.match(shellSource, /popovertarget/);
 });
+
+test('loupe opens the picture fitted once, with no second larger zoom level', () => {
+  const app = readFileSync(new URL('../assets/app.mjs', import.meta.url), 'utf8');
+  const zoomBody = app.slice(app.indexOf('function zoom()'), app.indexOf('async function share'));
+  assert.match(zoomBody, /extra\(/);
+  assert.match(zoomBody, /class="zoomArea"/);
+  assert.match(zoomBody, /<img /);
+  assert.ok(!zoomBody.includes('<button'), 'loupe image container must not be a button');
+  assert.ok(!zoomBody.includes('aria-pressed'), 'loupe image must not toggle a pressed state');
+  assert.ok(!app.includes("classList.toggle('large')"), 'second zoom level toggle must be gone');
+  const css = readFileSync(new URL('../assets/style.css', import.meta.url), 'utf8');
+  assert.ok(!css.includes('.large'), 'large zoom CSS rules must be gone');
+  assert.ok(!css.includes('zoom-out'), 'zoom-out cursor only served the large mode');
+});

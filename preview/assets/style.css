@@ -1187,23 +1187,15 @@ dialog.loupe {
   padding: 6px;
 }
 .zoomArea {
-  overflow: auto;
   max-height: calc(95dvh - 100px);
   background: #f9f8ff;
 }
 .zoomArea img {
   margin: auto;
-  cursor: zoom-in;
   height: auto;
   max-height: calc(94dvh - 111px);
   width: auto;
   object-fit: contain;
-}
-.zoomArea img.large {
-  max-height: none;
-  max-width: none;
-  width: max(100%, 900px);
-  cursor: zoom-out;
 }
 .copyurl {
   width: 100%;
@@ -2690,14 +2682,6 @@ a.chip:hover,
   margin: auto;
   border-radius: 8px;
 }
-.zoomInner:has(.large) {
-  width: max-content;
-  min-width: 100%;
-  overflow: visible;
-}
-.zoomInner img.large {
-  width: max(88vw, 900px);
-}
 dialog .notice {
   font-size: 14px;
   max-width: min(86vw, 440px);
@@ -3341,9 +3325,6 @@ dialog .notice {
   }
   .calendar .sectionHead {
     flex-wrap: wrap;
-  }
-  .zoomInner img.large {
-    width: 740px;
   }
 }
 @media (max-width: 383px) {
