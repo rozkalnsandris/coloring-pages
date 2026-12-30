@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, realpathSync, lstatSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { routeDetail } from '../lib/route.ts';
+import { routeClosed, routeDetail } from '../lib/route.ts';
 import { detailPath, mediaPath, topicIcons } from '../assets/shared.mjs';
 import { origin } from '../lib/shell.ts';
 
@@ -247,6 +247,22 @@ for (const excluded of ['/assets/*', '/media/*', '/api/stats/*'])
   assert(routesFile.exclude.includes(excluded), '_routes.json must exclude ' + excluded);
 for (const marker of ['/api/uniques', 'function recordUnique', 'function readUniques', 'server-side-hmac-census'])
   assert(workerFile.includes(marker), '_worker.js is missing the embedded census: ' + marker);
+// Closed statistics pages: /traffic and /stats existed on the old site but
+// statistics live only in the admin panel now (decision 2026-12-30). The
+// build must not ship them as files or sitemap entries, and the worker
+// must answer them with the styled 404 (which the census never counts,
+// since it only records 200 responses).
+assert(workerFile.includes('routeClosed'), '_worker.js is missing the closed-page route');
+for (const closed of ['/traffic', '/traffic/', '/stats', '/stats/', '/traffic.html', '/stats.html']) {
+  const r = routeClosed(new URL(closed, origin));
+  assert(r && r.status === 404 && r.path === '/404', closed + ' must route to the DE 404');
+}
+for (const closed of ['/en/traffic', '/en/stats']) {
+  const r = routeClosed(new URL(closed, origin));
+  assert(r && r.status === 404 && r.path === '/en/404', closed + ' must route to the EN 404');
+}
+for (const file of files)
+  assert(!/^\/(?:en\/)?(?:traffic|stats)(?:\.html|\/)/.test(file), 'closed statistics page in build: ' + file);
 for (const rule of [
   '/en/datenschutz.html /en/privacy-policy.html 301',
   '/en/impressum.html /en/legal-notice.html 301',
@@ -302,6 +318,8 @@ if (production) {
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   assert(locs.length > 1700, 'sitemap URL count too low: ' + locs.length);
   assert.equal(locs.length, indexed.size, 'sitemap must list every built page exactly once');
+  for (const loc of locs)
+    assert(!/\/(?:traffic|stats)(?:\/|$)/.test(new URL(loc).pathname), 'closed statistics page in sitemap: ' + loc);
   const entries = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)];
   assert.equal(entries.length, locs.length);
   for (const [, loc, cluster] of entries) {
