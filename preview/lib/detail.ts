@@ -152,7 +152,8 @@ export function detail(v: View, item: ViewItem): string {
         </div>
         <div class="story"><h2>${t('Deine Malvorlage', 'Your coloring page')}</h2><p>${esc(story)}</p></div>
         ${saveButton(lang, item, 'saveLong')}
-        <button class="issue" data-action="report">${t('Problem mit dem Bild?', 'Problem with this picture?')}</button>
+        <button class="issue" data-action="report" aria-haspopup="dialog">${t('Problem mit dem Bild?', 'Problem with this picture?')}</button>
+        <p class="reportStatus" data-report-status role="status" aria-live="polite"></p>
       </div>
       <script type="application/json" id="sheets">${json(pages)}</script>
     </section>

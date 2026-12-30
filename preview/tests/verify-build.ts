@@ -152,6 +152,7 @@ for (const lang of ['de', 'en'] as const) {
     const tabs = [...detail.matchAll(/data-page-index="(\d+)"/g)].map((match) => Number(match[1]));
     assert.deepEqual(tabs, item.n > 1 ? pages.map((_, i) => i) : [], file);
     assert.equal(detail.includes('data-page-status role="status"'), item.n > 1, file);
+    assert(detail.includes('data-action="report"') && detail.includes('data-report-status'), file);
     assert.equal(selection[item.id].title, item.title);
     for (const path of [item.thumb, ...pages.flatMap((p) => [p.preview, p.print])]) {
       assert(media.has(path) && path.startsWith('/media/' + item.id + '/'));
