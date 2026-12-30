@@ -415,6 +415,9 @@ export function reportForm(lang) {
       )
       .join('\n    ')}
     </fieldset>
+    <p class="reportText" data-report-text hidden>
+      <label>${t('Was genau ist das Problem?', 'What exactly is the problem?')}<textarea name="text" rows="3" maxlength="200"></textarea></label>
+    </p>
     <p class="reportStatus" data-report-form-status role="status" aria-live="polite"></p>
     <button type="submit" class="primary" data-report-submit>${t('Melden', 'Report')}</button>
   </form>`;
@@ -436,16 +439,21 @@ export function reportMessages(lang) {
  * POST one report exactly like the legacy client; true only when the
  * endpoint answers ok with { ok: true }, false on every failure.
  * @param {(url: string, init: object) => Promise<{ ok: boolean, json: () => Promise<any> }>} send
- * @param {string} id @param {number} page @param {string} reason @returns {Promise<boolean>}
+ * @param {string} id @param {number} page @param {string} reason
+ * @param {string} [text] free-text note for the "other" reason; included
+ * only when non-empty after trimming, so every other payload stays
+ * identical to the legacy one. @returns {Promise<boolean>}
  */
-export async function sendReport(send, id, page, reason) {
+export async function sendReport(send, id, page, reason, text) {
+  const note = typeof text === 'string' ? text.trim() : '';
+  const payload = note ? { id, page, reason, text: note } : { id, page, reason };
   try {
     const response = await send('/api/report', {
       method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'application/json' },
       credentials: 'same-origin',
       cache: 'no-store',
-      body: JSON.stringify({ id, page, reason }),
+      body: JSON.stringify(payload),
     });
     const result = await response.json().catch(() => null);
     return Boolean(response.ok && result?.ok === true);
