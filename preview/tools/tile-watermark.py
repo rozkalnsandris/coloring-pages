@@ -9,12 +9,13 @@ directory for writing: the content dir is only used to read catalog.json
 (the authoritative preview/print pairing) and, as a fallback, a print
 file that is missing from the build output.
 
-Design (approved mockup, 2026-12-30): many small "ausmalwiese.de" texts
-in a grid over the whole preview, diagonal 28 degrees, same ink as the
-importer's single-text watermark (RGB 16/40/77 at opacity 0.13, which
-lands on grey value 227 over white). Proportions scale with the image
-width: font ~3% of width, row step ~15% of width, horizontal step =
-text width + ~9% of width, every second row offset by half a step.
+Design (approved mockup, 2026-12-30; stronger variant approved the
+same day): many small "ausmalwiese.de" texts in a grid over the whole
+preview, diagonal 28 degrees, brand ink RGB 16/40/77 at opacity 0.26,
+which lands on grey value 199 over white (green channel). Proportions
+scale with the image width: font ~3.5% of width, row step ~15% of
+width, horizontal step = text width + ~9% of width, every second row
+offset by half a step.
 
 Usage:
     tile-watermark.py --root /path/to/build-output \
@@ -32,10 +33,10 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 TEXT = "ausmalwiese.de"
-OPACITY = 0.13
+OPACITY = 0.26
 ANGLE = 28
 COLOR = (16, 40, 77)
-FONT_RATIO = 0.03
+FONT_RATIO = 0.035
 ROW_STEP_RATIO = 0.15
 GAP_RATIO = 0.09
 WEBP_OPTIONS = {"format": "WEBP", "lossless": True, "quality": 100, "method": 4}
