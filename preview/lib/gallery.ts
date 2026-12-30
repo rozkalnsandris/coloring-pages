@@ -1,4 +1,4 @@
-import { INITIAL, STEP, card, detailPath, esc, ico, labels, translate } from '../assets/shared.mjs';
+import { INITIAL, STEP, card, detailPath, esc, ico, labels, topicIcon, translate } from '../assets/shared.mjs';
 import { categoryIcon, flight, line } from './art.ts';
 import { json, modal, shell, urlFor } from './shell.ts';
 import { ranking } from './catalog.ts';
@@ -25,6 +25,8 @@ export const cards = (lang: Lang, items: ViewItem[], eager: boolean = false) =>
   `<div class="cards">${items.map((x, i) => card(lang, x, eager ? i : 99)).join('')}</div>`;
 export const groupLink = (g: View['groups'][string]) =>
   `<a class="topicLink" href="${g.href}">${esc(g.label)}<span>${g.members.length}</span></a>`;
+const directoryLink = (g: View['groups'][string]) =>
+  `<a class="topicLink" href="${g.href}"><span class="topicIco">${topicIcon(g.id)}</span>${esc(g.label)}<span>${g.members.length}</span></a>`;
 
 function search(v: View, group?: View['groups'][string]) {
   const t = translate(v.lang);
@@ -200,14 +202,14 @@ export function allTopics(v: View): string {
       .map(
         (g) => `<section id="${g.id}">
       <h2><a href="${g.href}">${esc(g.label)}${ico('right', 20)}</a></h2>
-      <div class="gridLinks">${v.children(g.id).map(groupLink).join('')}</div>
+      <div class="gridLinks">${v.children(g.id).map(directoryLink).join('')}</div>
     </section>`,
       )
       .join('')}
       ${
         other.length
           ? `<section><h2>${t('Weitere Themen', 'More topics')}</h2>
-      <div class="gridLinks">${other.map(groupLink).join('')}</div></section>`
+      <div class="gridLinks">${other.map(directoryLink).join('')}</div></section>`
           : ''
       }
     </div>`,

@@ -8,7 +8,9 @@ import {
   queryItems,
   sheetKeys,
   card,
+  ico,
   mediaPath,
+  topicIcons,
   topicPath,
 } from '../assets/shared.mjs';
 import { weekKey } from '../assets/season.mjs';
@@ -207,6 +209,18 @@ test('page data can only select local media for the intended activity and role',
   assert.equal(topicPath('/en/st-martins-day'), '/en/st-martins-day');
   assert.equal(topicPath('/tiere'), '/tiere');
   assert.throws(() => topicPath('//example.org/topic'));
+});
+
+test('every topic has its own mini icon and every mapped icon exists', () => {
+  const entries = Object.entries(topicIcons);
+  assert.equal(entries.length, 48, 'one mapping per catalog topic');
+  assert.equal(new Set(Object.values(topicIcons)).size, entries.length, 'topic icons must be unique');
+  for (const [id, key] of entries) {
+    const html = ico(key, 20);
+    assert.ok(html.startsWith('<svg') && !html.includes('undefined'), id + ' -> ' + key + ' must resolve to a real icon');
+  }
+  const registry = JSON.parse(readFileSync(new URL('../../metadata/topics.json', import.meta.url), 'utf8'));
+  for (const topic of registry.topics) assert.ok(topicIcons[topic.id], 'registry topic without icon: ' + topic.id);
 });
 
 test('modern web platform guard: layers, container queries, oklch, view transitions, popover', () => {
