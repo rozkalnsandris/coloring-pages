@@ -15,6 +15,8 @@ node preview/tests/verify-build.ts /tmp/aw-demo /path/to/public
 node preview/server.ts --root /tmp/aw-demo --content /path/to/public
 ```
 
+A plain build is a closed test build: `robots.txt` disallows everything, every page carries a `noindex` meta and the detail worker answers with an `X-Robots-Tag` header. Adding `--production` flips the whole build to the open production surface instead: an allowing `robots.txt` that names the sitemap, no `noindex` anywhere, and a generated `sitemap.xml` with one entry per built page and language, each with the full de/en/x-default hreflang cluster. Verify a production build with the matching flag so the checks assert the open surface: `node preview/tests/verify-build.ts /tmp/aw-live /path/to/public --production`. Both modes contain the legal pages (their text is lifted from the live `impressum.html`/`datenschutz.html` at build time) and the Google Search Console verification file.
+
 Open [the German home](http://127.0.0.1:18765/) or [the English home](http://127.0.0.1:18765/en/). Each build needs a new output directory. The builder writes a sibling manifest, for example `/tmp/aw-demo.manifest.json`. Use `--at 2026-12-29T10:00:00Z` to reproduce time-dependent choices. The preview server accepts GET and HEAD only. Its default address is loopback. An explicitly chosen private IPv4 address restricts clients to the same /24 and checks the Host header. It never binds a wildcard.
 
 ## Source checks

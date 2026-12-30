@@ -286,7 +286,7 @@ export interface ViewItem {
   words: string;
 }
 
-export function view(snapshot: Snapshot, lang: Lang) {
+export function view(snapshot: Snapshot, lang: Lang, production = false) {
   const { categories, topics, links, packs, instant, weeks, examples, popular } = snapshot;
   const path = (key) => localPath(lang, key);
   const groups: Record<string, Group> = Object.fromEntries(
@@ -336,6 +336,7 @@ export function view(snapshot: Snapshot, lang: Lang) {
   const take = (list: readonly string[]) => list.map((id) => byId.get(id)).filter((item) => !!item);
   return {
     lang,
+    production,
     home: root(lang),
     path,
     instant,
