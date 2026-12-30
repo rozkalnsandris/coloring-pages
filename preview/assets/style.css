@@ -2923,11 +2923,23 @@ dialog .notice {
   margin: 18px 0;
 }
 .topicLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   border: 1px solid var(--line);
   border-radius: 24px;
   padding: 8px 15px;
   line-height: 1.25;
   font-weight: 805;
+}
+.topicLink .cicon {
+  flex: 0 0 auto;
+  color: var(--ink);
+}
+.topicDirectory h2 a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
 }
 .topicLink span {
   font-weight: 800;
@@ -2958,45 +2970,6 @@ dialog .notice {
 }
 .gridLinks .topicLink {
   background: white;
-}
-.topicIco svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.85;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.topicLink .topicIco {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: var(--light);
-  color: var(--ink);
-  flex: 0 0 auto;
-}
-.topicDirectory section#tiere .topicIco {
-  background: var(--chip-animals-bg);
-}
-.topicDirectory section#fahrzeuge .topicIco {
-  background: var(--chip-car-bg);
-}
-.topicDirectory section#lernen .topicIco,
-.topicDirectory section#alphabet .topicIco {
-  background: var(--chip-learn-bg);
-}
-.topicDirectory section#figuren .topicIco {
-  background: var(--chip-unicorn-bg);
-}
-.topicDirectory section#jahreszeiten .topicIco {
-  background: var(--chip-winter-bg);
-}
-.topicDirectory section#natur .topicIco {
-  background: var(--chip-dino-bg);
 }
 .calendar > h2 {
   margin-top: 24px;

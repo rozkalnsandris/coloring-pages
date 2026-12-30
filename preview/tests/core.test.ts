@@ -8,8 +8,11 @@ import {
   queryItems,
   sheetKeys,
   card,
+  colorIcon,
+  colorIcons,
   ico,
   mediaPath,
+  topicIcon,
   topicIcons,
   topicPath,
 } from '../assets/shared.mjs';
@@ -216,9 +219,12 @@ test('every topic has its own mini icon and every mapped icon exists', () => {
   assert.equal(entries.length, 48, 'one mapping per catalog topic');
   assert.equal(new Set(Object.values(topicIcons)).size, entries.length, 'topic icons must be unique');
   for (const [id, key] of entries) {
-    const html = ico(key, 20);
-    assert.ok(html.startsWith('<svg') && !html.includes('undefined'), id + ' -> ' + key + ' must resolve to a real icon');
+    const html = colorIcon(key, 20);
+    assert.ok(html.startsWith('<svg') && !html.includes('undefined'), id + ' -> ' + key + ' must resolve to a real color icon');
+    assert.ok(html.includes('fill="#'), id + ' -> ' + key + ' must be a filled color icon');
+    assert.ok(topicIcon(id).includes('class="cicon'), id + ' must render its color icon');
   }
+  assert.equal(Object.keys(colorIcons).length, 48, 'one color icon per topic icon key');
   const registry = JSON.parse(readFileSync(new URL('../../metadata/topics.json', import.meta.url), 'utf8'));
   for (const topic of registry.topics) assert.ok(topicIcons[topic.id], 'registry topic without icon: ' + topic.id);
 });

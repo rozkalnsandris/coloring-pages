@@ -178,7 +178,12 @@ for (const file of ['/themen.html', '/en/topics.html']) {
   const rows = [...directory.matchAll(/<a class="topicLink" href="[^"]+">([\s\S]*?)<\/a>/g)];
   assert.ok(rows.length >= 48, file + ': expected at least 48 topic rows, got ' + rows.length);
   for (const [, row] of rows)
-    assert.ok(row.includes('<span class="topicIco"><svg'), file + ': topic row without mini icon');
+    assert.ok(row.includes('<svg class="cicon'), file + ': topic row without color mini icon');
+  const nav = page.slice(page.indexOf('class="categoryNav"'), page.indexOf('class="topicDirectory"'));
+  const navLinks = [...nav.matchAll(/<a class="topicLink" href="[^"]+">([\s\S]*?)<\/a>/g)];
+  assert.ok(navLinks.length >= 7, file + ': expected at least 7 category links, got ' + navLinks.length);
+  for (const [, link] of navLinks)
+    assert.ok(link.includes('<svg'), file + ': category link without icon');
 }
 if (process.argv[3]) {
   const catalogTopics = JSON.parse(readFileSync(join(process.argv[3], 'topics.json'), 'utf8')).topics;
