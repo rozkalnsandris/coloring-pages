@@ -52,11 +52,25 @@ async function readPayload(request) {
   try {
     const value = JSON.parse(raw);
     if (!value || Array.isArray(value) || typeof value !== "object" ||
-      Object.keys(value).some((key) => !["id", "page", "reason"].includes(key))) return null;
+      Object.keys(value).some((key) => !["id", "page", "reason", "text"].includes(key))) return null;
     return value;
   } catch {
     return null;
   }
+}
+
+const TEXT_LIMIT = 200;
+const TEXT_CONTROL_CHARS = /[\u0000-\u0009\u000B-\u001F\u007F]/;
+
+// Optional free text ("Anderer Fehler"): trimmed, at most 200 characters,
+// no control characters except the newline. Returns "" when absent or
+// blank, null when present but invalid.
+function normalizedText(value) {
+  if (value === undefined) return "";
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  if (text.length > TEXT_LIMIT || TEXT_CONTROL_CHARS.test(text)) return null;
+  return text;
 }
 
 function buildEmail(payload, reason, link) {
@@ -70,6 +84,7 @@ function buildEmail(payload, reason, link) {
       "ID: " + payload.id,
       "Seite: " + payload.page,
       "Link: " + link,
+      ...(payload.text ? ["Nachricht: " + payload.text] : []),
       "",
     ].join("\n"),
   };
@@ -88,6 +103,10 @@ async function submit(request, env, url) {
     !Number.isInteger(payload.page) || payload.page < 1 || payload.page > 12) {
     return json({ ok: false }, 400);
   }
+
+  const text = normalizedText(payload.text);
+  if (text === null) return json({ ok: false }, 400);
+  payload.text = text;
 
   const link = URL_BASE + "/detail?id=" + encodeURIComponent(payload.id) + "&page=" + payload.page;
   const reason = REASONS[payload.reason];
