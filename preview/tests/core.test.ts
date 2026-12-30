@@ -12,14 +12,10 @@ import {
   sendReport,
   sheetKeys,
   card,
-  colorIcon,
-  colorIcons,
-  ico,
   mediaPath,
-  topicIcon,
-  topicIcons,
   topicPath,
 } from '../assets/shared.mjs';
+import { categoryIcon, topicIcon, topicIcons } from '../lib/topic-art.ts';
 import { weekKey } from '../assets/season.mjs';
 import { schedule } from '../assets/dates.mjs';
 import { fitA4InkBounds, printFooterCopy } from '../assets/print.mjs';
@@ -231,19 +227,29 @@ test('page data can only select local media for the intended activity and role',
   assert.throws(() => topicPath('//example.org/topic'));
 });
 
-test('every topic has its own mini icon and every mapped icon exists', () => {
-  const entries = Object.entries(topicIcons);
-  assert.equal(entries.length, 48, 'one mapping per catalog topic');
-  assert.equal(new Set(Object.values(topicIcons)).size, entries.length, 'topic icons must be unique');
-  for (const [id, key] of entries) {
-    const html = colorIcon(key, 20);
-    assert.ok(html.startsWith('<svg') && !html.includes('undefined'), id + ' -> ' + key + ' must resolve to a real color icon');
-    assert.ok(html.includes('fill="#'), id + ' -> ' + key + ' must be a filled color icon');
-    assert.ok(topicIcon(id).includes('class="cicon'), id + ' must render its color icon');
-  }
-  assert.equal(Object.keys(colorIcons).length, 48, 'one color icon per topic icon key');
+test('every catalogue topic has a distinct, self-contained illustration in both languages', () => {
   const registry = JSON.parse(readFileSync(new URL('../../metadata/topics.json', import.meta.url), 'utf8'));
-  for (const topic of registry.topics) assert.ok(topicIcons[topic.id], 'registry topic without icon: ' + topic.id);
+  // The checked-in sample is a subset. verify-build also checks the live registry.
+  const ids = Object.keys(topicIcons);
+  assert.equal(ids.length, 48);
+  for (const { id } of registry.topics) assert.ok(ids.includes(id), id);
+  const pictures = ids.map(topicIcon);
+  const categories = ['animals', 'letters', 'crown', 'season', 'leaf', 'car', 'learn'].map((key) => categoryIcon(key));
+  const artwork = [...pictures, ...categories].map((svg) => svg.slice(svg.indexOf('>') + 1));
+  assert.equal(new Set(artwork).size, ids.length + categories.length);
+  for (const svg of [...pictures, ...categories]) {
+    assert.match(svg, /viewBox="0 0 40 40"/);
+    assert.match(svg, /aria-hidden="true" focusable="false"/);
+    assert.match(svg, /fill="#/);
+    assert.doesNotMatch(svg, /undefined|<script|<image|<text|href=|url\(| on\w+=/i);
+  }
+  for (const [id, key] of [['dinosaurier', 'dino'], ['einhoerner', 'unicorn'], ['winter', 'winter']]) {
+    assert.equal(topicIcon(id).replace(/^<svg[^>]*>/, ''), categoryIcon(key).replace(/^<svg[^>]*>/, ''));
+  }
+  assert.throws(() => topicIcon('constructor'));
+  assert.throws(() => categoryIcon('unknown'));
+  const browser = readFileSync(new URL('../assets/shared.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(browser, /topicIcons|colorIcons|topic-art/);
 });
 
 test('modern web platform guard: layers, container queries, oklch, view transitions, popover', () => {

@@ -3073,9 +3073,23 @@ dialog .notice {
   line-height: 1.25;
   font-weight: 805;
 }
-.topicLink .cicon {
-  flex: 0 0 auto;
-  color: var(--ink);
+.categoryNav {
+  gap: 7px;
+}
+.categoryNav .topicLink {
+  flex: 1 1 138px;
+  justify-content: flex-start;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 6px 10px 6px 7px;
+  font-size: 14px;
+  gap: 6px;
+  border-radius: 17px;
+}
+.categoryNav .icon,
+.topicDirectory svg {
+  flex: none;
+  display: block;
 }
 .topicDirectory h2 a {
   display: inline-flex;
@@ -3091,6 +3105,14 @@ dialog .notice {
   background: var(--lilac);
   border-color: transparent;
 }
+.categoryNav .icon {
+  width: 26px;
+  height: 26px;
+}
+.categoryNav .topicLink span {
+  margin-inline-start: auto;
+  font-size: 13px;
+}
 .topicDirectory {
   columns: 2;
   column-gap: 20px;
@@ -3104,13 +3126,30 @@ dialog .notice {
   margin-bottom: 18px;
 }
 .topicDirectory h2 {
-  margin-bottom: 6px;
+  margin-bottom: 10px;
 }
 .topicDirectory h2 .icon {
   color: var(--violet);
 }
 .gridLinks .topicLink {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-content: center;
+  gap: 2px 8px;
+  flex: 1 1 148px;
+  max-width: 100%;
+  min-height: 54px;
+  padding: 7px 10px;
+  border-radius: 17px;
+  line-height: 1.15;
   background: white;
+}
+.gridLinks .cicon {
+  grid-row: span 2;
+}
+.gridLinks .topicLink span {
+  font-size: 13px;
+  font-weight: 720;
 }
 .calendar > h2 {
   margin-top: 24px;
@@ -3227,6 +3266,14 @@ dialog .notice {
   height: 26px;
 }
 @media (min-width: 1011px) {
+  .categoryNav {
+    display: grid;
+    grid-template-columns: repeat(7, auto);
+  }
+  .categoryNav .topicLink {
+    gap: 5px;
+    padding-inline: 6px 8px;
+  }
   #popular .cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -3358,15 +3405,25 @@ dialog .notice {
     font-size: 14px;
     padding-inline: 12px;
   }
+  .gridLinks .topicLink {
+    flex-basis: min(158px, 50% - 4px);
+    gap: 2px 6px;
+    padding: 6px 8px;
+    min-height: 50px;
+  }
+  .gridLinks .topicLink span {
+    font-size: 12px;
+  }
   .topicDirectory {
     columns: 1;
     margin-top: 18px;
   }
   .topicDirectory section {
-    padding: 12px 14px 16px;
+    padding: 14px 10px 12px;
   }
   .topicDirectory h2 {
     font-size: 24px;
+    padding-inline-start: 4px;
   }
   .events {
     grid-template-columns: 1fr;
@@ -3516,6 +3573,28 @@ dialog .notice {
   }
   .topicLink {
     padding-inline: 9px;
+  }
+  .gridLinks .topicLink {
+    grid-template-columns: 30px 1fr;
+    gap: 2px 4px;
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+  .categoryNav .topicLink {
+    font-size: 13px;
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  .categoryNav .topicLink span {
+    font-size: 12px;
+  }
+  .categoryNav .icon {
+    width: 24px;
+    height: 24px;
+  }
+  .gridLinks .cicon {
+    width: 30px;
+    height: 30px;
   }
   .weekly h3 {
     font-size: 21px;

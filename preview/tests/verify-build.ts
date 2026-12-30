@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, realpathSync, lstatSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { routeClosed, routeDetail } from '../lib/route.ts';
-import { detailPath, mediaPath, topicIcons } from '../assets/shared.mjs';
+import { detailPath, mediaPath } from '../assets/shared.mjs';
+import { topicIcons } from '../lib/topic-art.ts';
 import { origin } from '../lib/shell.ts';
 
 const root = resolve(process.argv[2]);
@@ -210,19 +211,29 @@ for (const file of ['/themen.html', '/en/topics.html']) {
   const directory = page.slice(page.indexOf('class="topicDirectory"'));
   const rows = [...directory.matchAll(/<a class="topicLink" href="[^"]+">([\s\S]*?)<\/a>/g)];
   assert.ok(rows.length >= 48, file + ': expected at least 48 topic rows, got ' + rows.length);
-  for (const [, row] of rows)
-    assert.ok(row.includes('<svg class="cicon'), file + ': topic row without color mini icon');
+  const pictured = new Set<string>();
+  for (const [, row] of rows) {
+    const icon = row.match(/<svg class="cicon i-topic-([a-z0-9-]+)"[^>]*>/);
+    assert.ok(icon && Object.hasOwn(topicIcons, icon[1]), file + ': missing topic illustration');
+    assert.ok(icon[0].includes('aria-hidden="true"'), file + ': decorative icon needs a text label');
+    assert.equal(row.match(/<svg /g)?.length, 1, file + ': expected one icon per topic');
+    const count = row.match(/<span>(\d+) (\w+)<\/span>/);
+    assert.ok(count, file + ': missing activity count');
+    const units = file === '/themen.html' ? ['Bild', 'Bilder'] : ['picture', 'pictures'];
+    assert.equal(count[2], units[count[1] === '1' ? 0 : 1], file + ': localized activity count');
+    pictured.add(icon[1]);
+  }
+  assert.deepEqual([...pictured].sort(), Object.keys(topicIcons).sort(), file + ': missing directory topics');
   const nav = page.slice(page.indexOf('class="categoryNav"'), page.indexOf('class="topicDirectory"'));
   const navLinks = [...nav.matchAll(/<a class="topicLink" href="[^"]+">([\s\S]*?)<\/a>/g)];
-  assert.ok(navLinks.length >= 7, file + ': expected at least 7 category links, got ' + navLinks.length);
+  assert.equal(navLinks.length, 7, file + ': expected all seven category links');
   for (const [, link] of navLinks)
-    assert.ok(link.includes('<svg'), file + ': category link without icon');
+    assert.match(link, /<svg class="icon i-[a-z]+"[^>]+aria-hidden="true"/, file + ': category icon');
 }
 if (contentArg) {
   const catalogTopics = JSON.parse(readFileSync(join(contentArg, 'topics.json'), 'utf8')).topics;
-  assert.equal(catalogTopics.length, 48, 'catalog topic count changed; review topicIcons');
-  for (const topic of catalogTopics)
-    assert.ok(topicIcons[topic.id], 'catalog topic without mini icon: ' + topic.id);
+  assert.deepEqual(catalogTopics.map((topic) => topic.id).sort(), Object.keys(topicIcons).sort(),
+    'catalogue and illustrations must cover the same topics');
 }
 // Crawl surface: the legal pages and the GSC proof exist in both modes;
 // the sitemap and open indexing exist only in production builds.
