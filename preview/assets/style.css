@@ -1319,9 +1319,25 @@ body:has(dialog[open]) {
   border-radius: 13px;
   padding: 11px 13px;
   font: inherit;
+  font-size: 16px;
   font-weight: 400;
   color: var(--ink);
   resize: vertical;
+}
+.reportHint {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  color: var(--text);
+  font-size: 14px;
+}
+#report-count {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+[data-report-submit] {
+  scroll-margin-block: 16px;
 }
 .reportText textarea:focus-visible {
   outline: 2px solid var(--dark);
