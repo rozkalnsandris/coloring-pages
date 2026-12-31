@@ -69,6 +69,34 @@ function metadata(v, page) {
     <script type="application/ld+json">${json(schema)}</script>`;
 }
 
+// GoatCounter consent UI, wording 1:1 from the legacy pages (English from
+// tools/en.json). The panel and the footer settings button ship on every
+// page; assets/analytics.mjs wires them and fails closed when they are
+// missing, exactly like js/goatcounter-simple.js did.
+export function consentSettings(lang: Lang): string {
+  return `<button type="button" class="analyticsSettings" data-analytics-settings hidden>${translate(lang)('Analyse-Einstellungen', 'Analytics settings')}</button>`;
+}
+
+export function consentPanel(lang: Lang, privacy: string): string {
+  const t = translate(lang);
+  return `<section class="analytics-consent" data-analytics-consent hidden role="region"
+    aria-labelledby="analytics-consent-title" aria-describedby="analytics-consent-copy">
+    <div class="wrap analytics-consent-inner">
+      <div>
+        <strong id="analytics-consent-title">${t('Optionale Besuchsstatistik', 'Optional visitor statistics')}</strong>
+        <p id="analytics-consent-copy">${t(
+          'Mit deiner Zustimmung möchten wir mit unserem selbst betriebenen GoatCounter sehen, welche Seiten genutzt werden. Ohne Zustimmung funktioniert Ausmalwiese vollständig und es werden keine Besuchsstatistik-Daten gesendet.',
+          'With your permission, we use our own GoatCounter server to see which pages people visit. Without consent, all features still work and we send no visitor statistics.',
+        )} <a href="${privacy}">${t('Mehr im Datenschutz', 'Read our privacy policy')}</a>.</p>
+      </div>
+      <div class="analytics-consent-actions">
+        <button type="button" class="secondary" data-analytics-deny>${t('Nur notwendige', 'Essential only')}</button>
+        <button type="button" class="primary" data-analytics-allow>${t('Analyse erlauben', 'Allow analytics')}</button>
+      </div>
+    </div>
+  </section>`;
+}
+
 function navigation(v, page) {
   const { lang, home, path } = v,
     t = translate(lang);
@@ -149,8 +177,9 @@ function navigation(v, page) {
       <span>${t('Testversion · Auswahl nur in diesem Tab', 'Test version · Selection saved in this tab only')}</span>
       <a href="mailto:andris@rozkalns.net">${t('Kontakt', 'Contact')}</a>
       ${legal('impressum', t('Impressum', 'Legal notice'))}${legal('datenschutz', t('Datenschutz', 'Privacy policy'))}
+      ${consentSettings(lang)}
     </div></footer>`;
-  return { header, footer, dialogs };
+  return { header, footer, dialogs, consent: consentPanel(lang, path('datenschutz')) };
 }
 
 export function languagePopover(lang: Lang, label: string, choose: string): string {
@@ -171,7 +200,7 @@ export function modal(lang: Lang, id: string, label: string, content: string): s
 
 export function shell(v: View, page: PageRef, content: string): string {
   const { lang } = v;
-  const { header, footer, dialogs } = navigation(v, page);
+  const { header, footer, dialogs, consent } = navigation(v, page);
   const t = translate(lang);
   // Opt in before the external stylesheet arrives, including on fast same-origin navigations.
   return `<!doctype html>
@@ -200,7 +229,7 @@ export function shell(v: View, page: PageRef, content: string): string {
     )}</p></noscript>
     ${content}
   </main>
-  ${footer}${dialogs}
+  ${footer}${dialogs}${consent}
   <div class="notice" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>`;
