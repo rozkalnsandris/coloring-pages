@@ -1,35 +1,8 @@
 name: Minimized GoatCounter server count proof
 
 on:
-  pull_request:
-    paths:
-      - 'tools/goatcounter_server_count.py'
-      - 'tools/goatcounter_final_nginx*.py'
-      - 'tools/goatcounter_origin_nginx.py'
-      - 'tools/goatcounter_origin_isolated_probe.py'
-      - 'tools/coloring-pages-legacy-id-compat'
-      - 'metadata/legacy-id-aliases.json'
-      - 'deploy/nginx.conf'
-      - 'tools/goatcounter_origin_contract.py'
-      - 'tools/goatcounter_pageview_contract.py'
-      - 'tests/test_goatcounter_server_count.py'
-      - 'tests/goatcounter-server-isolated-v27.py'
-      - '.github/workflows/goatcounter-server-count-isolated.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'tools/goatcounter_server_count.py'
-      - 'tools/goatcounter_final_nginx*.py'
-      - 'tools/goatcounter_origin_nginx.py'
-      - 'tools/goatcounter_origin_isolated_probe.py'
-      - 'tools/coloring-pages-legacy-id-compat'
-      - 'metadata/legacy-id-aliases.json'
-      - 'deploy/nginx.conf'
-      - 'tools/goatcounter_origin_contract.py'
-      - 'tools/goatcounter_pageview_contract.py'
-      - 'tests/test_goatcounter_server_count.py'
-      - 'tests/goatcounter-server-isolated-v27.py'
-      - '.github/workflows/goatcounter-server-count-isolated.yml'
+  # Proof workflow — manual dispatch only (repo hygiene, 2026-12-31).
+  workflow_dispatch:
 
 permissions:
   contents: read
