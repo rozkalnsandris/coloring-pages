@@ -179,7 +179,9 @@ function navigation(v, page) {
       ${legal('impressum', t('Impressum', 'Legal notice'))}${legal('datenschutz', t('Datenschutz', 'Privacy policy'))}
       ${consentSettings(lang)}
     </div></footer>`;
-  return { header, footer, dialogs, consent: consentPanel(lang, path('datenschutz')) };
+  // The home gallery renders the same choice inline after its latest pictures.
+  const consent = page.kind === 'home' ? '' : consentPanel(lang, path('datenschutz'));
+  return { header, footer, dialogs, consent };
 }
 
 export function languagePopover(lang: Lang, label: string, choose: string): string {

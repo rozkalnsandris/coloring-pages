@@ -545,6 +545,7 @@ main,
   color: var(--violet);
 }
 
+#latest,
 #gallery,
 .related {
   margin-top: 33px;
@@ -1993,6 +1994,7 @@ dialog.loupe {
     width: 21px;
     height: 21px;
   }
+  #latest,
   #gallery,
   .related {
     margin-top: 22px;
@@ -2301,6 +2303,7 @@ dialog.loupe {
   .search input {
     font-size: 16px;
   }
+  #latest,
   #gallery {
     margin-top: 18px;
   }
@@ -2447,6 +2450,7 @@ dialog.loupe {
   .hero-copy p {
     margin-top: 10px;
   }
+  #latest,
   #gallery {
     margin-top: 14px;
   }
@@ -2540,6 +2544,7 @@ dialog.loupe {
   .filterBtn {
     padding: 5px 10px;
   }
+  #latest,
   #gallery {
     margin-top: 12px;
   }
@@ -3000,6 +3005,156 @@ dialog .notice {
 }
 #gallery[aria-busy='true'] .cards {
   cursor: progress;
+}
+/* All four new pictures fit in one row on a phone. Keep their full
+   link names available and reuse regular cards when details are open. */
+#latest {
+  container: latest / inline-size;
+}
+#latest .newClock {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+#latest .sectionHead {
+  min-height: 44px;
+}
+#latest [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+@container latest (width <= 600px) {
+  #latest .sectionHead button {
+    min-height: 44px;
+    padding: 5px 10px;
+    gap: 4px;
+    font-size: 14px;
+  }
+  #latest:has([aria-expanded="false"]) {
+    & .cards {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    & .card {
+      border-radius: 14px;
+    }
+    & .picture {
+      border-radius: inherit;
+      aspect-ratio: .77;
+    }
+    & .picture img {
+      width: 97%;
+      height: 97%;
+      inset: 1.5%;
+    }
+    & .badge, & .save {
+      display: none;
+    }
+    & .cardText {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      overflow: hidden;
+      padding: 0;
+    }
+  }
+}
+@container latest (width > 600px) {
+  #latest .sectionHead button {
+    display: none;
+  }
+  #latest .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 1.4vw, 20px);
+  }
+  #latest .card {
+    border-radius: 17px;
+  }
+  #latest .cardLink {
+    display: grid;
+    grid-template-columns: 39% minmax(0, 1fr);
+    align-items: center;
+    min-height: 122px;
+  }
+  #latest .picture {
+    border-radius: inherit;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  #latest .picture img {
+    width: 96%;
+    height: 96%;
+    inset: 2%;
+  }
+  #latest .cardText {
+    padding: 44px 11px 15px 3px;
+    gap: 5px;
+  }
+  #latest .cardText h3 {
+    font-size: clamp(15px, 1.3vw, 17px);
+  }
+  #latest .cardinfo {
+    font-size: 13px;
+    gap: 5px;
+  }
+  #latest .save {
+    top: 0;
+    right: 0;
+  }
+}
+@container latest (600px < width <= 980px) {
+  #latest .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #latest .cardLink {
+    grid-template-columns: 33% minmax(0, 1fr);
+    min-height: 106px;
+  }
+  #latest .cardText {
+    padding: 15px 44px 15px 3px;
+  }
+}
+/* Keep the optional choice in the home reading order, clear of the art. */
+.home > .analytics-consent {
+  container: consent / inline-size;
+  position: static;
+  max-width: none;
+  margin-top: clamp(16px, 2vw, 26px);
+  padding: clamp(12px, 2vw, 20px);
+  box-shadow: none;
+  background: var(--light);
+}
+.home .analytics-consent-inner {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+.home .analytics-consent-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.home .analytics-consent-actions button {
+  min-height: 46px;
+  padding: 8px 14px;
+  font-size: 15px;
+  text-wrap: balance;
+}
+@container consent (width < 800px) {
+  .home .analytics-consent-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .home .analytics-consent p {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .home .analytics-consent-actions button {
+    padding-inline: 5px;
+    font-size: 14px;
+  }
 }
 /* Weekly feature and places to explore */
 .weekly {

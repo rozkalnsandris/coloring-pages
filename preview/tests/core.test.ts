@@ -5,6 +5,7 @@ import {
   move,
   swipePage,
   normalize,
+  homeOrder,
   queryItems,
   reportForm,
   reportMessages,
@@ -90,6 +91,28 @@ test('German transliterations, compound filters, and escaped card titles', () =>
   assert.match(html, /href="\/en\/detail\?id=0123456"/);
   assert.ok(html.includes('Kätzchen &lt;b&gt; &amp; &quot;Öl&quot;'));
   assert.ok(!html.includes('<b>'));
+});
+
+test('new activities lead once in catalogue order, even when also featured', () => {
+  const recent = ['0000123', '8529944', 'cp-000009', '0000004'];
+  const picks = ['5252525', '0000004', '6111111', 'cp-000009', '8529944', '0000123'];
+  const items = picks.map((id) => ({ id, n: id === '0000123' ? 3 : 1 }));
+  const { latest, ordered } = homeOrder(items, recent);
+  assert.deepEqual(latest.map((item) => item.id), recent);
+  assert.equal(latest[0].n, 3);
+  assert.deepEqual(ordered.map((item) => item.id), [...recent, '5252525', '6111111']);
+  assert.deepEqual(items.map((item) => item.id), picks, 'the topic and category order must stay intact');
+  assert.equal(homeOrder(items, []).ordered, items);
+});
+
+test('a filter keeps only matching new pictures and never reserves empty positions', () => {
+  const items = ['other', 'last', 'first'].map((id) => ({ id, age: id === 'last' ? '4-8' : '3-6' }));
+  const recent = ['first', 'last'];
+  const subset = queryItems(items, { age: '3-6' });
+  const { latest, ordered } = homeOrder(subset, recent);
+  assert.deepEqual(latest, [items[2]]);
+  assert.deepEqual(ordered, [items[2], items[0]]);
+  assert.deepEqual(homeOrder([], recent), { latest: [], ordered: [] });
 });
 
 test('Berlin week boundary across New Year and summer time', () => {

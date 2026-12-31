@@ -60,6 +60,30 @@ export const esc = (s) =>
 export const LIMIT = 5;
 export const INITIAL = 12;
 export const STEP = 24;
+
+// Keep the newest activities in catalogue order, then carry on with
+// the editorial picks. The home strip, static pagination and client-side
+// searches must agree even if a recent item is already a pick.
+/**
+ * @template {{ id: string }} T
+ * @param {T[]} items
+ * @param {string[]} recentIds
+ * @returns {{ latest: T[], ordered: T[] }}
+ */
+export function homeOrder(items, recentIds) {
+  if (!recentIds.length) return { latest: [], ordered: items };
+  const remaining = new Map(items.map((item) => [item.id, item]));
+  const latest = [];
+  for (const id of recentIds) {
+    const item = remaining.get(id);
+    if (item) {
+      latest.push(item);
+      remaining.delete(id);
+    }
+  }
+  return { latest, ordered: [...latest, ...remaining.values()] };
+}
+
 export const root = (lang) => (lang === 'en' ? '/en/' : '/');
 /** @param {'de'|'en'} lang @param {string} id @returns {string} */
 export const detailPath = (lang, id) => root(lang) + 'detail?id=' + encodeURIComponent(id);
