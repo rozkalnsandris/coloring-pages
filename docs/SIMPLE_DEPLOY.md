@@ -53,7 +53,7 @@ That authority is limited to the exact merged `main` SHA, its immutable image di
 
 The reusable workflow remains pinned to:
 
-`rozkalnsandris/ops-workflows/.github/workflows/simple-deploy.yml@94187cc447fc80757db10ac25d49717d00dc8430`
+`rozkalnsandris/ops-workflows/.github/workflows/simple-deploy.yml@214a8d20334a2072e4d413921fd0d2add5017ebd`
 
 ## Authority boundary
 
