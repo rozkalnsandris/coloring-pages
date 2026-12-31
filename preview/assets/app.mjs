@@ -13,6 +13,7 @@ import {
   swipePage,
   translate,
 } from './shared.mjs';
+import { initAnalytics } from './analytics.mjs';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => document.querySelectorAll(selector);
@@ -536,6 +537,7 @@ window.addEventListener('pageshow', (event) => {
 });
 refresh();
 updateLanguage();
+initAnalytics(activityId);
 if (/^#p\d+$/.test(location.hash)) setPage(Number(location.hash.slice(2)) - 1);
 if ($('#gallery'))
   import('./browse.mjs')
