@@ -342,11 +342,13 @@ export default {
           python,
       );
     }
-    const output = execFileSync(
-      python,
-      [join(project, 'tools', 'tile-watermark.py'), '--root', target, '--content', input],
-      { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 },
-    );
+    const watermarkArgs = [join(project, 'tools', 'tile-watermark.py'), '--root', target, '--content', input];
+    if (process.env.TILE_WATERMARK_CACHE_DIR)
+      watermarkArgs.push('--cache-dir', process.env.TILE_WATERMARK_CACHE_DIR);
+    const output = execFileSync(python, watermarkArgs, {
+      encoding: 'utf8',
+      maxBuffer: 16 * 1024 * 1024,
+    });
     const summary = /processed=(\d+) skipped=(\d+)/.exec(output);
     if (!summary || Number(summary[2]) > 0 || Number(summary[1]) === 0)
       throw Error('Tile watermark step failed: ' + output.trim());

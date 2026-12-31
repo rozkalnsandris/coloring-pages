@@ -19,13 +19,16 @@ offset by half a step.
 
 Usage:
     tile-watermark.py --root /path/to/build-output \
-        --content /path/to/public [--only WORK_ID] [--jobs N]
+        --content /path/to/public [--only WORK_ID] [--jobs N] \
+        [--cache-dir DIR]
 """
 
 import argparse
+import hashlib
 import json
 import math
 import os
+import shutil
 import sys
 from multiprocessing import Pool
 from pathlib import Path
@@ -40,6 +43,7 @@ FONT_RATIO = 0.035
 ROW_STEP_RATIO = 0.15
 GAP_RATIO = 0.09
 WEBP_OPTIONS = {"format": "WEBP", "lossless": True, "quality": 100, "method": 4}
+CACHE_VERSION = 1
 
 
 def tile_mask(size: tuple[int, int]) -> Image.Image:
@@ -80,18 +84,64 @@ def watermark(image: Image.Image) -> Image.Image:
     return result
 
 
-def process(task: tuple[str, str]) -> str:
+def cache_key(print_bytes: bytes, size: tuple[int, int]) -> str:
+    """Content hash identifying one watermarked preview in the cache."""
+    params = json.dumps(
+        {
+            "cache_version": CACHE_VERSION,
+            "size": list(size),
+            "text": TEXT,
+            "opacity": OPACITY,
+            "angle": ANGLE,
+            "color": list(COLOR),
+            "font_ratio": FONT_RATIO,
+            "row_step_ratio": ROW_STEP_RATIO,
+            "gap_ratio": GAP_RATIO,
+            "webp_options": WEBP_OPTIONS,
+        },
+        sort_keys=True,
+    ).encode("utf-8")
+    digest = hashlib.sha256()
+    digest.update(params)
+    digest.update(b"\0")
+    digest.update(print_bytes)
+    return digest.hexdigest()
+
+
+def process(task: tuple[str, str, str]) -> tuple[str, bool]:
     preview_path, print_path = Path(task[0]), Path(task[1])
+    cache_dir = Path(task[2]) if task[2] else None
     with Image.open(preview_path) as preview:
         size = preview.size
+    mode = preview_path.stat().st_mode & 0o7777
+    cache_file = None
+    if cache_dir is not None:
+        try:
+            cache_file = cache_dir / (cache_key(print_path.read_bytes(), size) + ".webp")
+            if cache_file.exists():
+                tmp = preview_path.with_name(preview_path.name + ".tmp")
+                shutil.copyfile(cache_file, tmp)
+                os.chmod(tmp, mode)
+                os.replace(tmp, preview_path)
+                return str(preview_path), True
+        except Exception:
+            pass  # A broken cache entry must not fail the build: recompute.
     with Image.open(print_path) as printable:
         base = printable.convert("RGB").resize(size, Image.Resampling.LANCZOS)
     branded = watermark(base)
     tmp = preview_path.with_name(preview_path.name + ".tmp")
     branded.save(tmp, **WEBP_OPTIONS)
-    os.chmod(tmp, preview_path.stat().st_mode & 0o7777)
+    os.chmod(tmp, mode)
     os.replace(tmp, preview_path)
-    return str(preview_path)
+    if cache_dir is not None and cache_file is not None:
+        try:
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            cache_tmp = cache_dir / (cache_file.name + f".tmp{os.getpid()}")
+            shutil.copyfile(preview_path, cache_tmp)
+            os.replace(cache_tmp, cache_file)
+        except Exception:
+            pass  # Caching is best-effort only.
+    return str(preview_path), False
 
 
 def main() -> int:
@@ -100,6 +150,7 @@ def main() -> int:
     parser.add_argument("--content", required=True, help="public content dir (catalog source, read-only)")
     parser.add_argument("--only", help="process a single work id")
     parser.add_argument("--jobs", type=int, default=4)
+    parser.add_argument("--cache-dir", help="optional content-hash cache dir for watermarked previews")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
@@ -109,7 +160,7 @@ def main() -> int:
         return 2
     catalog = json.loads((content / "catalog.json").read_text(encoding="utf-8"))
 
-    tasks: list[tuple[str, str]] = []
+    tasks: list[tuple[str, str, str]] = []
     skipped: list[str] = []
     for work in catalog:
         if args.only and work["id"] != args.only:
@@ -130,14 +181,15 @@ def main() -> int:
             if not source.exists():
                 skipped.append(f"{work['id']} {preview_rel}: no clean print source")
                 continue
-            tasks.append((str(target), str(source)))
+            tasks.append((str(target), str(source), args.cache_dir or ""))
 
     done = []
     if tasks:
         with Pool(args.jobs) as pool:
             for result in pool.imap_unordered(process, tasks, chunksize=8):
                 done.append(result)
-    print(f"processed={len(done)} skipped={len(skipped)}")
+    cached = sum(1 for _, was_cached in done if was_cached)
+    print(f"processed={len(done)} skipped={len(skipped)} cached={cached} computed={len(done) - cached}")
     for line in skipped:
         print("SKIP:", line)
     return 0
