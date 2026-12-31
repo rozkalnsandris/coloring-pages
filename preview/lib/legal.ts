@@ -2,18 +2,18 @@ import { readFileSync } from 'node:fs';
 import { translate } from '../assets/shared.mjs';
 import type { Lang, View } from './catalog.ts';
 import { shell } from './shell.ts';
+import { privacy } from './privacy.ts';
 
 const source = (path: string): string =>
   readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
 const copy: Record<string, string> = JSON.parse(source('tools/en.json'));
 
-// The legal text itself stays the single live version: it is lifted out of
-// the live pages at build time and only re-wrapped in the preview shell, so
-// a live wording change flows into the new UI without a second copy to keep.
+// Reuse the provider's address and the public email_off markers from the
+// imprint. Pages has a different data flow from the legacy application.
 function extract(file: string): string {
   const match = source(file).match(/<main[^>]*>\s*<div class="container">([\s\S]*)<\/div>\s*<\/main>/);
   if (!match) throw Error('Legal content not found in ' + file);
-  return match[1].replace(/<!--\/?email_off-->/g, '').trim();
+  return match[1].trim();
 }
 
 const entities: Record<string, string> = {
@@ -60,8 +60,12 @@ function translateFragment(fragment: string): string {
 export type LegalKey = 'impressum' | 'datenschutz';
 
 export function legalContent(lang: Lang, key: LegalKey): string {
-  const fragment = extract(key + '.html');
-  return lang === 'en' ? translateFragment(fragment) : fragment;
+  const fragment = extract('impressum.html');
+  const imprint = lang === 'en' ? translateFragment(fragment) : fragment;
+  if (key === 'impressum') return imprint;
+  const contact = imprint.match(/<p><strong>[^<]+<\/strong>[\s\S]*?<\/p>/)?.[0];
+  if (!contact?.includes('href="mailto:')) throw Error('Missing data controller contact');
+  return privacy(lang, contact);
 }
 
 const pages: Record<LegalKey, { title: [string, string]; description: [string, string] }> = {

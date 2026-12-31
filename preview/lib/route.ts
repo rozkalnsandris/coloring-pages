@@ -54,6 +54,27 @@ export const protection = {
     "default-src 'self'; img-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
 };
 
+// Cloudflare JavaScript Detections reads its nonce from the response CSP.
+// Add it after fetching the static page, never to a stored HTML file. The
+// site's own modules still load under 'self'. Do not relax other policies.
+/** @param {Response} response @returns {Response} */
+export function withPageNonce(response) {
+  const policy = response.headers.get('Content-Security-Policy');
+  if (
+    !/^text\/html(?:\s*;|$)/i.test(response.headers.get('Content-Type') || '') ||
+    (response.status !== 200 && response.status !== 404) ||
+    policy !== protection['Content-Security-Policy']
+  ) return response;
+
+  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+  const headers = new Headers(response.headers);
+  headers.set('Content-Security-Policy', policy.replace("script-src 'self'", "script-src 'self' 'nonce-" + nonce + "'"));
+  headers.set('Cache-Control', 'private, no-cache');
+  headers.delete('ETag');
+  headers.delete('Last-Modified');
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);

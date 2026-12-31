@@ -1,16 +1,17 @@
-# Fehler melden — minimal source-only report flow (#264)
+# Fehler melden — reporting a problem with an activity
 
 ## Visitor contract
 
-On a valid `detail.html?id=<activity-id>`, the visitor opens **Fehler melden**, selects one of five fixed German reasons and presses **Melden**. The browser sends only:
+On a detail page, **Fehler melden** or **Report a problem** opens the five original reasons in the visitor's language. Sending is a separate, explicit action. The Pages UI uses the existing same-origin `POST /api/report` endpoint on the two production origins only. Closed builds and other origins disable sending.
 
-- activity `id`
-- current 1-based `page`
-- fixed `reason` code
+- `id` identifies the activity.
+- `page` is the currently displayed sheet, starting at 1. The Pages UI accepts the email link's `?id=…&page=2` and uses `?id=…#p2` for sharing the second sheet.
+- `reason` is one of `print`, `image`, `craft`, `wrong` or `other`.
+- Only **Anderer Fehler** or **Another problem** shows an optional note. The client includes `text` only for `other` and only when the trimmed note is nonempty. The limit is 200 UTF-16 code units, matching the textarea and Worker. Switching to another reason omits the note.
 
-No name, email address, free text, upload, Turnstile token, cookie, persistent reporter ID or Stats state is sent.
+The interface asks visitors to leave out personal information. It does not request contact details or persist drafts in browser storage. A failed submission keeps the form open for correction or manual retry. A timeout does not establish whether the email arrived. The UI prevents parallel submissions and never retries automatically. Closing the dialog clears the form. Printing and PNG downloads remain separate actions.
 
-Success shows **„Danke! Deine Meldung wurde gesendet.“**. Failure shows the existing generic retry message and never blocks printing or downloading.
+The three-field request used by the legacy client still works. Sending a note requires the Worker version that accepts the optional fourth field (#852). It validates the note independently of the reason, trims whitespace and rejects embedded ASCII control characters except line feeds. Nonempty notes appear only in the plain-text body. The project owner deletes the report email from the mailbox after handling the issue. This is a manual retention policy. The site does not automate mailbox deletion.
 
 ## Worker contract
 

@@ -1,11 +1,14 @@
 import {
+  canSendReport,
   changeSelection,
+  detailPage,
   detailPath,
   esc,
   ico,
   labels,
   LIMIT,
   mediaPath,
+  pictureLink,
   reportForm,
   reportMessages,
   sendReport,
@@ -263,6 +266,8 @@ async function printSheets(button, sheets) {
   }
 }
 
+const currentPage = () => Number($('.pageTab[aria-pressed="true"]')?.dataset.pageIndex || 0) + 1;
+
 function setPage(i) {
   const sheet = pages[i];
   if (!sheet || !$('#preview')) return;
@@ -302,7 +307,7 @@ function enablePageSwipes(surface) {
       dy = event.clientY - start.y;
     start = null;
     dragged = Math.hypot(dx, dy) > 12;
-    const current = Number($('.pageTab[aria-pressed="true"]').dataset.pageIndex);
+    const current = currentPage() - 1;
     const next = swipePage(current, pages.length, dx, dy);
     if (next !== current) selectPage(next);
   });
@@ -328,7 +333,7 @@ function zoom() {
 
 async function share() {
   const title = $('h1').textContent.trim();
-  const url = new URL(location.pathname + location.search + location.hash, location.origin).href;
+  const url = pictureLink(location.origin, lang, activityId, currentPage());
   if (navigator.share) {
     try {
       await navigator.share({ title, url });
@@ -337,13 +342,16 @@ async function share() {
       if (error.name === 'AbortError') return;
     }
   }
+  const info = document.body.hasAttribute('data-preview')
+    ? t(
+        'Der Testlink funktioniert nur im selben lokalen Netzwerk.',
+        'The test link works on the same local network only.',
+      )
+    : t('Kopiere den Link, um diese Vorlage zu teilen.', 'Copy the link to share this coloring page.');
   const label = t('Link teilen', 'Share link');
   extra(
     label,
-    `<p>${t(
-      'Der Testlink funktioniert nur im selben lokalen Netzwerk.',
-      'The test link works on the same local network only.',
-    )}</p><input class="copyurl" readonly aria-label="${label}" value="${esc(url)}">
+    `<p>${info}</p><input class="copyurl" readonly aria-label="${label}" value="${esc(url)}">
     <button class="secondary" data-action="copy">${ico('copy', 18)}${t('Kopieren', 'Copy')}</button>`,
   );
   $('.copyurl').select();
@@ -352,43 +360,63 @@ async function share() {
 let reporting = false;
 
 function openReport() {
-  if (!activityId) return;
+  if (!activityId || reporting) return;
+  const canSend = canSendReport(location.origin, document.body.hasAttribute('data-preview'));
+  $('p[data-report-status]').textContent = '';
   extra(t('Fehler melden', 'Report a problem'), reportForm(lang));
   const form = aux.querySelector('[data-report-form]');
   const status = form.querySelector('[data-report-form-status]');
   const submit = form.querySelector('button[data-report-submit]');
   const closer = aux.querySelector('button[data-close]');
+  const fieldset = form.querySelector('fieldset');
+  const note = form.querySelector('textarea');
+  const counter = form.querySelector('#report-count');
+  if (!canSend) {
+    submit.disabled = true;
+    status.textContent = t('Testversion · Senden deaktiviert', 'Test version · Sending disabled');
+  }
   const keepOpen = (event) => {
     if (reporting) event.preventDefault();
   };
   aux.addEventListener('cancel', keepOpen);
-  aux.addEventListener('close', () => aux.removeEventListener('cancel', keepOpen), { once: true });
+  aux.addEventListener('close', () => {
+    aux.removeEventListener('cancel', keepOpen);
+    form.reset();
+  }, { once: true });
   form.querySelector('input[name="reason"]')?.focus({ preventScroll: true });
   const textWrap = form.querySelector('[data-report-text]');
-  form.addEventListener('change', () => {
-    if (textWrap) textWrap.hidden = new FormData(form).get('reason') !== 'other';
+  note.addEventListener('input', () => {
+    counter.textContent = note.value.length + ' / ' + note.maxLength;
+  });
+  fieldset.addEventListener('change', () => {
+    textWrap.hidden = new FormData(form).get('reason') !== 'other';
+    if (!textWrap.hidden) submit.scrollIntoView({ block: 'nearest' });
+    if (canSend) status.textContent = '';
   });
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (reporting) return;
+    if (!canSend || reporting) return;
     const reason = new FormData(form).get('reason');
     if (typeof reason !== 'string' || !reason) return;
     const rawText = new FormData(form).get('text');
     const text = reason === 'other' && typeof rawText === 'string' ? rawText : '';
     reporting = true;
-    submit.disabled = true;
+    fieldset.disabled = note.disabled = submit.disabled = true;
     if (closer) closer.disabled = true;
-    status.textContent = '';
+    form.setAttribute('aria-busy', 'true');
+    status.textContent = t('Senden …', 'Sending…');
     delete status.dataset.state;
-    const page = Number($('.pageTab[aria-pressed="true"]')?.dataset.pageIndex || 0) + 1;
+    const page = currentPage();
     const sent = await sendReport(fetch, activityId, page, reason, text);
     reporting = false;
-    submit.disabled = false;
+    fieldset.disabled = note.disabled = submit.disabled = false;
+    form.removeAttribute('aria-busy');
     if (closer) closer.disabled = false;
     const messages = reportMessages(lang);
     if (!sent) {
       status.textContent = messages.error;
       status.dataset.state = 'error';
+      submit.scrollIntoView({ block: 'nearest' });
       return;
     }
     aux.close();
@@ -486,7 +514,7 @@ for (const dialog of $$('dialog')) {
       dialog.close();
       return;
     }
-    if (event.target !== dialog) return;
+    if (event.target !== dialog || (dialog === aux && reporting)) return;
     const rect = dialog.getBoundingClientRect();
     if (
       event.clientX < rect.left ||
@@ -525,7 +553,7 @@ if ($('[data-return]') && document.referrer) {
   }
 }
 window.addEventListener('hashchange', () => {
-  if (pages.length > 1) setPage(/^#p\d+$/.test(location.hash) ? Number(location.hash.slice(2)) - 1 : 0);
+  if (pages.length > 1) setPage(detailPage(new URL(location.href), pages.length) - 1);
   updateLanguage();
 });
 window.addEventListener('pageshow', (event) => {
@@ -536,6 +564,18 @@ window.addEventListener('pageshow', (event) => {
   if ($('#basket').open) basket?.();
 });
 refresh();
+// Older report emails use ?id=…&page=2. Normalize once so the page also
+// survives language changes, subsequent swipes and native sharing.
+if (activityId && pages.length > 1) {
+  const url = new URL(location.href);
+  const page = detailPage(url, pages.length);
+  if (url.searchParams.has('page')) {
+    url.searchParams.delete('page');
+    if (page > 1) url.hash = 'p' + page;
+    history.replaceState(history.state, '', url);
+  }
+  setPage(page - 1);
+}
 updateLanguage();
 initAnalytics(activityId);
 if (/^#p\d+$/.test(location.hash)) setPage(Number(location.hash.slice(2)) - 1);

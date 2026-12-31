@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  canSendReport,
   changeSelection,
+  detailPage,
   move,
   swipePage,
   normalize,
   homeOrder,
   queryItems,
+  pictureLink,
   reportForm,
   reportMessages,
   reportReasons,
@@ -20,7 +23,7 @@ import { categoryIcon, topicIcon, topicIcons } from '../lib/topic-art.ts';
 import { weekKey } from '../assets/season.mjs';
 import { schedule } from '../assets/dates.mjs';
 import { fitA4InkBounds, printFooterCopy } from '../assets/print.mjs';
-import { routeClosed, routeDetail } from '../lib/route.ts';
+import { protection, routeClosed, routeDetail, withPageNonce } from '../lib/route.ts';
 import { localPath } from '../lib/catalog.ts';
 import { legalContent } from '../lib/legal.ts';
 import { consentPanel, consentSettings, headersTxt, robotsTxt, sitemapXml } from '../lib/shell.ts';
@@ -35,6 +38,29 @@ import {
 import { seoText } from '../lib/seo.ts';
 import { allowedHost } from '../server.ts';
 import { readFileSync } from 'node:fs';
+
+test('shared picture links retain language, leading zeros and the selected sheet only', () => {
+  assert.equal(
+    pictureLink('https://ausmalwiese.de', 'de', '0492869', 1),
+    'https://ausmalwiese.de/detail?id=0492869',
+  );
+  assert.equal(
+    pictureLink('https://ausmalwiese.de', 'en', '9876845', 2),
+    'https://ausmalwiese.de/en/detail?id=9876845#p2',
+  );
+  assert.equal(
+    pictureLink('http://127.0.0.1:18765', 'de', 'cp-000008', 1),
+    'http://127.0.0.1:18765/detail?id=cp-000008',
+  );
+});
+
+test('old report links and new share links select the intended physical sheet', () => {
+  const page = (suffix: string) => detailPage(new URL('https://ausmalwiese.de/detail?id=9876845' + suffix), 2);
+  assert.equal(page('&page=2'), 2);
+  assert.equal(page('#p2'), 2);
+  assert.equal(page('&page=1#p2'), 2);
+  for (const bad of ['', '&page=3', '&page=2&page=1', '&page=2.0', '#p0', '#p123']) assert.equal(page(bad), 1);
+});
 
 test('five physical sheets, no partial addition, stable slot order', () => {
   const owl = { id: '9876845', n: 2 },
@@ -314,12 +340,11 @@ test('loupe opens the picture fitted once, with no second larger zoom level', ()
   assert.ok(!css.includes('zoom-out'), 'zoom-out cursor only served the large mode');
 });
 
-test('legal pages lift the live text and translate it like the live English build', () => {
+test('legal pages share the provider address and keep contact available without scripts', () => {
   const deImprint = legalContent('de', 'impressum');
   assert.ok(deImprint.includes('<h1>Impressum</h1>'));
   assert.ok(deImprint.includes('Andris Rožkalns'));
   assert.ok(deImprint.includes('Meylantstraße 10'));
-  assert.ok(!deImprint.includes('email_off'), 'live email-protection comments must be stripped');
   const enImprint = legalContent('en', 'impressum');
   assert.ok(enImprint.includes('<h1>Legal notice</h1>'));
   assert.ok(enImprint.includes('Provider and contact details'));
@@ -330,10 +355,29 @@ test('legal pages lift the live text and translate it like the live English buil
   const enPrivacy = legalContent('en', 'datenschutz');
   assert.ok(enPrivacy.includes('<h1>Privacy policy</h1>'));
   assert.ok(enPrivacy.includes('1. Data controller'));
+  for (const body of [deImprint, enImprint, dePrivacy, enPrivacy]) {
+    assert.match(body, /<!--email_off--><a href="mailto:[^"]+">[^<]+<\/a><!--\/email_off-->/);
+    assert(!body.includes('/cdn-cgi/l/email-protection'));
+  }
   assert.equal(localPath('de', 'impressum'), '/impressum');
   assert.equal(localPath('en', 'impressum'), '/en/legal-notice');
   assert.equal(localPath('de', 'datenschutz'), '/datenschutz');
   assert.equal(localPath('en', 'datenschutz'), '/en/privacy-policy');
+});
+
+test('both privacy notices describe the Pages UI, current retention and no legacy controls', () => {
+  const de = legalContent('de', 'datenschutz');
+  const en = legalContent('en', 'datenschutz');
+  assert.match(de, /Anderer Fehler[\s\S]*200 Zeichen/);
+  assert.match(en, /Another problem[\s\S]*200 characters/);
+  assert.match(de, /Sobald wir die Meldung bearbeitet haben, löschen wir die E-Mail/);
+  assert.match(en, /Once we have dealt with the report, we delete the email/);
+  assert.doesNotMatch(en, /Verantwortlicher|Besucherzahlen|Besucherinnen|Auskunft|Datenschutz|Deutschland/);
+  for (const body of [de, en]) {
+    for (const marker of ['sessionStorage', 'HMAC-SHA-256', 'Cloudflare D1', 'cf_clearance'])
+      assert(body.includes(marker));
+    assert.doesNotMatch(body, /GoatCounter|Analytics settings|Analyse-Einstellungen|Gefällt mir|\bLikes?\b/i);
+  }
 });
 
 test('production crawl surface: open robots and a paired hreflang sitemap', () => {
@@ -364,6 +408,38 @@ test('production crawl surface: open robots and a paired hreflang sitemap', () =
     assert.equal(alternates['x-default'], alternates.de, loc);
     assert.ok(alternates.de && alternates.en, loc);
   }
+});
+
+test('production HTML gets an independent CSP nonce, without allowing arbitrary inline scripts', async () => {
+  const key = 'Content-Security-Policy';
+  const policy = protection[key];
+  const headers = {
+    [key]: policy,
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'public, max-age=0, must-revalidate',
+    ETag: '"old"',
+    'Last-Modified': 'Tue, 29 Dec 2026 10:00:00 GMT',
+  };
+  const page = (status: number) => withPageNonce(new Response('page', { status, headers }));
+  const first = page(200);
+  const other = page(200);
+  assert.notEqual(first.headers.get(key), other.headers.get(key));
+  for (const response of [first, other, page(404)]) {
+    const csp = response.headers.get(key);
+    assert.match(csp, /script-src 'self' 'nonce-[A-Za-z0-9+/]{22}==';/);
+    assert.equal(csp.replace(/ 'nonce-[^']+'/, ''), policy);
+    assert.equal(response.headers.get('Cache-Control'), 'private, no-cache');
+    assert(!response.headers.has('ETag') && !response.headers.has('Last-Modified'));
+    assert.equal(await response.text(), 'page');
+  }
+  assert.equal(page(404).status, 404);
+  const head = withPageNonce(new Response(null, { headers }));
+  assert.equal(head.body, null);
+  for (const response of [
+    new Response('{}', { headers: { ...headers, 'Content-Type': 'application/json' } }),
+    new Response(null, { headers, status: 301 }),
+    new Response('page', { headers: { ...headers, [key]: "script-src 'none'" } }),
+  ]) assert.equal(withPageNonce(response), response);
 });
 
 test('headers: test build keeps one closed block, production splits security and cache rules', () => {
@@ -406,17 +482,17 @@ test('headers: test build keeps one closed block, production splits security and
     '/en/page/:number',
     '/:group/seite/:number',
     '/en/:group/page/:number',
-    '/assets/*',
-    '/catalog.json',
-    '/topics.json',
-    '/categories.json',
-    '/category-topics.json',
+    '/assets/:file',
+    '/data/:file',
   ])
     assert.equal(openBlocks.get(path), revalidate, path);
+  for (const json of ['/catalog.json', '/topics.json', '/categories.json', '/category-topics.json'])
+    assert(!openBlocks.has(json), json + ' already matches /:page');
   const immutable = 'Cache-Control: public, max-age=31536000, immutable\n';
   assert.equal(openBlocks.get('/media/*'), immutable);
   assert.equal(openBlocks.get('/assets/fonts/*'), immutable);
-  assert.equal(openBlocks.get('/sitemap.xml'), 'Cache-Control: public, max-age=3600\n');
+  assert(!openBlocks.has('/assets/*'), 'fonts must not inherit the short-lived asset cache rule');
+  assert.equal(openBlocks.get('/sitemap.xml'), '! Cache-Control\nCache-Control: public, max-age=3600\n');
   assert.ok(!open.includes('/css/') && !open.includes('/js/'), 'no legacy asset rules');
 });
 
@@ -479,13 +555,24 @@ test('report reasons and wording mirror the legacy detail page in both languages
   assert.ok(de.includes('>Melden</button>'));
   assert.ok(de.includes('data-report-text hidden'), 'free-text box starts hidden');
   assert.ok(de.includes('Was genau ist das Problem?'));
-  assert.ok(de.includes('<textarea name="text" rows="3" maxlength="200"></textarea>'));
+  assert.ok(de.includes('<textarea name="text" rows="3" maxlength="200" aria-describedby="report-note report-count">'));
+  assert.ok(de.includes('Bitte keine persönlichen Daten angeben.'));
   const enForm = reportForm('en');
   assert.ok(enForm.includes('<legend>What went wrong?</legend>'));
   for (const reason of reportReasons) assert.ok(enForm.includes(reason.en), reason.value);
   assert.ok(enForm.includes('>Report</button>'));
   assert.ok(enForm.includes('What exactly is the problem?'));
   assert.ok(enForm.includes('maxlength="200"'));
+  assert.ok(enForm.includes('Please leave out personal information.'));
+});
+
+test('only the production site can send a report', () => {
+  for (const host of ['https://ausmalwiese.de', 'https://www.ausmalwiese.de']) {
+    assert.equal(canSendReport(host, false), true);
+    assert.equal(canSendReport(host, true), false);
+  }
+  for (const other of ['http://127.0.0.1:18765', 'https://preview.pages.dev', 'https://ausmalwiese.de.example.com'])
+    assert.equal(canSendReport(other, false), false);
 });
 
 test('sendReport posts the legacy payload and only accepts an ok:true reply', async () => {
@@ -499,13 +586,19 @@ test('sendReport posts the legacy payload and only accepts an ok:true reply', as
   assert.equal(await sendReport(reply(true, { ok: true }), '3147286', 2, 'image'), true);
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], '/api/report');
-  assert.deepEqual(calls[0][1], {
+  const { signal, ...request } = calls[0][1];
+  assert.ok(signal instanceof AbortSignal && !signal.aborted);
+  assert.deepEqual(request, {
     method: 'POST',
     headers: { 'content-type': 'application/json', accept: 'application/json' },
     credentials: 'same-origin',
     cache: 'no-store',
+    redirect: 'error',
+    referrerPolicy: 'origin',
     body: JSON.stringify({ id: '3147286', page: 2, reason: 'image' }),
   });
+  assert.equal(await sendReport(reply(true, { ok: true }), '3147286', 2, 'print', 'hidden draft'), true);
+  assert.equal(Object.hasOwn(JSON.parse(calls[1][1].body), 'text'), false);
   calls.length = 0;
   assert.equal(await sendReport(reply(true, { ok: true }), '3147286', 1, 'other', '  Kaputter Rand  '), true);
   assert.deepEqual(JSON.parse(calls[0][1].body), {

@@ -167,41 +167,34 @@ export function build({
       throw Error('Pages router production transform failed');
     worker = open;
   }
-  // Keep the old German slugs under /en/ usable. The standard Pages HTML
-  // redirects handle .html on normal page paths, including both calendars.
-  const legacyPaths = {};
+  // Send every retired spelling straight to the published, extensionless URL.
+  // Share this map with the LAN server so both surfaces resolve old bookmarks.
+  const legacyPaths: Record<string, string> = {};
+  function remember(from: string, to: string) {
+    if (from === to || !files.includes(to + '.html')) return;
+    for (const suffix of ['', '/', '.html']) legacyPaths[from + suffix] = to;
+  }
   const legacyKeys = [
     'kita',
     'kalender',
     'themen',
+    'impressum',
+    'datenschutz',
     ...data.packs.map((p) => 'kita/' + p.slug),
     ...[...data.categories, ...data.topics].map((g) => g.id),
   ];
-  for (const key of legacyKeys) {
-    const from = '/en' + localPath('de', key);
-    const to = localPath('en', key);
-    if (from === to || !files.includes(to + '.html')) continue;
-    for (const suffix of ['', '/', '.html']) legacyPaths[from + suffix] = to;
+  for (const key of legacyKeys) remember('/en' + localPath('de', key), localPath('en', key));
+  for (const { slug } of data.packs) {
+    remember('/kita-' + slug, localPath('de', 'kita/' + slug));
+    remember('/en/kita-' + slug, localPath('en', 'kita/' + slug));
   }
-  // The live Pages pilot serves five rules the generated legacy map does
-  // not produce (two 308 trailing-slash rules, three .html targets in full
-  // form). They go first: the first matching _redirects rule wins, so the
-  // pilot form beats the generated '/en/kalender.html -> /en/calendar'.
-  const pilotRules = [
-    '/en/datenschutz.html /en/privacy-policy.html 301',
-    '/en/impressum.html /en/legal-notice.html 301',
-    '/en/kalender.html /en/calendar.html 301',
-    '/kita/ /kita 308',
-    '/kita/herbst/ /kita/herbst 308',
-  ];
-  const generatedRules = Object.entries(legacyPaths).map(
-    ([from, to]) => from + ' ' + to + ' 301',
-  );
   write(
     '/_redirects',
-    [...pilotRules.filter((rule) => !generatedRules.includes(rule)), ...generatedRules].join(
-      '\n',
-    ) + '\n',
+    [
+      '/kita/ /kita 308',
+      ...data.packs.map(({ slug }) => '/kita/' + slug + '/ /kita/' + slug + ' 308'),
+      ...Object.entries(legacyPaths).map(([from, to]) => from + ' ' + to + ' 301'),
+    ].join('\n') + '\n',
   );
   // The output is a Pages advanced-mode deployment (a _worker.js at the
   // root), where a functions/ directory is ignored entirely. The unique
@@ -249,7 +242,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === '/api/uniques') return handleUniquesRequest(request, env);
-    const response = await detailWorker.fetch(request, env);
+    const response = ${production ? 'withPageNonce(await detailWorker.fetch(request, env))' : 'await detailWorker.fetch(request, env)'};
     try {
       const userAgent = request.headers.get('user-agent') || '';
       const ip = request.headers.get('cf-connecting-ip') || '';
