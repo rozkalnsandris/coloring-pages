@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, realpathSync, lstatSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { routeClosed, routeDetail } from '../lib/route.ts';
-import { detailPath, mediaPath } from '../assets/shared.mjs';
+import { INITIAL, STEP, detailPath, mediaPath } from '../assets/shared.mjs';
 import { topicIcons } from '../lib/topic-art.ts';
-import { origin } from '../lib/shell.ts';
+import { origin, urlFor } from '../lib/shell.ts';
 
 const root = resolve(process.argv[2]);
 interface BuildManifest {
@@ -88,6 +88,9 @@ for (const file of files) {
   if (!file.endsWith('.html')) continue;
   if (file === '/google7e69cee667102729.html') continue;
   const body = read(file);
+  const isHome = file === '/index.html' || file === '/en/index.html';
+  assert.equal(body.includes('id="latest"'), isHome, file);
+  assert.equal(body.match(/data-analytics-consent\b/g)?.length, 1, 'one consent panel per page: ' + file);
   assert.equal([...body.matchAll(/<h1(?:>| )/g)].length, 1, file);
   assert.equal(body.includes('name="robots" content="noindex,nofollow"'), !production, file);
   assert(!/\/api\/|data-stats|<script[^>]+src="https?:|\/print\.html|href="undefined/.test(body), file);
@@ -130,6 +133,13 @@ function visit(path: string) {
 visit('/index.html');
 visit('/en/index.html');
 
+// Compare the real rendered links, including the boundary between the
+// compact row, the first grid and the next static page without scripts.
+const cardLinks = (html: string) =>
+  [...html.matchAll(/class="cardLink" href="([^"]+)"/g)].map(([, path]) => path);
+let published: string[] | undefined = contentArg
+  ? JSON.parse(readFileSync(join(contentArg, 'catalog.json'), 'utf8')).slice(0, 4).map((item) => item.id)
+  : undefined;
 for (const lang of ['de', 'en'] as const) {
   const home = read(lang === 'en' ? '/en/index.html' : '/index.html');
   const topics = lang === 'en' ? '/en/topics' : '/themen';
@@ -137,6 +147,26 @@ for (const lang of ['de', 'en'] as const) {
   assert(home.includes('id="topicPicker"'));
   const search = JSON.parse(read('/data/' + lang + '.json'));
   const selection = JSON.parse(read('/data/' + lang + '-print.json'));
+  const start = home.indexOf('id="latest"');
+  const choice = home.indexOf('data-analytics-consent');
+  const grid = home.indexOf('id="gallery"');
+  const features = home.indexOf('id="features"');
+  assert(start >= 0 && start < choice && choice < grid && grid < features, 'home section order: ' + lang);
+  const recent = home.slice(start, choice);
+  assert(recent.includes(lang === 'de' ? 'Neu hinzugefügt' : 'Recently added'));
+  assert(recent.includes('aria-controls="latest-cards"') && recent.includes('id="latest-cards"'));
+  const links = cardLinks(recent);
+  assert.equal(links.length, Math.min(4, search.length));
+  assert.equal(new Set(links).size, links.length);
+  published ??= links.map((path) => new URL(path, origin).searchParams.get('id'));
+  assert.deepEqual(links, published.map((id) => detailPath(lang, id)));
+  const rest = search.filter((item) => !published.includes(item.id)).map((item) => detailPath(lang, item.id));
+  const sequence = [...links, ...rest];
+  assert.deepEqual(cardLinks(home.slice(start, features)), sequence.slice(0, INITIAL));
+  for (let offset = INITIAL, number = 2; offset < sequence.length; offset += STEP, number++) {
+    const file = route(urlFor(lang, { key: '', number }));
+    assert.deepEqual(cardLinks(read(file)), sequence.slice(offset, offset + STEP), file);
+  }
   assert.equal(search.length, ids.size);
   assert.equal(Object.keys(selection).length, ids.size);
   for (const item of search) {

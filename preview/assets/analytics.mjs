@@ -228,6 +228,8 @@ export function initAnalytics(activityId) {
   const deny = /** @type {HTMLElement | null} */ (document.querySelector('[data-analytics-deny]'));
   const settings = /** @type {HTMLElement | null} */ (document.querySelector('[data-analytics-settings]'));
   if (!panel || !allow || !deny || !settings) return; // Fail closed without withdrawal controls.
+  const inline = panel.closest('main.home');
+  let returnToSettings = false;
   const showDecision = () => {
     panel.hidden = false;
     settings.hidden = true;
@@ -235,6 +237,10 @@ export function initAnalytics(activityId) {
   const hideDecision = () => {
     panel.hidden = true;
     settings.hidden = false;
+    if (returnToSettings) {
+      returnToSettings = false;
+      settings.focus();
+    }
   };
   /** @type {AnalyticsEnv['storage']} */
   let storage = null;
@@ -279,7 +285,16 @@ export function initAnalytics(activityId) {
   win.GoatCounterSimple = api;
   allow.addEventListener('click', () => api.decide('granted'));
   deny.addEventListener('click', () => api.decide('denied'));
-  settings.addEventListener('click', showDecision);
+  settings.addEventListener('click', () => {
+    showDecision();
+    // On the home page the two controls are several screens apart.
+    if (inline) {
+      returnToSettings = true;
+      panel.tabIndex = -1;
+      panel.focus({ preventScroll: true });
+      panel.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  });
   if (activityId) api.detail(activityId);
   return api;
 }

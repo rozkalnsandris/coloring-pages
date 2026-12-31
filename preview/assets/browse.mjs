@@ -1,4 +1,4 @@
-import { INITIAL, STEP, card, esc, ico, labels, queryItems, root, translate } from './shared.mjs';
+import { INITIAL, STEP, card, esc, homeOrder, ico, labels, queryItems, root, translate } from './shared.mjs';
 
 /** @param {{ lang: 'de'|'en', index: Function, refresh: Function, alertError: Function, updateLanguage: Function }} deps */
 export function browse({ lang, index, refresh, alertError, updateLanguage }) {
@@ -13,11 +13,6 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
   const options = /** @type {HTMLFormElement|null} */ (document.getElementById('options'));
   const heading = document.getElementById('results');
   const original = heading.querySelector('span').textContent;
-  // Catch a late back/forward navigation after the results have been rebuilt.
-  const leaving = () => {
-    const focus = document.activeElement?.closest?.('.cardLink');
-    history.replaceState({ scrollY: window.scrollY, card: focus?.getAttribute('href') || null }, '');
-  };
   const t = translate(lang),
     text = labels(lang);
   const { group, parent } = panel.dataset;
@@ -28,6 +23,20 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
   const total = panel.querySelector('.load').querySelector('small');
   const nothing = panel.querySelector('.nothing');
   const features = document.getElementById('features');
+  const latest = document.getElementById('latest');
+  const choice = document.querySelector('.home > [data-analytics-consent]');
+  const recentIds = Array.from(
+    latest?.querySelectorAll('[data-save]') ?? [],
+    (el) => el.getAttribute('data-save'),
+  );
+  const details = latest?.querySelector('button[aria-controls="latest-cards"]');
+  if (details) {
+    if (history.state?.latestOpen) details.setAttribute('aria-expanded', 'true');
+    details.removeAttribute('hidden');
+    details.addEventListener('click', () => {
+      details.setAttribute('aria-expanded', String(details.getAttribute('aria-expanded') !== 'true'));
+    });
+  }
   const first = Number(panel.dataset.page) === 1;
   let revision = 0;
   let state = readState();
@@ -87,6 +96,12 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
       button.querySelector('span').textContent = filters ? '(' + filters + ')' : '';
     }
     if (features) features.hidden = filtered;
+    if (latest) {
+      latest.hidden = filtered;
+      // When the strip is hidden, keep the first matches close to search.
+      const anchor = filtered ? panel : latest;
+      if (choice && choice.previousElementSibling !== anchor) anchor.after(choice);
+    }
     return filtered;
   }
 
@@ -98,11 +113,14 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
     try {
       const items = await index();
       if (iteration !== revision) return;
-      const matches = queryItems(items, state);
+      const { latest: recent, ordered: matches } = homeOrder(queryItems(items, state), recentIds);
       if (!restore) store();
       const active = showTokens();
+      // The unfiltered home page counts the recent strip in its page size.
+      // Searches and filters show a single grid with every matching activity.
+      const offset = active ? 0 : recent.length;
       const next = matches
-        .slice(oldCount, state.show)
+        .slice(offset + oldCount, state.show)
         .map((x, i) => card(lang, x, i + oldCount))
         .join('');
       if (oldCount) grid.insertAdjacentHTML('beforeend', next);
@@ -135,13 +153,7 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
       syncOptions();
       refresh();
       if (restore) {
-        const y = history.state?.scrollY;
-        const link = [...grid.querySelectorAll('.cardLink')].find(
-          (a) => a.getAttribute('href') === history.state?.card,
-        );
-        if (link instanceof HTMLAnchorElement) link.focus({ preventScroll: true });
-        if (typeof y === 'number') scrollTo({ top: y, behavior: 'instant' });
-        else if (active) top.scrollIntoView({ block: 'start' });
+        if (!restoreCard() && active) top.scrollIntoView({ block: 'start' });
       } else if (mode === 'typing') {
         input.focus({ preventScroll: true });
       } else if (oldCount) {
@@ -269,10 +281,30 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
     state.show += STEP;
     render('more');
   });
-  grid.addEventListener('click', (event) => {
-    if (event.target instanceof Element && event.target.closest('.cardLink')) leaving();
-  });
+  function rememberCard(event) {
+    const link = event.target instanceof Element && event.target.closest('.cardLink');
+    if (!link) return;
+    history.replaceState({
+      scrollY: window.scrollY,
+      card: link.getAttribute('href'),
+      latestOpen: details?.getAttribute('aria-expanded') === 'true',
+    }, '');
+  }
+  function restoreCard() {
+    const saved = history.state;
+    if (!saved?.card) return false;
+    const link = [...document.querySelectorAll('#gallery .cardLink, #latest:not([hidden]) .cardLink')].find(
+      (a) => a.getAttribute('href') === saved.card,
+    );
+    if (!(link instanceof HTMLAnchorElement)) return false;
+    link.focus({ preventScroll: true });
+    if (typeof saved.scrollY === 'number') scrollTo({ top: saved.scrollY, behavior: 'instant' });
+    return true;
+  }
+  grid.addEventListener('click', rememberCard);
+  latest?.addEventListener('click', rememberCard);
   input.value = state.q;
   updateErase();
   if (first && (state.q || state.age || state.level || state.show > INITIAL)) render('restore');
+  else restoreCard();
 }
