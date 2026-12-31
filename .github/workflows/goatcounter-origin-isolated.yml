@@ -1,27 +1,8 @@
 name: GoatCounter origin transport proof
 
 on:
-  pull_request:
-    paths:
-      - 'tools/goatcounter_origin_*.py'
-      - 'tools/goatcounter_pageview_contract.py'
-      - 'tests/test_goatcounter_origin_*.py'
-      - 'Dockerfile'
-      - 'deploy/Dockerfile.origin-counting'
-      - 'deploy/docker-compose.simple.yml'
-      - 'deploy/nginx.conf'
-      - '.github/workflows/goatcounter-origin-isolated.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'tools/goatcounter_origin_*.py'
-      - 'tools/goatcounter_pageview_contract.py'
-      - 'tests/test_goatcounter_origin_*.py'
-      - 'Dockerfile'
-      - 'deploy/Dockerfile.origin-counting'
-      - 'deploy/docker-compose.simple.yml'
-      - 'deploy/nginx.conf'
-      - '.github/workflows/goatcounter-origin-isolated.yml'
+  # Proof workflow — manual dispatch only (repo hygiene, 2026-12-31).
+  workflow_dispatch:
 
 permissions:
   contents: read

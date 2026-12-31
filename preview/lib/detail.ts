@@ -1,5 +1,5 @@
 import { esc, ico, labels, saveButton, translate } from '../assets/shared.mjs';
-import { categoryIcon } from './art.ts';
+import { categoryIcon } from './topic-art.ts';
 import type { View, ViewItem } from './catalog.ts';
 import { cards, heading, icons } from './gallery.ts';
 import { json, shell } from './shell.ts';

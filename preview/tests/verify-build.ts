@@ -4,8 +4,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, realpathSync, lstatSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { routeClosed, routeDetail } from '../lib/route.ts';
-import { detailPath, mediaPath, topicIcons } from '../assets/shared.mjs';
-import { origin } from '../lib/shell.ts';
+import { INITIAL, STEP, detailPath, mediaPath } from '../assets/shared.mjs';
+import { topicIcons } from '../lib/topic-art.ts';
+import { origin, urlFor } from '../lib/shell.ts';
 
 const root = resolve(process.argv[2]);
 interface BuildManifest {
@@ -93,6 +94,9 @@ for (const file of files) {
   if (!file.endsWith('.html')) continue;
   if (file === '/google7e69cee667102729.html') continue;
   const body = read(file);
+  const isHome = file === '/index.html' || file === '/en/index.html';
+  assert.equal(body.includes('id="latest"'), isHome, file);
+  assert.equal(body.match(/data-analytics-consent\b/g)?.length, 1, 'one consent panel per page: ' + file);
   assert.equal([...body.matchAll(/<h1(?:>| )/g)].length, 1, file);
   for (const href of styles) assert(body.includes('rel="stylesheet" href="' + href + '"'), file);
   assert.match(body, /<!--email_off--><a href="mailto:[^"]+">(Kontakt|Contact)<\/a><!--\/email_off-->/, file);
@@ -140,6 +144,13 @@ function visit(path: string) {
 visit('/index.html');
 visit('/en/index.html');
 
+// Compare the real rendered links, including the boundary between the
+// compact row, the first grid and the next static page without scripts.
+const cardLinks = (html: string) =>
+  [...html.matchAll(/class="cardLink" href="([^"]+)"/g)].map(([, path]) => path);
+let published: string[] | undefined = contentArg
+  ? JSON.parse(readFileSync(join(contentArg, 'catalog.json'), 'utf8')).slice(0, 4).map((item) => item.id)
+  : undefined;
 for (const lang of ['de', 'en'] as const) {
   const home = read(lang === 'en' ? '/en/index.html' : '/index.html');
   const topics = lang === 'en' ? '/en/topics' : '/themen';
@@ -147,6 +158,26 @@ for (const lang of ['de', 'en'] as const) {
   assert(home.includes('id="topicPicker"'));
   const search = JSON.parse(read('/data/' + lang + '.json'));
   const selection = JSON.parse(read('/data/' + lang + '-print.json'));
+  const start = home.indexOf('id="latest"');
+  const choice = home.indexOf('data-analytics-consent');
+  const grid = home.indexOf('id="gallery"');
+  const features = home.indexOf('id="features"');
+  assert(start >= 0 && start < choice && choice < grid && grid < features, 'home section order: ' + lang);
+  const recent = home.slice(start, choice);
+  assert(recent.includes(lang === 'de' ? 'Neu hinzugefügt' : 'Recently added'));
+  assert(recent.includes('aria-controls="latest-cards"') && recent.includes('id="latest-cards"'));
+  const links = cardLinks(recent);
+  assert.equal(links.length, Math.min(4, search.length));
+  assert.equal(new Set(links).size, links.length);
+  published ??= links.map((path) => new URL(path, origin).searchParams.get('id'));
+  assert.deepEqual(links, published.map((id) => detailPath(lang, id)));
+  const rest = search.filter((item) => !published.includes(item.id)).map((item) => detailPath(lang, item.id));
+  const sequence = [...links, ...rest];
+  assert.deepEqual(cardLinks(home.slice(start, features)), sequence.slice(0, INITIAL));
+  for (let offset = INITIAL, number = 2; offset < sequence.length; offset += STEP, number++) {
+    const file = route(urlFor(lang, { key: '', number }));
+    assert.deepEqual(cardLinks(read(file)), sequence.slice(offset, offset + STEP), file);
+  }
   assert.equal(search.length, ids.size);
   assert.equal(Object.keys(selection).length, ids.size);
   for (const item of search) {
@@ -221,19 +252,29 @@ for (const file of ['/themen.html', '/en/topics.html']) {
   const directory = page.slice(page.indexOf('class="topicDirectory"'));
   const rows = [...directory.matchAll(/<a class="topicLink" href="[^"]+">([\s\S]*?)<\/a>/g)];
   assert.ok(rows.length >= 48, file + ': expected at least 48 topic rows, got ' + rows.length);
-  for (const [, row] of rows)
-    assert.ok(row.includes('<svg class="cicon'), file + ': topic row without color mini icon');
+  const pictured = new Set<string>();
+  for (const [, row] of rows) {
+    const icon = row.match(/<svg class="cicon i-topic-([a-z0-9-]+)"[^>]*>/);
+    assert.ok(icon && Object.hasOwn(topicIcons, icon[1]), file + ': missing topic illustration');
+    assert.ok(icon[0].includes('aria-hidden="true"'), file + ': decorative icon needs a text label');
+    assert.equal(row.match(/<svg /g)?.length, 1, file + ': expected one icon per topic');
+    const count = row.match(/<span>(\d+) (\w+)<\/span>/);
+    assert.ok(count, file + ': missing activity count');
+    const units = file === '/themen.html' ? ['Bild', 'Bilder'] : ['picture', 'pictures'];
+    assert.equal(count[2], units[count[1] === '1' ? 0 : 1], file + ': localized activity count');
+    pictured.add(icon[1]);
+  }
+  assert.deepEqual([...pictured].sort(), Object.keys(topicIcons).sort(), file + ': missing directory topics');
   const nav = page.slice(page.indexOf('class="categoryNav"'), page.indexOf('class="topicDirectory"'));
   const navLinks = [...nav.matchAll(/<a class="topicLink" href="[^"]+">([\s\S]*?)<\/a>/g)];
-  assert.ok(navLinks.length >= 7, file + ': expected at least 7 category links, got ' + navLinks.length);
+  assert.equal(navLinks.length, 7, file + ': expected all seven category links');
   for (const [, link] of navLinks)
-    assert.ok(link.includes('<svg'), file + ': category link without icon');
+    assert.match(link, /<svg class="icon i-[a-z]+"[^>]+aria-hidden="true"/, file + ': category icon');
 }
 if (contentArg) {
   const catalogTopics = JSON.parse(readFileSync(join(contentArg, 'topics.json'), 'utf8')).topics;
-  assert.equal(catalogTopics.length, 48, 'catalog topic count changed; review topicIcons');
-  for (const topic of catalogTopics)
-    assert.ok(topicIcons[topic.id], 'catalog topic without mini icon: ' + topic.id);
+  assert.deepEqual(catalogTopics.map((topic) => topic.id).sort(), Object.keys(topicIcons).sort(),
+    'catalogue and illustrations must cover the same topics');
 }
 // Crawl surface: the legal pages and the GSC proof exist in both modes;
 // the sitemap and open indexing exist only in production builds.

@@ -7,6 +7,7 @@ import {
   move,
   swipePage,
   normalize,
+  homeOrder,
   queryItems,
   pictureLink,
   reportForm,
@@ -15,21 +16,25 @@ import {
   sendReport,
   sheetKeys,
   card,
-  colorIcon,
-  colorIcons,
-  ico,
   mediaPath,
-  topicIcon,
-  topicIcons,
   topicPath,
 } from '../assets/shared.mjs';
+import { categoryIcon, topicIcon, topicIcons } from '../lib/topic-art.ts';
 import { weekKey } from '../assets/season.mjs';
 import { schedule } from '../assets/dates.mjs';
 import { fitA4InkBounds, printFooterCopy } from '../assets/print.mjs';
 import { protection, routeClosed, routeDetail, withPageNonce } from '../lib/route.ts';
 import { localPath } from '../lib/catalog.ts';
 import { legalContent } from '../lib/legal.ts';
-import { headersTxt, robotsTxt, sitemapXml } from '../lib/shell.ts';
+import { consentPanel, consentSettings, headersTxt, robotsTxt, sitemapXml } from '../lib/shell.ts';
+import {
+  CONSENT_KEY,
+  createAnalytics,
+  detailCountPath,
+  homeCountPath,
+  kitaCountPath,
+  optOutCookie,
+} from '../assets/analytics.mjs';
 import { seoText } from '../lib/seo.ts';
 import { allowedHost } from '../server.ts';
 import { readFileSync } from 'node:fs';
@@ -112,6 +117,28 @@ test('German transliterations, compound filters, and escaped card titles', () =>
   assert.match(html, /href="\/en\/detail\?id=0123456"/);
   assert.ok(html.includes('Kätzchen &lt;b&gt; &amp; &quot;Öl&quot;'));
   assert.ok(!html.includes('<b>'));
+});
+
+test('new activities lead once in catalogue order, even when also featured', () => {
+  const recent = ['0000123', '8529944', 'cp-000009', '0000004'];
+  const picks = ['5252525', '0000004', '6111111', 'cp-000009', '8529944', '0000123'];
+  const items = picks.map((id) => ({ id, n: id === '0000123' ? 3 : 1 }));
+  const { latest, ordered } = homeOrder(items, recent);
+  assert.deepEqual(latest.map((item) => item.id), recent);
+  assert.equal(latest[0].n, 3);
+  assert.deepEqual(ordered.map((item) => item.id), [...recent, '5252525', '6111111']);
+  assert.deepEqual(items.map((item) => item.id), picks, 'the topic and category order must stay intact');
+  assert.equal(homeOrder(items, []).ordered, items);
+});
+
+test('a filter keeps only matching new pictures and never reserves empty positions', () => {
+  const items = ['other', 'last', 'first'].map((id) => ({ id, age: id === 'last' ? '4-8' : '3-6' }));
+  const recent = ['first', 'last'];
+  const subset = queryItems(items, { age: '3-6' });
+  const { latest, ordered } = homeOrder(subset, recent);
+  assert.deepEqual(latest, [items[2]]);
+  assert.deepEqual(ordered, [items[2], items[0]]);
+  assert.deepEqual(homeOrder([], recent), { latest: [], ordered: [] });
 });
 
 test('Berlin week boundary across New Year and summer time', () => {
@@ -257,19 +284,29 @@ test('page data can only select local media for the intended activity and role',
   assert.throws(() => topicPath('//example.org/topic'));
 });
 
-test('every topic has its own mini icon and every mapped icon exists', () => {
-  const entries = Object.entries(topicIcons);
-  assert.equal(entries.length, 48, 'one mapping per catalog topic');
-  assert.equal(new Set(Object.values(topicIcons)).size, entries.length, 'topic icons must be unique');
-  for (const [id, key] of entries) {
-    const html = colorIcon(key, 20);
-    assert.ok(html.startsWith('<svg') && !html.includes('undefined'), id + ' -> ' + key + ' must resolve to a real color icon');
-    assert.ok(html.includes('fill="#'), id + ' -> ' + key + ' must be a filled color icon');
-    assert.ok(topicIcon(id).includes('class="cicon'), id + ' must render its color icon');
-  }
-  assert.equal(Object.keys(colorIcons).length, 48, 'one color icon per topic icon key');
+test('every catalogue topic has a distinct, self-contained illustration in both languages', () => {
   const registry = JSON.parse(readFileSync(new URL('../../metadata/topics.json', import.meta.url), 'utf8'));
-  for (const topic of registry.topics) assert.ok(topicIcons[topic.id], 'registry topic without icon: ' + topic.id);
+  // The checked-in sample is a subset. verify-build also checks the live registry.
+  const ids = Object.keys(topicIcons);
+  assert.equal(ids.length, 48);
+  for (const { id } of registry.topics) assert.ok(ids.includes(id), id);
+  const pictures = ids.map(topicIcon);
+  const categories = ['animals', 'letters', 'crown', 'season', 'leaf', 'car', 'learn'].map((key) => categoryIcon(key));
+  const artwork = [...pictures, ...categories].map((svg) => svg.slice(svg.indexOf('>') + 1));
+  assert.equal(new Set(artwork).size, ids.length + categories.length);
+  for (const svg of [...pictures, ...categories]) {
+    assert.match(svg, /viewBox="0 0 40 40"/);
+    assert.match(svg, /aria-hidden="true" focusable="false"/);
+    assert.match(svg, /fill="#/);
+    assert.doesNotMatch(svg, /undefined|<script|<image|<text|href=|url\(| on\w+=/i);
+  }
+  for (const [id, key] of [['dinosaurier', 'dino'], ['einhoerner', 'unicorn'], ['winter', 'winter']]) {
+    assert.equal(topicIcon(id).replace(/^<svg[^>]*>/, ''), categoryIcon(key).replace(/^<svg[^>]*>/, ''));
+  }
+  assert.throws(() => topicIcon('constructor'));
+  assert.throws(() => categoryIcon('unknown'));
+  const browser = readFileSync(new URL('../assets/shared.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(browser, /topicIcons|colorIcons|topic-art/);
 });
 
 test('modern web platform guard: layers, container queries, oklch, view transitions, popover', () => {
@@ -610,4 +647,200 @@ test('report action sends through the endpoint contract, with no clipboard fallb
   assert.ok(!app.includes('wird nichts gesendet'), 'test-mode copy fallback must be gone');
   assert.ok(!app.includes('does not send a report'), 'test-mode copy fallback must be gone');
   assert.ok(!app.includes('Bildhinweis'), 'picture-reference copy dialog must be gone');
+});
+
+test('consent panel and settings button mirror the legacy wording in both languages', () => {
+  const legacy = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+  for (const needle of [
+    'data-analytics-consent',
+    'data-analytics-settings',
+    'Optionale Besuchsstatistik',
+    'Nur notwendige',
+    'Analyse erlauben',
+    'Analyse-Einstellungen',
+  ]) {
+    assert.ok(legacy.includes(needle), 'legacy index.html: ' + needle);
+  }
+  const en = JSON.parse(readFileSync(new URL('../../tools/en.json', import.meta.url), 'utf8'));
+  const copy =
+    'Mit deiner Zustimmung möchten wir mit unserem selbst betriebenen GoatCounter sehen, welche Seiten genutzt werden. Ohne Zustimmung funktioniert Ausmalwiese vollständig und es werden keine Besuchsstatistik-Daten gesendet.';
+  const de = consentPanel('de', '/datenschutz');
+  assert.ok(de.includes('data-analytics-consent hidden'));
+  assert.ok(de.includes('id="analytics-consent-title">Optionale Besuchsstatistik</strong>'));
+  assert.ok(de.includes('id="analytics-consent-copy">' + copy));
+  assert.ok(de.includes('<a href="/datenschutz">Mehr im Datenschutz</a>.'));
+  assert.ok(de.includes('data-analytics-deny>Nur notwendige</button>'));
+  assert.ok(de.includes('data-analytics-allow>Analyse erlauben</button>'));
+  const enPanel = consentPanel('en', '/en/privacy-policy');
+  assert.ok(enPanel.includes('id="analytics-consent-title">' + en['Optionale Besuchsstatistik'] + '</strong>'));
+  assert.ok(enPanel.includes('id="analytics-consent-copy">' + en[copy]));
+  assert.ok(enPanel.includes('<a href="/en/privacy-policy">' + en['Mehr im Datenschutz'] + '</a>.'));
+  assert.ok(enPanel.includes('data-analytics-deny>' + en['Nur notwendige'] + '</button>'));
+  assert.ok(enPanel.includes('data-analytics-allow>' + en['Analyse erlauben'] + '</button>'));
+  assert.ok(consentSettings('de').includes('data-analytics-settings hidden'));
+  assert.ok(consentSettings('de').includes('>Analyse-Einstellungen</button>'));
+  assert.ok(consentSettings('en').includes('>' + en['Analyse-Einstellungen'] + '</button>'));
+});
+
+test('analytics canonical count paths match the legacy client', () => {
+  assert.equal(homeCountPath('/'), '/');
+  assert.equal(homeCountPath('/index.html'), '/');
+  assert.equal(homeCountPath('/en/'), '/en/');
+  assert.equal(homeCountPath('/en/index.html'), '/en/');
+  assert.equal(homeCountPath('/seite/2'), null);
+  assert.equal(homeCountPath('/tiere'), null);
+  assert.equal(kitaCountPath('/kita'), '/kita');
+  assert.equal(kitaCountPath('/kita/herbst'), '/kita/herbst');
+  assert.equal(kitaCountPath('/en/preschool'), '/en/preschool');
+  assert.equal(kitaCountPath('/en/preschool/autumn'), '/en/preschool/autumn');
+  assert.equal(kitaCountPath('/kita/winter'), null);
+  assert.equal(detailCountPath('3147286'), '/ausmalbild/3147286');
+  assert.equal(detailCountPath('314728'), null);
+  assert.equal(detailCountPath('31472860'), null);
+  assert.equal(detailCountPath(3147286), null);
+  assert.equal(detailCountPath(''), null);
+});
+
+test('opt-out cookie writes only preserve refusals or clear on an explicit grant', () => {
+  const set = '__Host-aw-analytics-optout=1; Path=/; Secure; SameSite=Lax; Max-Age=34560000';
+  const clear = '__Host-aw-analytics-optout=; Path=/; Secure; SameSite=Lax; Max-Age=0';
+  assert.equal(optOutCookie('denied', null), set);
+  assert.equal(optOutCookie('denied', false, true), set);
+  assert.equal(optOutCookie('', true), set);
+  assert.equal(optOutCookie('granted', true, true), set);
+  assert.equal(optOutCookie('granted', false, true), clear);
+  assert.equal(optOutCookie('granted', false), null);
+  assert.equal(optOutCookie('granted', null, true), null);
+  assert.equal(optOutCookie('', null), null);
+  assert.equal(optOutCookie('', false), null);
+});
+
+function fakeAnalytics({
+  pathname = '/',
+  stored = '',
+  skipgc = false,
+  hash = '',
+  webdriver = false,
+}: {
+  pathname?: string;
+  stored?: string;
+  skipgc?: boolean;
+  hash?: string;
+  webdriver?: boolean;
+} = {}) {
+  const store = new Map<string, string>();
+  if (stored) store.set(CONSENT_KEY, stored);
+  if (skipgc) store.set('skipgc', 't');
+  const sent: string[] = [];
+  const cookies: string[] = [];
+  const panel = { shown: 0, hidden: 0 };
+  const api = createAnalytics({
+    location: { origin: 'https://ausmalwiese.de', pathname, hash },
+    storage: {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => void store.set(key, value),
+      removeItem: (key: string) => void store.delete(key),
+    },
+    send: (url: string) => void sent.push(url),
+    setCookie: (cookie: string) => void cookies.push(cookie),
+    top: true,
+    prerendering: false,
+    visibilityState: 'visible',
+    webdriver,
+    showDecision: () => void panel.shown++,
+    hideDecision: () => void panel.hidden++,
+  });
+  return { api, sent, cookies, panel, store };
+}
+
+const OPT_OUT_SET = '__Host-aw-analytics-optout=1; Path=/; Secure; SameSite=Lax; Max-Age=34560000';
+const OPT_OUT_CLEAR = '__Host-aw-analytics-optout=; Path=/; Secure; SameSite=Lax; Max-Age=0';
+
+test('consent flow: nothing is sent before a choice, allow sends one canonical count', () => {
+  const { api, sent, cookies, panel, store } = fakeAnalytics();
+  assert.equal(panel.shown, 1);
+  assert.equal(panel.hidden, 0);
+  assert.deepEqual(sent, []);
+  api.decide('granted');
+  assert.equal(store.get(CONSENT_KEY), 'granted');
+  assert.equal(panel.hidden, 1);
+  assert.deepEqual(sent, ['https://gc.rozkalns.net/count?p=%2F']);
+  assert.deepEqual(cookies, [OPT_OUT_CLEAR]);
+});
+
+test('consent flow: deny sends nothing and sets the opt-out cookie', () => {
+  const { api, sent, cookies, panel, store } = fakeAnalytics({ pathname: '/kita' });
+  api.decide('denied');
+  assert.equal(store.get(CONSENT_KEY), 'denied');
+  assert.equal(panel.hidden, 1);
+  assert.deepEqual(sent, []);
+  assert.deepEqual(cookies, [OPT_OUT_SET]);
+});
+
+test('consent flow: a saved grant counts immediately, without the panel', () => {
+  for (const [pathname, url] of [
+    ['/', 'https://gc.rozkalns.net/count?p=%2F'],
+    ['/en/', 'https://gc.rozkalns.net/count?p=%2Fen%2F'],
+    ['/index.html', 'https://gc.rozkalns.net/count?p=%2F'],
+    ['/kita', 'https://gc.rozkalns.net/count?p=%2Fkita'],
+    ['/kita/herbst', 'https://gc.rozkalns.net/count?p=%2Fkita%2Fherbst'],
+    ['/en/preschool', 'https://gc.rozkalns.net/count?p=%2Fen%2Fpreschool'],
+    ['/en/preschool/autumn', 'https://gc.rozkalns.net/count?p=%2Fen%2Fpreschool%2Fautumn'],
+  ] as const) {
+    const { sent, cookies, panel } = fakeAnalytics({ pathname, stored: 'granted' });
+    assert.deepEqual(sent, [url], pathname);
+    assert.equal(panel.shown, 0, pathname);
+    assert.equal(panel.hidden, 1, pathname);
+    assert.deepEqual(cookies, [], pathname);
+  }
+  // Pages outside the legacy sets stay uncounted, even with a saved grant.
+  for (const pathname of ['/kita/winter', '/tiere', '/seite/2', '/kalender']) {
+    const { sent } = fakeAnalytics({ pathname, stored: 'granted' });
+    assert.deepEqual(sent, [], pathname);
+  }
+});
+
+test('consent flow: a saved denial shows the settings button and re-writes the opt-out', () => {
+  const { sent, cookies, panel } = fakeAnalytics({ stored: 'denied' });
+  assert.deepEqual(sent, []);
+  assert.equal(panel.shown, 0);
+  assert.equal(panel.hidden, 1);
+  assert.deepEqual(cookies, [OPT_OUT_SET]);
+});
+
+test('consent flow: detail counts once per page, only with a 7-digit id', () => {
+  const { api, sent } = fakeAnalytics({ pathname: '/detail', stored: 'granted' });
+  assert.deepEqual(sent, []);
+  api.detail('3147286');
+  api.detail('9876845');
+  assert.deepEqual(sent, ['https://gc.rozkalns.net/count?p=%2Fausmalbild%2F3147286']);
+  const bad = fakeAnalytics({ pathname: '/detail', stored: 'granted' });
+  bad.api.detail('123');
+  bad.api.detail('');
+  assert.deepEqual(bad.sent, []);
+});
+
+test('consent flow: a detail view queued before consent flushes on allow', () => {
+  const { api, sent } = fakeAnalytics({ pathname: '/detail' });
+  api.detail('3147286');
+  assert.deepEqual(sent, []);
+  api.decide('granted');
+  assert.deepEqual(sent, ['https://gc.rozkalns.net/count?p=%2Fausmalbild%2F3147286']);
+});
+
+test('consent flow: skipgc, webdriver and the toggle hash suppress counting', () => {
+  const skipped = fakeAnalytics({ stored: 'granted', skipgc: true });
+  assert.deepEqual(skipped.sent, []);
+  assert.deepEqual(skipped.cookies, [OPT_OUT_SET]);
+  const bot = fakeAnalytics({ stored: 'granted', webdriver: true });
+  assert.deepEqual(bot.sent, []);
+  const toggled = fakeAnalytics({ stored: 'granted', hash: '#toggle-goatcounter' });
+  assert.deepEqual(toggled.sent, []);
+  assert.equal(toggled.store.get('skipgc'), 't');
+});
+
+test('app wires the analytics module with the detail activity id', () => {
+  const app = readFileSync(new URL('../assets/app.mjs', import.meta.url), 'utf8');
+  assert.ok(app.includes("import { initAnalytics } from './analytics.mjs';"));
+  assert.ok(app.includes('initAnalytics(activityId);'));
 });

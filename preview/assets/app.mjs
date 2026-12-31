@@ -16,6 +16,7 @@ import {
   swipePage,
   translate,
 } from './shared.mjs';
+import { initAnalytics } from './analytics.mjs';
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => document.querySelectorAll(selector);
@@ -576,6 +577,8 @@ if (activityId && pages.length > 1) {
   setPage(page - 1);
 }
 updateLanguage();
+initAnalytics(activityId);
+if (/^#p\d+$/.test(location.hash)) setPage(Number(location.hash.slice(2)) - 1);
 if ($('#gallery'))
   import('./browse.mjs')
     .then(({ browse }) => browse({ lang, index, refresh, alertError, updateLanguage }))

@@ -1,6 +1,7 @@
-import { INITIAL, STEP, card, detailPath, esc, ico, labels, topicIcon, translate } from '../assets/shared.mjs';
-import { categoryIcon, flight, line } from './art.ts';
-import { json, modal, shell, urlFor } from './shell.ts';
+import { INITIAL, STEP, card, detailPath, esc, ico, labels, translate } from '../assets/shared.mjs';
+import { flight, line } from './art.ts';
+import { categoryIcon, topicIcon } from './topic-art.ts';
+import { consentPanel, json, modal, shell, urlFor } from './shell.ts';
 import { ranking } from './catalog.ts';
 import { seoText } from './seo.ts';
 import type { Lang, View, ViewItem } from './catalog.ts';
@@ -8,7 +9,7 @@ import type { Lang, View, ViewItem } from './catalog.ts';
 export const icons = {
   tiere: 'animals',
   alphabet: 'letters',
-  figuren: 'dragon',
+  figuren: 'crown',
   jahreszeiten: 'season',
   natur: 'leaf',
   dinosaurier: 'dino',
@@ -17,7 +18,7 @@ export const icons = {
   winter: 'winter',
   lernen: 'learn',
   weltraum: 'space',
-  maerchen: 'dragon',
+  maerchen: 'castle',
   ausschneiden: 'craft',
   sport: 'sport',
 };
@@ -26,10 +27,8 @@ export const cards = (lang: Lang, items: ViewItem[], eager: boolean = false) =>
   `<div class="cards">${items.map((x, i) => card(lang, x, eager ? i : 99)).join('')}</div>`;
 export const groupLink = (g: View['groups'][string]) =>
   `<a class="topicLink" href="${g.href}">${esc(g.label)}<span>${g.members.length}</span></a>`;
-const directoryLink = (g: View['groups'][string]) =>
-  `<a class="topicLink" href="${g.href}">${topicIcon(g.id)}${esc(g.label)}<span>${g.members.length}</span></a>`;
 const categoryLink = (g: View['groups'][string]) =>
-  `<a class="topicLink" href="${g.href}">${icons[g.id] ? categoryIcon(icons[g.id], 24) : ''}${esc(g.label)}<span>${g.members.length}</span></a>`;
+  `<a class="topicLink" href="${g.href}">${categoryIcon(icons[g.id], 26)}${esc(g.label)}<span>${g.members.length}</span></a>`;
 
 function search(v: View, group?: View['groups'][string]) {
   const t = translate(v.lang);
@@ -146,6 +145,26 @@ function filters(v, list) {
   );
 }
 
+function recentlyAdded(v: View) {
+  const t = translate(v.lang);
+  const clock = `<svg class="newClock" width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <circle cx="14" cy="18" r="11.5" fill="#ffce55" stroke="#ad5917" stroke-width="1.8"/>
+    <circle cx="14" cy="18" r="8.5" fill="#fff7df"/>
+    <path d="M14 12v6l4 2" stroke="#523460" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M25 1q.8 5.2 6 6-5.2.8-6 6-.8-5.2-6-6 5.2-.8 6-6" fill="#ff716c"/>
+  </svg>`;
+  return `<section id="latest" aria-labelledby="latest-title">
+    <div class="sectionHead">
+      <h2 id="latest-title">${clock}${t('Neu hinzugefügt', 'Recently added')}</h2>
+      <button type="button" class="secondary" aria-controls="latest-cards" aria-expanded="false" hidden
+        aria-label="${t('Details der neuen Bilder', 'Details of recently added pictures')}">
+        Details${ico('down', 18)}
+      </button>
+    </div>
+    <div id="latest-cards">${cards(v.lang, v.latest, true)}</div>
+  </section>`;
+}
+
 function weekly(v: View) {
   const t = translate(v.lang);
   const choices = Object.fromEntries(
@@ -190,6 +209,12 @@ function weekly(v: View) {
 
 export function allTopics(v: View): string {
   const t = translate(v.lang);
+  const directoryLink = (group: View['groups'][string]) => {
+    const n = group.members.length;
+    const unit = n === 1 ? t('Bild', 'picture') : t('Bilder', 'pictures');
+    return `<a class="topicLink" href="${group.href}">${topicIcon(group.id)}${esc(group.label)}
+      <span>${n} ${unit}</span></a>`;
+  };
   const title = t('Alle Themen', 'All topics');
   const description = t(
     'Ausmalbilder nach Thema finden und direkt auf A4 ausdrucken.',
@@ -201,11 +226,11 @@ export function allTopics(v: View): string {
     v,
     { key: 'themen', title, description },
     `<a class="path" href="${v.home}">${ico('back', 18)}${t('Alle Bilder', 'All pictures')}</a>
-    <h1>${title}</h1><nav class="categoryNav">${v.categories.map(categoryLink).join('')}</nav>
+    <h1>${title}</h1><nav class="categoryNav" aria-label="${t('Kategorien', 'Categories')}">${v.categories.map(categoryLink).join('')}</nav>
     <div class="topicDirectory">${v.categories
       .map(
         (g) => `<section id="${g.id}">
-      <h2><a href="${g.href}">${icons[g.id] ? categoryIcon(icons[g.id], 26) : ''}${esc(g.label)}${ico('right', 20)}</a></h2>
+      <h2><a href="${g.href}">${icons[g.id] ? categoryIcon(icons[g.id], 32) : ''}${esc(g.label)}${ico('right', 20)}</a></h2>
       <div class="gridLinks">${v.children(g.id).map(directoryLink).join('')}</div>
     </section>`,
       )
@@ -224,7 +249,9 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
   const { lang } = v,
     t = translate(lang);
   const group = v.groups[key],
-    list = group ? group.members : v.items;
+    list = group ? group.members : v.homeItems;
+  const isHome = !key && number === 1;
+  const recentCount = isHome ? v.latest.length : 0;
   const seo = group && number === 1 ? seoText(lang, key) : undefined;
   const offset = number === 1 ? 0 : INITIAL + (number - 2) * STEP;
   const part = list.slice(offset, offset + (number === 1 ? INITIAL : STEP));
@@ -261,6 +288,7 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
         .join('')}</section>`
     : '';
   const options = filters(v, list);
+  const additions = isHome ? recentlyAdded(v) + consentPanel(lang, v.path('datenschutz')) : '';
   const top = group
     ? groupHeader(v, group, number)
     : number === 1
@@ -271,12 +299,12 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
     {
       title,
       description: (seo ? seo.description : description) + sub,
-      kind: !key && number === 1 ? 'home' : 'inside',
+      kind: isHome ? 'home' : 'inside',
       key,
       number,
-      cover: part[0],
+      cover: isHome ? v.items[0] : part[0],
     },
-    `${top}<section id="gallery" data-group="${key}" data-page="${number}" data-parent="${group?.href || v.home}" aria-labelledby="results">
+    `${top}${additions}<section id="gallery" data-group="${key}" data-page="${number}" data-parent="${group?.href || v.home}" aria-labelledby="results">
       <div class="sectionHead"><h2 tabindex="-1" id="results">${ico('spark', 31)}<span>${headingText}</span></h2>
         ${
           options
@@ -286,7 +314,7 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
         }
       </div>
       <div class="tokens" hidden></div><div class="sr" id="match-count" role="status"></div>
-      ${cards(lang, part, true)}
+      ${cards(lang, part.slice(recentCount), !recentCount)}
       <div class="nothing" hidden>${ico('search', 29)}<h3>${t('Kein passendes Bild gefunden', 'No matching pictures')}</h3>
         <p data-hint>${t('Ändere deine Suche oder entferne einen Filter.', 'Try another search or remove a filter.')}</p>
         <button data-action="edit" class="primary">${ico('search', 18)}${t('Suche ändern', 'Edit search')}</button>
@@ -299,6 +327,6 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
           ${t('Mehr anzeigen', 'Show more')}${ico('down', 18)}</a>
         <small>${count}${t(' von ', ' of ')}${list.length}</small>
       </div>
-    </section>${guide}${options}${!group && number === 1 ? weekly(v) : ''}`,
+    </section>${guide}${options}${isHome ? weekly(v) : ''}`,
   );
 }

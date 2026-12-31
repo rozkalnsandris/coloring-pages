@@ -545,6 +545,7 @@ main,
   color: var(--violet);
 }
 
+#latest,
 #gallery,
 .related {
   margin-top: 33px;
@@ -1398,6 +1399,55 @@ dialog.loupe {
 .notice:empty {
   display: none;
 }
+.analytics-consent {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 10;
+  max-width: 880px;
+  margin-inline: auto;
+  padding: 18px 20px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--round);
+  background: white;
+  box-shadow: 0 18px 44px color-mix(in oklch, var(--ink) 16%, transparent);
+}
+.analytics-consent-inner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.analytics-consent strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 18px;
+  color: var(--ink);
+}
+.analytics-consent p {
+  margin: 0;
+  color: var(--text);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.analytics-consent p a {
+  color: var(--violet);
+  font-weight: 800;
+}
+.analytics-consent-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 10px;
+}
+.analyticsSettings {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
 .popMenu {
   position: fixed;
   inset: 70px 16px auto auto;
@@ -1798,6 +1848,19 @@ dialog.loupe {
     top: 10%;
     width: 9%;
   }
+  .analytics-consent {
+    inset-inline: 10px;
+    padding: 16px;
+  }
+  .analytics-consent-inner {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .analytics-consent-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
   .cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1947,6 +2010,7 @@ dialog.loupe {
     width: 21px;
     height: 21px;
   }
+  #latest,
   #gallery,
   .related {
     margin-top: 22px;
@@ -2255,6 +2319,7 @@ dialog.loupe {
   .search input {
     font-size: 16px;
   }
+  #latest,
   #gallery {
     margin-top: 18px;
   }
@@ -2401,6 +2466,7 @@ dialog.loupe {
   .hero-copy p {
     margin-top: 10px;
   }
+  #latest,
   #gallery {
     margin-top: 14px;
   }
@@ -2494,6 +2560,7 @@ dialog.loupe {
   .filterBtn {
     padding: 5px 10px;
   }
+  #latest,
   #gallery {
     margin-top: 12px;
   }
@@ -2955,6 +3022,156 @@ dialog .notice {
 #gallery[aria-busy='true'] .cards {
   cursor: progress;
 }
+/* All four new pictures fit in one row on a phone. Keep their full
+   link names available and reuse regular cards when details are open. */
+#latest {
+  container: latest / inline-size;
+}
+#latest .newClock {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+#latest .sectionHead {
+  min-height: 44px;
+}
+#latest [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+@container latest (width <= 600px) {
+  #latest .sectionHead button {
+    min-height: 44px;
+    padding: 5px 10px;
+    gap: 4px;
+    font-size: 14px;
+  }
+  #latest:has([aria-expanded="false"]) {
+    & .cards {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    & .card {
+      border-radius: 14px;
+    }
+    & .picture {
+      border-radius: inherit;
+      aspect-ratio: .77;
+    }
+    & .picture img {
+      width: 97%;
+      height: 97%;
+      inset: 1.5%;
+    }
+    & .badge, & .save {
+      display: none;
+    }
+    & .cardText {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      overflow: hidden;
+      padding: 0;
+    }
+  }
+}
+@container latest (width > 600px) {
+  #latest .sectionHead button {
+    display: none;
+  }
+  #latest .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 1.4vw, 20px);
+  }
+  #latest .card {
+    border-radius: 17px;
+  }
+  #latest .cardLink {
+    display: grid;
+    grid-template-columns: 39% minmax(0, 1fr);
+    align-items: center;
+    min-height: 122px;
+  }
+  #latest .picture {
+    border-radius: inherit;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  #latest .picture img {
+    width: 96%;
+    height: 96%;
+    inset: 2%;
+  }
+  #latest .cardText {
+    padding: 44px 11px 15px 3px;
+    gap: 5px;
+  }
+  #latest .cardText h3 {
+    font-size: clamp(15px, 1.3vw, 17px);
+  }
+  #latest .cardinfo {
+    font-size: 13px;
+    gap: 5px;
+  }
+  #latest .save {
+    top: 0;
+    right: 0;
+  }
+}
+@container latest (600px < width <= 980px) {
+  #latest .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #latest .cardLink {
+    grid-template-columns: 33% minmax(0, 1fr);
+    min-height: 106px;
+  }
+  #latest .cardText {
+    padding: 15px 44px 15px 3px;
+  }
+}
+/* Keep the optional choice in the home reading order, clear of the art. */
+.home > .analytics-consent {
+  container: consent / inline-size;
+  position: static;
+  max-width: none;
+  margin-top: clamp(16px, 2vw, 26px);
+  padding: clamp(12px, 2vw, 20px);
+  box-shadow: none;
+  background: var(--light);
+}
+.home .analytics-consent-inner {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+.home .analytics-consent-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.home .analytics-consent-actions button {
+  min-height: 46px;
+  padding: 8px 14px;
+  font-size: 15px;
+  text-wrap: balance;
+}
+@container consent (width < 800px) {
+  .home .analytics-consent-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .home .analytics-consent p {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .home .analytics-consent-actions button {
+    padding-inline: 5px;
+    font-size: 14px;
+  }
+}
 /* Weekly feature and places to explore */
 .weekly {
   max-width: 900px;
@@ -3089,9 +3306,23 @@ dialog .notice {
   line-height: 1.25;
   font-weight: 805;
 }
-.topicLink .cicon {
-  flex: 0 0 auto;
-  color: var(--ink);
+.categoryNav {
+  gap: 7px;
+}
+.categoryNav .topicLink {
+  flex: 1 1 138px;
+  justify-content: flex-start;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 6px 10px 6px 7px;
+  font-size: 14px;
+  gap: 6px;
+  border-radius: 17px;
+}
+.categoryNav .icon,
+.topicDirectory svg {
+  flex: none;
+  display: block;
 }
 .topicDirectory h2 a {
   display: inline-flex;
@@ -3107,6 +3338,14 @@ dialog .notice {
   background: var(--lilac);
   border-color: transparent;
 }
+.categoryNav .icon {
+  width: 26px;
+  height: 26px;
+}
+.categoryNav .topicLink span {
+  margin-inline-start: auto;
+  font-size: 13px;
+}
 .topicDirectory {
   columns: 2;
   column-gap: 20px;
@@ -3120,13 +3359,30 @@ dialog .notice {
   margin-bottom: 18px;
 }
 .topicDirectory h2 {
-  margin-bottom: 6px;
+  margin-bottom: 10px;
 }
 .topicDirectory h2 .icon {
   color: var(--violet);
 }
 .gridLinks .topicLink {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-content: center;
+  gap: 2px 8px;
+  flex: 1 1 148px;
+  max-width: 100%;
+  min-height: 54px;
+  padding: 7px 10px;
+  border-radius: 17px;
+  line-height: 1.15;
   background: white;
+}
+.gridLinks .cicon {
+  grid-row: span 2;
+}
+.gridLinks .topicLink span {
+  font-size: 13px;
+  font-weight: 720;
 }
 .calendar > h2 {
   margin-top: 24px;
@@ -3243,6 +3499,14 @@ dialog .notice {
   height: 26px;
 }
 @media (min-width: 1011px) {
+  .categoryNav {
+    display: grid;
+    grid-template-columns: repeat(7, auto);
+  }
+  .categoryNav .topicLink {
+    gap: 5px;
+    padding-inline: 6px 8px;
+  }
   #popular .cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -3374,15 +3638,25 @@ dialog .notice {
     font-size: 14px;
     padding-inline: 12px;
   }
+  .gridLinks .topicLink {
+    flex-basis: min(158px, 50% - 4px);
+    gap: 2px 6px;
+    padding: 6px 8px;
+    min-height: 50px;
+  }
+  .gridLinks .topicLink span {
+    font-size: 12px;
+  }
   .topicDirectory {
     columns: 1;
     margin-top: 18px;
   }
   .topicDirectory section {
-    padding: 12px 14px 16px;
+    padding: 14px 10px 12px;
   }
   .topicDirectory h2 {
     font-size: 24px;
+    padding-inline-start: 4px;
   }
   .events {
     grid-template-columns: 1fr;
@@ -3533,6 +3807,28 @@ dialog .notice {
   .topicLink {
     padding-inline: 9px;
   }
+  .gridLinks .topicLink {
+    grid-template-columns: 30px 1fr;
+    gap: 2px 4px;
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+  .categoryNav .topicLink {
+    font-size: 13px;
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  .categoryNav .topicLink span {
+    font-size: 12px;
+  }
+  .categoryNav .icon {
+    width: 24px;
+    height: 24px;
+  }
+  .gridLinks .cicon {
+    width: 30px;
+    height: 30px;
+  }
   .weekly h3 {
     font-size: 21px;
   }
@@ -3577,6 +3873,9 @@ dialog .notice {
   display: none;
 }
 @media print {
+  .analytics-consent {
+    display: none;
+  }
   @page portraitA4 {
     size: A4 portrait;
     margin: 0;
