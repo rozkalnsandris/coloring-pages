@@ -1,0 +1,26 @@
+{
+  "compatibility_date": "2026-10-18",
+  "main": "./count-worker.mjs",
+  "name": "coloring-pages-count-v1",
+  "no_bundle": true,
+  "observability": {
+    "logs": {
+      "enabled": true
+    },
+    "traces": {
+      "enabled": false
+    }
+  },
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "ausmalwiese.de/count",
+      "zone_name": "ausmalwiese.de"
+    },
+    {
+      "pattern": "www.ausmalwiese.de/count",
+      "zone_name": "ausmalwiese.de"
+    }
+  ],
+  "workers_dev": false
+}
