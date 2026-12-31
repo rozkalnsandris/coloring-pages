@@ -648,7 +648,7 @@ test('consent flow: nothing is sent before a choice, allow sends one canonical c
   api.decide('granted');
   assert.equal(store.get(CONSENT_KEY), 'granted');
   assert.equal(panel.hidden, 1);
-  assert.deepEqual(sent, ['https://ausmalwiese.de/count?p=%2F']);
+  assert.deepEqual(sent, ['https://gc.rozkalns.net/count?p=%2F']);
   assert.deepEqual(cookies, [OPT_OUT_CLEAR]);
 });
 
@@ -663,13 +663,13 @@ test('consent flow: deny sends nothing and sets the opt-out cookie', () => {
 
 test('consent flow: a saved grant counts immediately, without the panel', () => {
   for (const [pathname, url] of [
-    ['/', 'https://ausmalwiese.de/count?p=%2F'],
-    ['/en/', 'https://ausmalwiese.de/count?p=%2Fen%2F'],
-    ['/index.html', 'https://ausmalwiese.de/count?p=%2F'],
-    ['/kita', 'https://ausmalwiese.de/count?p=%2Fkita'],
-    ['/kita/herbst', 'https://ausmalwiese.de/count?p=%2Fkita%2Fherbst'],
-    ['/en/preschool', 'https://ausmalwiese.de/count?p=%2Fen%2Fpreschool'],
-    ['/en/preschool/autumn', 'https://ausmalwiese.de/count?p=%2Fen%2Fpreschool%2Fautumn'],
+    ['/', 'https://gc.rozkalns.net/count?p=%2F'],
+    ['/en/', 'https://gc.rozkalns.net/count?p=%2Fen%2F'],
+    ['/index.html', 'https://gc.rozkalns.net/count?p=%2F'],
+    ['/kita', 'https://gc.rozkalns.net/count?p=%2Fkita'],
+    ['/kita/herbst', 'https://gc.rozkalns.net/count?p=%2Fkita%2Fherbst'],
+    ['/en/preschool', 'https://gc.rozkalns.net/count?p=%2Fen%2Fpreschool'],
+    ['/en/preschool/autumn', 'https://gc.rozkalns.net/count?p=%2Fen%2Fpreschool%2Fautumn'],
   ] as const) {
     const { sent, cookies, panel } = fakeAnalytics({ pathname, stored: 'granted' });
     assert.deepEqual(sent, [url], pathname);
@@ -697,7 +697,7 @@ test('consent flow: detail counts once per page, only with a 7-digit id', () => 
   assert.deepEqual(sent, []);
   api.detail('3147286');
   api.detail('9876845');
-  assert.deepEqual(sent, ['https://ausmalwiese.de/count?p=%2Fausmalbild%2F3147286']);
+  assert.deepEqual(sent, ['https://gc.rozkalns.net/count?p=%2Fausmalbild%2F3147286']);
   const bad = fakeAnalytics({ pathname: '/detail', stored: 'granted' });
   bad.api.detail('123');
   bad.api.detail('');
@@ -709,7 +709,7 @@ test('consent flow: a detail view queued before consent flushes on allow', () =>
   api.detail('3147286');
   assert.deepEqual(sent, []);
   api.decide('granted');
-  assert.deepEqual(sent, ['https://ausmalwiese.de/count?p=%2Fausmalbild%2F3147286']);
+  assert.deepEqual(sent, ['https://gc.rozkalns.net/count?p=%2Fausmalbild%2F3147286']);
 });
 
 test('consent flow: skipgc, webdriver and the toggle hash suppress counting', () => {

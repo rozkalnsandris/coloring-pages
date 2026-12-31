@@ -1,7 +1,12 @@
 // GoatCounter SIMPLE consent + counting, ported from js/goatcounter-simple.js
 // (#442) into the preview architecture. Visitor-visible behavior is identical:
-// consent-gated, minimized first-party transport, the same storage key, the
-// same opt-out cookie name and semantics, the same canonical count paths.
+// consent-gated, the same storage key, the same opt-out cookie name and
+// semantics, the same canonical count paths. Transport: the browser sends the
+// single count GET directly to our self-hosted GoatCounter endpoint
+// (gc.rozkalns.net, a tunnel hostname restricted to exactly this path). The
+// same-origin edge forwarder (#858) could not fetch that tunnel hostname from
+// inside Cloudflare, so the minimized direct call replaces it; the endpoint
+// is our own server, as the consent text says.
 // The old script-tag opt-in (data-goatcounter-simple="consent") is replaced
 // by this module's import in app.mjs; every other gate is unchanged.
 
@@ -9,6 +14,9 @@ export const CONSENT_KEY = 'ausmalwiese.analytics-consent.v1';
 // A non-unique, host-only preference. Never set an analytics identifier or
 // a positive permission cookie for an undecided browser.
 export const OPT_OUT_COOKIE = '__Host-aw-analytics-optout';
+// The only measurement endpoint: our self-hosted GoatCounter, reachable
+// through a tunnel hostname that exposes nothing but this one path.
+export const COUNT_URL = 'https://gc.rozkalns.net/count';
 
 const HOME_PATHS = new Map([
   ['/', '/'],
@@ -144,7 +152,7 @@ export function createAnalytics(env) {
     queued = null; // No retry or fallback after an attempt, including failures.
     try {
       if (excluded()) return;
-      const url = new URL('/count', env.location.origin);
+      const url = new URL(COUNT_URL);
       url.searchParams.set('p', payload);
       // The sole measurement parameter is a canonical page path. No title,
       // attribution, raw query or identifier. Ordinary HTTP headers still
@@ -240,11 +248,10 @@ export function initAnalytics(activityId) {
       void window
         .fetch(url, {
           method: 'GET',
-          mode: 'same-origin',
+          mode: 'no-cors',
           credentials: 'omit',
           referrerPolicy: 'no-referrer',
           cache: 'no-store',
-          redirect: 'error',
           keepalive: true,
         })
         .catch(() => {});
