@@ -376,7 +376,8 @@ test('both privacy notices describe the Pages UI, current retention and no legac
   for (const body of [de, en]) {
     for (const marker of ['sessionStorage', 'HMAC-SHA-256', 'Cloudflare D1', 'cf_clearance'])
       assert(body.includes(marker));
-    assert.doesNotMatch(body, /GoatCounter|Analytics settings|Analyse-Einstellungen|Gefällt mir|\bLikes?\b/i);
+    assert.match(body, /GoatCounter/);
+    assert.doesNotMatch(body, /Analytics settings|Analyse-Einstellungen|Gefällt mir|\bLikes?\b/i);
   }
 });
 

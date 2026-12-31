@@ -38,6 +38,11 @@ export function privacy(lang: Lang, contact: string): string {
       'Our legitimate interest is to improve the site based on its reach (Article 6(1)(f) GDPR). We do not use the counts to build advertising profiles.',
     )}</p>
 
+    <p>${t(
+      'Darüber hinaus kannst du in eine optionale Besuchsstatistik einwilligen. Nur mit deiner Zustimmung erfassen wir mit unserem selbst betriebenen GoatCounter (gc.rozkalns.net), welche Seiten besucht werden, woher ein Besuch kommt (Referrer), aus welchem Land und in welcher Sitzung. GoatCounter verwendet keine Cookies, und wir geben diese Daten nicht an Dritte weiter. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO); ohne sie findet diese Statistik nicht statt und die Website funktioniert vollständig.',
+      'You can also consent to optional visitor statistics. Only with your consent do we use our self-hosted GoatCounter (gc.rozkalns.net) to record which pages are visited, where a visit comes from (the referrer), which country it is from and which session it belongs to. GoatCounter uses no cookies, and we do not share this data with third parties. The legal basis is your consent (Article 6(1)(a) GDPR); without it, these statistics are not collected and the site works in full.',
+    )}</p>
+
     <h2>${t('4. Sammlung und Druck', '4. Collection and printing')}</h2>
     <p>${t(
       'Wenn du Vorlagen sammelst, merkt sich dieser Tab die Kennungen und Seitenzahlen von bis zu fünf Blättern im <code>sessionStorage</code>. So bleibt deine Auswahl auch nach einem Sprachwechsel erhalten. Du kannst sie in der Sammlung löschen. Sie endet mit der Sitzung des Tabs. Zum Drucken lädt dein Browser die gewählten Bilder und öffnet den Druckdialog.',
