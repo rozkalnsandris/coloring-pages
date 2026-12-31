@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SHARED_SHA = "94187cc447fc80757db10ac25d49717d00dc8430"
+SHARED_SHA = "214a8d20334a2072e4d413921fd0d2add5017ebd"
 
 
 class SimpleDeployPublishTests(unittest.TestCase):
