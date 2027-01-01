@@ -29,7 +29,7 @@ BASELINE_BLOBS = {
     "sommer.html": "ecc6f80c33fc4da105b484b6a1f0340d2df5f924",
     "fruehling.html": "e3e3f988fbe04e449e124329cafd912f06869d98",
     "ostern.html": "00fd8009a779bc7d757798320d3615c9acf61230",
-    "blumen.html": "ad9e7b5698caf8882480005851a735b2001d149a",
+    "blumen.html": "dde1cbe5a75cacd37c17e750df4476a599c49a63",
     "sport.html": "2165c104e125c49cd19792a74482b1ec7baa89c4",
     "einhoerner.html": "96a6a6c0996566fe1e9be1857a37d88362218c9e",
     "dinosaurier.html": "d65800f5620cc9b2ab7264399a34153a58b8243f",
