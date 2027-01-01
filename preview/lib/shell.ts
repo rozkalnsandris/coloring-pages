@@ -267,7 +267,7 @@ const escXml = (value: string): string =>
 export interface SitemapRef {
   key?: string;
   number?: number;
-  item?: { id: string; pages?: Array<{ preview: string }> };
+  item?: { id: string; published?: string; pages?: Array<{ preview: string }> };
 }
 
 // One <url> per language, both carrying the full hreflang cluster with
@@ -292,12 +292,16 @@ export function sitemapXml(pages: SitemapRef[]): string {
     )
       .map(([lang, href]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${escXml(href)}"/>`)
       .join('');
+    // lastmod only from the catalogue's real published_at date; entries
+    // without one (the legacy imports) get none - Google asks for accurate
+    // dates, never invented ones (Search Central, "Sitemaps" lastmod).
+    const lastmod = page.item?.published ? `<lastmod>${page.item.published}</lastmod>` : '';
     const images = (page.item?.pages ?? [])
       .map(
         (sheet) => `<image:image><image:loc>${escXml(origin + sheet.preview)}</image:loc></image:image>`,
       )
       .join('');
-    for (const loc of [de, en]) lines.push(`  <url><loc>${escXml(loc)}</loc>${alternates}${images}</url>`);
+    for (const loc of [de, en]) lines.push(`  <url><loc>${escXml(loc)}</loc>${lastmod}${alternates}${images}</url>`);
   }
   lines.push('</urlset>');
   return lines.join('\n') + '\n';

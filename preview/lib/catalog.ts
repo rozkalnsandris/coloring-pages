@@ -20,6 +20,7 @@ interface Activity {
   age: string;
   difficulty: string;
   title: string;
+  published_at?: string;
   character?: string;
   thumb: string;
   preview: string;
@@ -224,6 +225,11 @@ export function readSnapshot(folder: string, instant: Date = new Date()) {
           media.add(print);
         }
       }
+      const published =
+        typeof de.published_at === 'string' &&
+        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(de.published_at)
+          ? de.published_at.slice(0, 10)
+          : undefined;
       const names = groups
         .filter((g) => [...categories, ...topics].includes(g.id))
         .flatMap((g) => [g.label, localizedLabel('en', g)]);
@@ -237,6 +243,7 @@ export function readSnapshot(folder: string, instant: Date = new Date()) {
         category: de.category,
         words: keywords(de, en, names),
         titles: { de: de.title, en: localizedTitle(de, en) },
+        published,
         files,
         order: order >= 0 ? order : index + featured.length,
       };
@@ -276,6 +283,7 @@ export type Snapshot = ReturnType<typeof readSnapshot>;
 export type View = ReturnType<typeof view>;
 export interface ViewItem {
   id: string;
+  published?: string;
   age: string;
   level: string;
   category: string;
@@ -303,6 +311,7 @@ export function view(snapshot: Snapshot, lang: Lang, production = false) {
     const { thumb, pages } = x.files[lang];
     const item = {
       id,
+      published: x.published,
       age,
       level,
       category,
