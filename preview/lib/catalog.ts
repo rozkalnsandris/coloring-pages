@@ -53,6 +53,7 @@ const extra = {
   '/alltag': '/everyday-life',
   '/lebensraeume': '/habitats',
   '/kirche': '/church',
+  '/monster': '/monsters',
   '/themen': '/topics',
 };
 

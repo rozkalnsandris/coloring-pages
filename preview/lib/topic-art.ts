@@ -221,6 +221,20 @@ export const topicIcons: Record<string, Picture> = {
     paint('#944837', 'M4 17q-1-10 9-10t9 11l-7-6q-3 4-11 5Z') +
     dot(10, 18, 1.2) + dot(16, 18, 1.2) + dot(23, 13, 1.2) + dot(29, 13, 1.2) +
     shape('#a894fa', 'M2 36q1-11 11-11t12 11Z') + line('M11 21q2 2 4 0M25 16q2 2 4 0', ink, 1.3)],
+  monster: [plum,
+    shape(gold, 'M13 10 10 4l7 3Z') +
+    shape(gold, 'M27 10l3-6-7 3Z') +
+    disc(20, 22, 12.5, mint) +
+    disc(20, 16.5, 6.2, white) +
+    dot(20, 16.5, 3.1) + dot(18.9, 15.4, 1.1, white) +
+    line('M8 21q-4 3-3 7', plum, 2.6) + line('M32 21q4 3 3 7', plum, 2.6) +
+    disc(5, 28.5, 2, mint) + disc(35, 28.5, 2, mint) +
+    line('M14 25.5q6 5 12 0', ink, 2) +
+    paint(white, 'M17 27.8l1.6 2.6 1.6-2.6Z') +
+    paint(white, 'M21.5 27.8l1.6 2.6 1.6-2.6Z') +
+    dot(12.5, 21, 1.5, teal) + dot(28, 22.5, 1.2, teal) +
+    box(11.5, 33, 7, 3.4, 1.7, coral) + box(21.5, 33, 7, 3.4, 1.7, coral) +
+    sparkle(34.5, 6.5)],
   tanzen: [plum,
     shape(violet, 'M12 28V10L33 4v21h-3V12l-15 4v12Z') +
     shape('#ff86b4', 'M15 27c0-6-12-4-12 3 0 8 12 6 12-3Z') +
