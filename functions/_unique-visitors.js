@@ -9,23 +9,114 @@
 // period ends, its hashes are deleted (lazy rollover) and only the period
 // total remains. Legal basis: Art. 6(1)(f) GDPR; § 25 TDDDG is not engaged
 // because nothing is stored on or read from the visitor's device.
+//
+// Bot filtering (Andris, 2027-01-01: "Botus vajag filtrēt ārā"): a UA-only
+// filter let spoofed-Chrome scrapers through, so counting now also requires
+// a browser-like navigation request. The extra signals (request headers and
+// Cloudflare cf properties) are evaluated in memory only for that decision
+// and are never stored; the stored hash remains IP + User-Agent as before.
 
 const BERLIN_TZ = "Europe/Berlin";
 const PERIOD_TYPES = ["day", "week", "month"];
 
 const KNOWN_BOTS = [
-  "googlebot", "bingbot", "duckduckbot", "yandexbot", "baiduspider",
-  "applebot", "oai-searchbot", "gptbot", "chatgpt-user",
-  "claude-searchbot", "claudebot", "perplexitybot", "bytespider",
-  "facebookexternalhit",
+  // Search engines and AI crawlers
+  "googlebot", "googleother", "google-inspectiontool", "adsbot-google",
+  "storebot-google", "google-read-aloud", "feedfetcher-google",
+  "bingbot", "bingpreview", "msnbot", "adidxbot", "duckduckbot",
+  "yandexbot", "yandex", "baiduspider", "sogou", "exabot", "seznambot",
+  "yeti", "daumoa", "coccocbot", "applebot", "petalbot",
+  "oai-searchbot", "gptbot", "chatgpt-user", "claude-searchbot",
+  "claudebot", "claude-user", "perplexitybot", "perplexity-user",
+  "bytespider", "tiktokspider", "amazonbot", "ccbot", "cohere-ai",
+  "ai2bot", "diffbot", "omgili", "timpibot", "imagesiftbot",
+  "webzio-extended", "meta-externalagent", "meta-webindexer",
+  "deepseekbot", "mistralai-user",
+  // SEO / analytics crawlers and link tools
+  "ahrefsbot", "semrushbot", "mj12bot", "dotbot", "blexbot",
+  "dataforseobot", "serpstatbot", "ia_archiver", "archive.org_bot",
+  "builtwith", "wappalyzer", "netcraft", "dataprovider.com",
+  // Social / preview fetchers
+  "facebookexternalhit", "facebookcatalog", "twitterbot", "linkedinbot",
+  "pinterestbot", "redditbot", "discordbot", "telegrambot", "whatsapp",
+  "slackbot", "slack-imgproxy", "skypeuripreview", "mastodon",
+  "iframely", "embedly", "outbrain", "taboola",
 ];
-const GENERIC_BOT = /(bot|crawler|spider|slurp|headless|mediatoolkit)/;
+const GENERIC_BOT = /(bot|robot|crawler|crawl|spider|slurp|scraper|scraping|headless|phantomjs|selenium|puppeteer|playwright|lighthouse|pagespeed|gtmetrix|pingdom|uptime|monitoring|validator|scanner|fetcher|preview|archiver|mediatoolkit|curl|wget|python|aiohttp|httpx|urllib|go-http-client|java\/|okhttp|libwww|httpclient|axios|node-fetch|mechanize|zgrab|censys|shodan|leakix)/;
 
 export function isBotUserAgent(userAgent) {
   const ua = String(userAgent || "").toLowerCase();
   if (!ua) return true;
+  // Real browser UAs never contain a URL; crawler UAs routinely do
+  // ("Mozilla/5.0 (compatible; FooBot/1.0; +https://example.com/bot)").
+  if (ua.includes("http")) return true;
   if (KNOWN_BOTS.some((needle) => ua.includes(needle))) return true;
   return GENERIC_BOT.test(ua);
+}
+
+// Pure hosting / cloud networks whose addresses are servers, not people's
+// browsers. Matched as substrings of Cloudflare's asOrganization. Consumer
+// ISPs and VPN brands are deliberately absent: a parent on a VPN is still a
+// visitor. Amazon's own Silk browser (real people on Kindle Fire) is the
+// one exception and is checked in isBotRequest.
+const DATACENTER_ORGS = [
+  "hetzner", "ovh", "digitalocean", "contabo", "leaseweb", "vultr",
+  "choopa", "linode", "akamai connected cloud", "datacamp", "m247",
+  "scaleway", "kamatera", "upcloud", "hostinger", "amazon technologies",
+  "amazon.com", "amazon web services", "oracle", "alibaba", "tencent",
+];
+
+function headerValue(headers, name) {
+  if (!headers) return "";
+  if (typeof headers.get === "function") return String(headers.get(name) || "");
+  return String(headers[name] || headers[name.toLowerCase()] || "");
+}
+
+// Full bot decision for one page request. `headers` is the request's
+// Headers object (or a plain lower-case-key object in tests); `cf` is
+// request.cf when the platform provides it. Returns true when the request
+// must NOT be counted.
+export function isBotRequest({ userAgent, headers, cf } = {}) {
+  if (isBotUserAgent(userAgent)) return true;
+
+  const botManagement = (cf && cf.botManagement) || {};
+  if (botManagement.verifiedBot === true) return true;
+  // Bot score exists only on plans that provide it; use it when present.
+  if (typeof botManagement.score === "number" && botManagement.score < 30) return true;
+
+  // Datacenter egress: spoofed-Chrome and headless scrapers overwhelmingly
+  // run on hosting networks, real visitors on consumer ISPs.
+  const org = String((cf && cf.asOrganization) || "").toLowerCase();
+  const uaLower = String(userAgent || "").toLowerCase();
+  if (org && !uaLower.includes("silk/") && DATACENTER_ORGS.some((needle) => org.includes(needle))) {
+    return true;
+  }
+
+  // Browser navigation fingerprint. Every current browser (Chrome, Edge,
+  // Firefox, Safari) sends Accept with text/html, an Accept-Language and
+  // Fetch Metadata on a page navigation; plain HTTP clients and scraper
+  // libraries send some or none of these.
+  const accept = headerValue(headers, "accept").toLowerCase();
+  if (!accept.includes("text/html")) return true;
+  if (!headerValue(headers, "accept-language").trim()) return true;
+
+  const fetchDest = headerValue(headers, "sec-fetch-dest").toLowerCase();
+  const fetchMode = headerValue(headers, "sec-fetch-mode").toLowerCase();
+  // Fetch Metadata present but describing something other than a page
+  // navigation (a fetch/XHR/subresource load) is not a visit.
+  if (fetchMode && fetchMode !== "navigate") return true;
+  if (fetchDest && fetchDest !== "document" && fetchMode !== "navigate") return true;
+
+  let signals = 0;
+  if (fetchDest === "document") signals += 2;
+  if (fetchMode === "navigate") signals += 2;
+  if (headerValue(headers, "sec-fetch-site")) signals += 1;
+  if (headerValue(headers, "sec-fetch-user")) signals += 1;
+  if (headerValue(headers, "upgrade-insecure-requests") === "1") signals += 1;
+  if (headerValue(headers, "sec-ch-ua")) signals += 1;
+  if (accept.includes("application/xhtml+xml")) signals += 1;
+  // Modern browsers score 4+; a lone generic Accept header scores 0-1.
+  return signals < 3;
 }
 
 const berlinParts = new Intl.DateTimeFormat("en-CA", {
@@ -139,9 +230,9 @@ async function closeStalePeriods(env, keys) {
   await env.DB.batch(rolloverStatements(env, keys));
 }
 
-export async function recordUnique(env, { ip, userAgent, now = new Date() } = {}) {
+export async function recordUnique(env, { ip, userAgent, headers, cf, now = new Date() } = {}) {
   if (!env?.DB || !env?.VISITOR_HMAC_KEY) return;
-  if (!ip || !userAgent || isBotUserAgent(userAgent)) return;
+  if (!ip || !userAgent || isBotRequest({ userAgent, headers, cf })) return;
   await ensureSchema(env);
   const keys = periodKeys(now);
   const statements = [];
