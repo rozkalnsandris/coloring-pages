@@ -188,6 +188,27 @@ export function build({
     remember('/kita-' + slug, localPath('de', 'kita/' + slug));
     remember('/en/kita-' + slug, localPath('en', 'kita/' + slug));
   }
+  // The pre-2025 site nested topic pages under their category
+  // (/tiere/katzen/, /feste/ostern/). Those URLs still earn search
+  // impressions but answer 404 today, so send each one to the closest
+  // current page instead of dropping the signal (2027-01 SEO fixes, #1).
+  const hierarchicalLegacy: Record<string, string> = {
+    '/feste': '/jahreszeiten',
+    '/feste/ostern': '/ostern',
+    '/feste/halloween': '/halloween',
+    '/feste/weihnachten': '/weihnachten',
+    '/tiere/katzen': '/haustiere',
+    '/tiere/hunde': '/haustiere',
+    '/tiere/bienen': '/tiere',
+    '/en/feste': '/en/seasons',
+    '/en/feste/ostern': '/en/easter',
+    '/en/feste/halloween': '/en/halloween',
+    '/en/feste/weihnachten': '/en/christmas',
+    '/en/tiere/katzen': '/en/pets',
+    '/en/tiere/hunde': '/en/pets',
+    '/en/tiere/bienen': '/en/animals',
+  };
+  for (const [from, to] of Object.entries(hierarchicalLegacy)) remember(from, to);
   write(
     '/_redirects',
     [
