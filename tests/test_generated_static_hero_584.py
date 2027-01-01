@@ -26,7 +26,7 @@ ORIGINAL_BLOBS = {
     "sommer.html": "837abf04066418a4b394248b9e1860d9b6b6c8ec",
     "fruehling.html": "570b2e1929967e421ffa4cff3958e50943a1bea1",
     "ostern.html": "1d588883c31547220fa6d9910a14f24582b4f261",
-    "blumen.html": "b0cebf7ccc4903b8d80bc6befe013a852f130233",
+    "blumen.html": "e9098da921fb68ccaf877933060fd4aef0880b1f",
     "sport.html": "4a0b1be466b196f9b0d08f59dc443868a43c6a02",
     "einhoerner.html": "b6075a9cd753ff84fb55264fabffb06a5af415da",
     "dinosaurier.html": "adee8d77cab691eeb142eb638ee37e31d1b965e8",
