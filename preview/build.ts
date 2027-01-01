@@ -19,7 +19,7 @@ import { legalPage } from './lib/legal.ts';
 import { allTopics, gallery } from './lib/gallery.ts';
 import { detail } from './lib/detail.ts';
 import { calendar, preschool, preschoolPack } from './lib/explore.ts';
-import { INITIAL, STEP } from './assets/shared.mjs';
+import { HOME_GRID, INITIAL, STEP } from './assets/shared.mjs';
 
 const project = dirname(fileURLToPath(import.meta.url));
 const options = {
@@ -106,10 +106,11 @@ export function build({
     );
     write('/data/' + lang + '.json', JSON.stringify(search));
     write('/data/' + lang + '-print.json', JSON.stringify(selection));
-    const lists = [['', v.items], ...Object.values(v.groups).map((g) => [g.id, g.members] as const)] as const;
+    const lists = [['', v.homeItems], ...Object.values(v.groups).map((g) => [g.id, g.members] as const)] as const;
     for (const [key, list] of lists) {
-      if (!list.length) continue;
-      const pages = Math.ceil(Math.max(0, list.length - INITIAL) / STEP) + 1;
+      if (key && !list.length) continue;
+      const firstSize = key ? INITIAL : HOME_GRID;
+      const pages = Math.ceil(Math.max(0, list.length - firstSize) / STEP) + 1;
       for (let number = 1; number <= pages; number++) {
         html(urlFor(lang, { key, number }), gallery(v, key, number));
         notePage({ key, number });

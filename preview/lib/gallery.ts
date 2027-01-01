@@ -1,4 +1,4 @@
-import { INITIAL, STEP, card, detailPath, esc, ico, labels, translate } from '../assets/shared.mjs';
+import { HOME_GRID, INITIAL, STEP, card, detailPath, esc, ico, labels, translate } from '../assets/shared.mjs';
 import { flight, line } from './art.ts';
 import { categoryIcon, topicIcon } from './topic-art.ts';
 import { consentPanel, json, modal, shell, urlFor } from './shell.ts';
@@ -23,8 +23,8 @@ export const icons = {
   sport: 'sport',
 };
 export const heading = (title: string) => `<h2>${ico('spark', 28)}${esc(title)}</h2>`;
-export const cards = (lang: Lang, items: ViewItem[], eager: boolean = false) =>
-  `<div class="cards">${items.map((x, i) => card(lang, x, eager ? i : 99)).join('')}</div>`;
+export const cards = (lang: Lang, items: ViewItem[], eager = false, fallback = false) =>
+  `<div class="cards">${items.map((x, i) => card(lang, x, eager ? i : 99, fallback)).join('')}</div>`;
 export const groupLink = (g: View['groups'][string]) =>
   `<a class="topicLink" href="${g.href}">${esc(g.label)}<span>${g.members.length}</span></a>`;
 const categoryLink = (g: View['groups'][string]) =>
@@ -145,20 +145,39 @@ function filters(v, list) {
   );
 }
 
+// Include just enough translated card data to vary the first grid immediately.
+// Sample across each category, shifting the sample each day in both languages.
+function homePool(v: View) {
+  const reserved = new Set([...v.latest, ...v.popular].map((item) => item.id));
+  for (const id of Object.values(v.weeks)) reserved.add(id);
+  const day = Math.floor(v.instant.getTime() / 86400000);
+  const pool = v.categories.flatMap((group) => {
+    const choices = group.members.filter((x) => x.category === group.id && !reserved.has(x.id));
+    const size = Math.min(12, choices.length);
+    return Array.from({ length: size }, (_, i) =>
+      choices[(Math.floor((i * choices.length) / size) + day) % choices.length],
+    );
+  });
+  if (pool.length < HOME_GRID) return '';
+  const cards = pool.map(({ id, title, thumb, age, level, n }) => ({ id, title, thumb, age, level, n }));
+  return `<script type="application/json" id="home-pool">${json(cards)}</script>`;
+}
+
 function recentlyAdded(v: View) {
   const t = translate(v.lang);
+  const extra = v.latest.length - (INITIAL - HOME_GRID);
   const clock = `<svg class="newClock" width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
     <circle cx="14" cy="18" r="11.5" fill="#ffce55" stroke="#ad5917" stroke-width="1.8"/>
     <circle cx="14" cy="18" r="8.5" fill="#fff7df"/>
     <path d="M14 12v6l4 2" stroke="#523460" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M25 1q.8 5.2 6 6-5.2.8-6 6-.8-5.2-6-6 5.2-.8 6-6" fill="#ff716c"/>
   </svg>`;
-  return `<section id="latest" aria-labelledby="latest-title">
+  return `<section id="latest" class="smallCards" aria-labelledby="latest-title">
     <div class="sectionHead">
       <h2 id="latest-title">${clock}${t('Neu hinzugefügt', 'Recently added')}</h2>
-      <button type="button" class="secondary" aria-controls="latest-cards" aria-expanded="false" hidden
-        aria-label="${t('Details der neuen Bilder', 'Details of recently added pictures')}">
-        Details${ico('down', 18)}
+      <button type="button" class="secondary" aria-controls="latest-cards" aria-expanded="false" hidden>
+        <span class="reveal">Details${extra > 0 ? ` <span>+${extra}</span>` : ''}</span>
+        <span class="fold">${t('Weniger', 'Show less')}</span>${ico('down', 18)}
       </button>
     </div>
     <div id="latest-cards">${cards(v.lang, v.latest, true)}</div>
@@ -189,7 +208,7 @@ function weekly(v: View) {
   return `<div id="features">${start}
     ${
       v.popular.length
-        ? `<section class="related" id="popular">
+        ? `<section class="related smallCards" id="popular">
       <div class="sectionHead">${heading(t('Beliebte Bilder', 'Popular pictures'))}
         <small>${t('Auswahl vom ', 'Picks from ')}${stamp}</small></div>
       ${cards(v.lang, v.popular)}
@@ -251,10 +270,10 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
   const group = v.groups[key],
     list = group ? group.members : v.homeItems;
   const isHome = !key && number === 1;
-  const recentCount = isHome ? v.latest.length : 0;
+  const firstSize = group ? INITIAL : HOME_GRID;
   const seo = group && number === 1 ? seoText(lang, key) : undefined;
-  const offset = number === 1 ? 0 : INITIAL + (number - 2) * STEP;
-  const part = list.slice(offset, offset + (number === 1 ? INITIAL : STEP));
+  const offset = number === 1 ? 0 : firstSize + (number - 2) * STEP;
+  const part = list.slice(offset, offset + (number === 1 ? firstSize : STEP));
   const count = offset + part.length,
     hasNext = count < list.length;
   const sub = number > 1 ? ' · ' + labels(lang).page(number) : '';
@@ -288,6 +307,7 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
         .join('')}</section>`
     : '';
   const options = filters(v, list);
+  const pool = isHome ? homePool(v) : '';
   const additions = isHome ? recentlyAdded(v) + consentPanel(lang, v.path('datenschutz')) : '';
   const top = group
     ? groupHeader(v, group, number)
@@ -314,7 +334,7 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
         }
       </div>
       <div class="tokens" hidden></div><div class="sr" id="match-count" role="status"></div>
-      ${cards(lang, part.slice(recentCount), !recentCount)}
+      ${cards(lang, part, !isHome, !!pool)}${pool}
       <div class="nothing" hidden>${ico('search', 29)}<h3>${t('Kein passendes Bild gefunden', 'No matching pictures')}</h3>
         <p data-hint>${t('Ändere deine Suche oder entferne einen Filter.', 'Try another search or remove a filter.')}</p>
         <button data-action="edit" class="primary">${ico('search', 18)}${t('Suche ändern', 'Edit search')}</button>

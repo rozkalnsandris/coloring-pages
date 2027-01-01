@@ -7,7 +7,12 @@ import {
   move,
   swipePage,
   normalize,
+  HOME_GRID,
+  RECENT,
+  RELATED,
   homeOrder,
+  homePicks,
+  otherPictures,
   queryItems,
   pictureLink,
   reportForm,
@@ -139,6 +144,42 @@ test('a filter keeps only matching new pictures and never reserves empty positio
   assert.deepEqual(latest, [items[2]]);
   assert.deepEqual(ordered, [items[2], items[0]]);
   assert.deepEqual(homeOrder([], recent), { latest: [], ordered: [] });
+});
+
+test('home picks rotate without replacement and survive a language change or Back', () => {
+  assert.deepEqual([RECENT, HOME_GRID, RELATED], [10, 8, 10]);
+  const pool = Array.from({ length: 30 }, (_, i) => ({ id: String(i), title: 'DE ' + i }));
+  const first = homePicks(pool, [], false, () => 0.6).map((item) => item.id);
+  const next = homePicks(pool, first, false, () => 0.3).map((item) => item.id);
+  assert.equal(first.length, 8);
+  assert.equal(new Set([...first, ...next]).size, 16);
+  const en = pool.map(({ id }) => ({ id, title: 'EN ' + id }));
+  const back = homePicks(en, first, true);
+  assert.deepEqual(back.map((item) => item.title), first.map((id) => 'EN ' + id));
+  const order = homeOrder(pool, first).ordered;
+  assert.deepEqual(order.slice(0, 8).map((item) => item.id), first);
+  assert.equal(new Set(order).size, pool.length);
+  assert.deepEqual(pool.map((item) => item.id), Array.from({ length: 30 }, (_, i) => String(i)));
+});
+
+test('a short or changed pool ignores missing and duplicate saved IDs', () => {
+  const pool = ['a', 'b', 'c'].map((id) => ({ id }));
+  const previous = ['gone', 'b', 'b', 'c'];
+  assert.deepEqual(homePicks(pool, previous, false).map((x) => x.id), ['a', 'b', 'c']);
+  assert.deepEqual(homePicks(pool, previous, true).map((x) => x.id), ['b', 'c', 'a']);
+  assert.deepEqual(homePicks([], previous, false), []);
+});
+
+test('same-topic suggestions continue after the open picture and wrap only once', () => {
+  const members = Array.from({ length: 24 }, (_, i) => ({ id: String(i) }));
+  const related = otherPictures(members, '19');
+  assert.equal(related.length, 23);
+  assert.equal(new Set(related).size, 23);
+  assert(!related.includes(members[19]));
+  assert.deepEqual(related.slice(0, 10), [...members.slice(20), ...members.slice(0, 6)]);
+  assert.deepEqual(related.slice(20), members.slice(16, 19));
+  assert.deepEqual(otherPictures(members, 'unknown'), []);
+  assert.deepEqual(otherPictures([{ id: 'only' }], 'only'), []);
 });
 
 test('Berlin week boundary across New Year and summer time', () => {

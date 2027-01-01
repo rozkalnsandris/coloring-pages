@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, realpathSync, lstatSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { routeClosed, routeDetail } from '../lib/route.ts';
-import { INITIAL, STEP, detailPath, mediaPath } from '../assets/shared.mjs';
+import { HOME_GRID, RECENT, RELATED, STEP, detailPath, mediaPath } from '../assets/shared.mjs';
 import { topicIcons } from '../lib/topic-art.ts';
 import { origin, urlFor } from '../lib/shell.ts';
 
@@ -148,8 +148,9 @@ visit('/en/index.html');
 // compact row, the first grid and the next static page without scripts.
 const cardLinks = (html: string) =>
   [...html.matchAll(/class="cardLink" href="([^"]+)"/g)].map(([, path]) => path);
+let candidates: string[] | undefined;
 let published: string[] | undefined = contentArg
-  ? JSON.parse(readFileSync(join(contentArg, 'catalog.json'), 'utf8')).slice(0, 4).map((item) => item.id)
+  ? JSON.parse(readFileSync(join(contentArg, 'catalog.json'), 'utf8')).slice(0, RECENT).map((item) => item.id)
   : undefined;
 for (const lang of ['de', 'en'] as const) {
   const home = read(lang === 'en' ? '/en/index.html' : '/index.html');
@@ -167,16 +168,28 @@ for (const lang of ['de', 'en'] as const) {
   assert(recent.includes(lang === 'de' ? 'Neu hinzugefügt' : 'Recently added'));
   assert(recent.includes('aria-controls="latest-cards"') && recent.includes('id="latest-cards"'));
   const links = cardLinks(recent);
-  assert.equal(links.length, Math.min(4, search.length));
+  assert.equal(links.length, Math.min(RECENT, search.length));
   assert.equal(new Set(links).size, links.length);
   published ??= links.map((path) => new URL(path, origin).searchParams.get('id'));
   assert.deepEqual(links, published.map((id) => detailPath(lang, id)));
   const rest = search.filter((item) => !published.includes(item.id)).map((item) => detailPath(lang, item.id));
-  const sequence = [...links, ...rest];
-  assert.deepEqual(cardLinks(home.slice(start, features)), sequence.slice(0, INITIAL));
-  for (let offset = INITIAL, number = 2; offset < sequence.length; offset += STEP, number++) {
+  assert.deepEqual(cardLinks(home.slice(grid, features)), rest.slice(0, HOME_GRID));
+  const pool = JSON.parse(home.match(/id="home-pool">([^<]+)<\/script>/)?.[1] || '[]');
+  const poolIds = pool.map((item) => item.id);
+  const fallbackImages = home.slice(grid, features).match(/<noscript><img /g) ?? [];
+  assert.equal(fallbackImages.length, pool.length ? HOME_GRID : 0);
+  candidates ??= poolIds;
+  assert.deepEqual(poolIds, candidates, 'language-neutral home sample');
+  assert.equal(poolIds.length, new Set(poolIds).size);
+  if (search.length >= 100) assert(pool.length >= HOME_GRID * 2);
+  for (const item of pool) {
+    assert(!published.includes(item.id));
+    assert.equal(item.thumb, selection[item.id].thumb);
+    assert.equal(item.title, selection[item.id].title);
+  }
+  for (let offset = HOME_GRID, number = 2; offset < rest.length; offset += STEP, number++) {
     const file = route(urlFor(lang, { key: '', number }));
-    assert.deepEqual(cardLinks(read(file)), sequence.slice(offset, offset + STEP), file);
+    assert.deepEqual(cardLinks(read(file)), rest.slice(offset, offset + STEP), file);
   }
   assert.equal(search.length, ids.size);
   assert.equal(Object.keys(selection).length, ids.size);
@@ -185,6 +198,17 @@ for (const lang of ['de', 'en'] as const) {
     const file = route(detailPath(lang, item.id));
     assert(reachable.has(file), 'Unreachable ' + file);
     const detail = read(file);
+    const topic = detail.match(/id="related"[^>]+data-topic="([^"]+)"/)?.[1];
+    const recommendations = cardLinks(detail);
+    if (topic) {
+      assert(item.groups.includes(topic), file);
+      const members = search.filter((entry) => entry.groups.includes(topic));
+      const here = members.indexOf(item);
+      const others = [...members.slice(here + 1), ...members.slice(0, here)];
+      const expected = others.slice(0, RELATED).map((entry) => detailPath(lang, entry.id));
+      assert.deepEqual(recommendations, expected, file);
+      assert.equal(detail.includes('data-related-more'), others.length > RELATED, file);
+    } else assert.equal(recommendations.length, 0, file);
     const pages = JSON.parse(
       detail.match(/<script type="application\/json" id="sheets">([^<]+)<\/script>/)[1],
     );

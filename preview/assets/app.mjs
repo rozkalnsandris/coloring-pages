@@ -1,5 +1,7 @@
 import {
+  RELATED,
   canSendReport,
+  card,
   changeSelection,
   detailPage,
   detailPath,
@@ -8,6 +10,7 @@ import {
   labels,
   LIMIT,
   mediaPath,
+  otherPictures,
   pictureLink,
   reportForm,
   reportMessages,
@@ -524,6 +527,47 @@ for (const dialog of $$('dialog')) {
     )
       dialog.close();
   });
+}
+
+// Keep a normal topic link as the no-script fallback. Load the existing
+// search index only on demand and append one same-topic batch per click.
+const relatedMore = $('[data-related-more]');
+if (relatedMore) {
+  const section = $('#related');
+  const list = $('#related-cards .cards');
+  async function appendRelated(count, restore = false) {
+    if (section.hasAttribute('aria-busy')) return;
+    section.setAttribute('aria-busy', 'true');
+    try {
+      const members = (await index()).filter((item) => item.groups.includes(section.dataset.topic));
+      const seen = new Set(Array.from(list.querySelectorAll('[data-save]'), (el) => el.dataset.save));
+      const rest = otherPictures(members, activityId).filter((item) => !seen.has(item.id));
+      const batch = rest.slice(0, count);
+      const start = list.children.length;
+      list.insertAdjacentHTML('beforeend', batch.map((item) => card(lang, item)).join(''));
+      refresh();
+      section.querySelector('.load small').textContent =
+        list.children.length + t(' von ', ' of ') + (start + rest.length);
+      relatedMore.hidden = batch.length === rest.length;
+      history.replaceState({ ...history.state, relatedCount: list.children.length }, '');
+      if (!restore) {
+        const firstLink = list.children[start]?.querySelector('a');
+        firstLink?.focus({ preventScroll: true });
+        firstLink?.scrollIntoView({ block: 'nearest' });
+      }
+    } catch {
+      alertError();
+    } finally {
+      section.removeAttribute('aria-busy');
+    }
+  }
+  relatedMore.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    appendRelated(RELATED);
+  });
+  const extra = history.state?.relatedCount - list.children.length;
+  if (extra > 0) appendRelated(extra, true);
 }
 
 function updateLanguage() {
