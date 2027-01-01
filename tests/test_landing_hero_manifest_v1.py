@@ -297,7 +297,7 @@ class LandingHeroManifestV1Tests(unittest.TestCase):
         self.assertTrue((ROOT / "advent.html").exists())
         self.assertTrue((ROOT / "obst.html").exists())
         self.assertTrue((ROOT / "gemuese.html").exists())
-        self.assertFalse((ROOT / "fasching.html").exists())
+        self.assertTrue((ROOT / "fasching.html").exists())
         self.assertTrue((ROOT / "fruehling.html").exists())
         self.assertTrue((ROOT / "ostern.html").exists())
         self.assertFalse((ROOT / "muttertag.html").exists())

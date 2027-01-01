@@ -66,7 +66,7 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
             "assets/kuchen-suesses-topic-hero.webp",
             "assets/lesen-topic-hero.webp",
             "assets/schulanfang-topic-hero.webp",
-            "fahrzeuge.html", "herbst.html", "halloween.html", "sommer.html", "fruehling.html", "ostern.html", "weihnachten.html", "winter.html", "advent.html", "blumen.html", "sport.html", "einhoerner.html", "dinosaurier.html", "bauernhof.html", "obst.html", "gemuese.html", "meerestiere.html", "weltraum.html", "zahlen-lernen.html", "wildtiere.html", "buchstaben.html", "sankt-martin.html", "menschen.html", "haustiere.html", "blockwelt.html", "berufe.html", "ausschneiden.html", "tanzen.html", "autos.html", "drachen.html", "baufahrzeuge.html", "deutschland.html", "babys.html", "maerchen.html", "wetter.html", "einsatzfahrzeuge.html", "verkehrsmittel.html", "nikolaus.html", "kuchen-suesses.html", "lesen.html", "schulanfang.html",
+            "fahrzeuge.html", "herbst.html", "halloween.html", "sommer.html", "fruehling.html", "ostern.html", "weihnachten.html", "winter.html", "advent.html", "blumen.html", "sport.html", "einhoerner.html", "dinosaurier.html", "bauernhof.html", "obst.html", "gemuese.html", "meerestiere.html", "weltraum.html", "zahlen-lernen.html", "wildtiere.html", "buchstaben.html", "sankt-martin.html", "menschen.html", "haustiere.html", "blockwelt.html", "berufe.html", "ausschneiden.html", "tanzen.html", "autos.html", "drachen.html", "baufahrzeuge.html", "deutschland.html", "babys.html", "maerchen.html", "wetter.html", "einsatzfahrzeuge.html", "verkehrsmittel.html", "nikolaus.html", "kuchen-suesses.html", "lesen.html", "schulanfang.html", "fasching.html",
         ):
             target = root / path
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -113,7 +113,7 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
             self.assertIn("Object.prototype.hasOwnProperty.call", js)
             self.assertNotIn("fetch(", js)
             self.assertEqual(
-                set(build_pages(root)), {"fahrzeuge.html", "herbst.html", "halloween.html", "weihnachten.html", "winter.html", "advent.html", "sommer.html", "fruehling.html", "ostern.html", "blumen.html", "sport.html", "einhoerner.html", "dinosaurier.html", "bauernhof.html", "obst.html", "gemuese.html", "meerestiere.html", "weltraum.html", "zahlen-lernen.html", "wildtiere.html", "buchstaben.html", "sankt-martin.html", "menschen.html", "haustiere.html", "blockwelt.html", "berufe.html", "ausschneiden.html", "tanzen.html", "autos.html", "drachen.html", "menschen.html", "baufahrzeuge.html", "deutschland.html", "babys.html", "maerchen.html", "wetter.html", "einsatzfahrzeuge.html", "verkehrsmittel.html", "nikolaus.html", "kuchen-suesses.html", "lesen.html", "schulanfang.html"}
+                set(build_pages(root)), {"fahrzeuge.html", "herbst.html", "halloween.html", "weihnachten.html", "winter.html", "advent.html", "sommer.html", "fruehling.html", "ostern.html", "blumen.html", "sport.html", "einhoerner.html", "dinosaurier.html", "bauernhof.html", "obst.html", "gemuese.html", "meerestiere.html", "weltraum.html", "zahlen-lernen.html", "wildtiere.html", "buchstaben.html", "sankt-martin.html", "menschen.html", "haustiere.html", "blockwelt.html", "berufe.html", "ausschneiden.html", "tanzen.html", "autos.html", "drachen.html", "menschen.html", "baufahrzeuge.html", "deutschland.html", "babys.html", "maerchen.html", "wetter.html", "einsatzfahrzeuge.html", "verkehrsmittel.html", "nikolaus.html", "kuchen-suesses.html", "lesen.html", "schulanfang.html", "fasching.html"}
             )
             for name, output in build_pages(root).items():
                 self.assertEqual(
@@ -232,7 +232,7 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
         self.assertTrue((ROOT / "advent.html").exists())
         self.assertTrue((ROOT / "obst.html").exists())
         self.assertTrue((ROOT / "gemuese.html").exists())
-        self.assertFalse((ROOT / "fasching.html").exists())
+        self.assertTrue((ROOT / "fasching.html").exists())
         self.assertTrue((ROOT / "fruehling.html").exists())
         self.assertTrue((ROOT / "ostern.html").exists())
         self.assertFalse((ROOT / "muttertag.html").exists())

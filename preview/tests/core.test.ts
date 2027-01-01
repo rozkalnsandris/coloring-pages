@@ -548,7 +548,13 @@ test("group pages reuse the live SEO copy in both languages", () => {
   assert.equal(seoText("en", "natur")?.h1, "Food and nature coloring pages");
   // Registry topics without a live landing page keep the generic heading.
   assert.equal(seoText("de", "silvester"), undefined);
-  assert.equal(seoText("en", "fasching"), undefined);
+  // Fasching gained its landing copy with the 2027-01 SEO fixes.
+  assert.equal(seoText("de", "fasching")?.h1, "Kostenlose Fasching-Ausmalbilder zum Ausdrucken");
+  assert.equal(seoText("en", "fasching")?.h1, "Free printable carnival coloring pages");
+  assert.equal(
+    seoText("en", "fasching")?.guide?.heading,
+    "Dressing up and celebrating: carnival designs for little jesters",
+  );
 });
 
 test('report reasons and wording mirror the legacy detail page in both languages', () => {

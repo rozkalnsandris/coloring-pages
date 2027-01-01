@@ -734,6 +734,24 @@
           "label": "Schulanfang"
         }
       ]
+    },
+    "fasching": {
+      "namespace": "topics",
+      "heading": "Kostenlose Fasching-Ausmalbilder zum Ausdrucken",
+      "intro": "Fasching-Ausmalbilder für Kinder: Entdecke einen jonglierenden Clown, ein Mädchen als Prinzessin, einen Jungen als Cowboy, ein Kind im Piratenkostüm, ein Kind im Bienenkostüm und ein Kind mit Faschingsmaske. Wähle ein Motiv aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/jahreszeiten",
+          "label": "Jahreszeiten & Feste"
+        },
+        {
+          "label": "Fasching"
+        }
+      ]
     }
   }
 }
