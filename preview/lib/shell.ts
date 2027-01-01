@@ -267,15 +267,18 @@ const escXml = (value: string): string =>
 export interface SitemapRef {
   key?: string;
   number?: number;
-  item?: { id: string };
+  item?: { id: string; pages?: Array<{ preview: string }> };
 }
 
 // One <url> per language, both carrying the full hreflang cluster with
-// x-default on the German URL - the same shape as the live sitemap.
+// x-default on the German URL - the same shape as the live sitemap. Detail
+// entries also carry the sheet previews as an image sitemap extension
+// (Google Search Central, "Image sitemaps"): only image:loc is still read,
+// the caption/title tags were deprecated in 2022 and are not emitted.
 export function sitemapXml(pages: SitemapRef[]): string {
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
   ];
   for (const page of pages) {
     const de = origin + urlFor('de', page as PageRef);
@@ -289,7 +292,12 @@ export function sitemapXml(pages: SitemapRef[]): string {
     )
       .map(([lang, href]) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${escXml(href)}"/>`)
       .join('');
-    for (const loc of [de, en]) lines.push(`  <url><loc>${escXml(loc)}</loc>${alternates}</url>`);
+    const images = (page.item?.pages ?? [])
+      .map(
+        (sheet) => `<image:image><image:loc>${escXml(origin + sheet.preview)}</image:loc></image:image>`,
+      )
+      .join('');
+    for (const loc of [de, en]) lines.push(`  <url><loc>${escXml(loc)}</loc>${alternates}${images}</url>`);
   }
   lines.push('</urlset>');
   return lines.join('\n') + '\n';
