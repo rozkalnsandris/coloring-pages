@@ -329,7 +329,7 @@ test('every catalogue topic has a distinct, self-contained illustration in both 
   const registry = JSON.parse(readFileSync(new URL('../../metadata/topics.json', import.meta.url), 'utf8'));
   // The checked-in sample is a subset. verify-build also checks the live registry.
   const ids = Object.keys(topicIcons);
-  assert.equal(ids.length, 48);
+  assert.equal(ids.length, 49);
   for (const { id } of registry.topics) assert.ok(ids.includes(id), id);
   const pictures = ids.map(topicIcon);
   const categories = ['animals', 'letters', 'crown', 'season', 'leaf', 'car', 'learn'].map((key) => categoryIcon(key));

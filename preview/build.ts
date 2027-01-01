@@ -287,7 +287,7 @@ export default {
         userAgent !== '' &&
         ip !== '';
       if (countable && ctx && typeof ctx.waitUntil === 'function')
-        ctx.waitUntil(recordUnique(env, { ip, userAgent, now: new Date() }).catch(() => {}));
+        ctx.waitUntil(recordUnique(env, { ip, userAgent, headers: request.headers, cf: request.cf, now: new Date() }).catch(() => {}));
     } catch {
       // Census counting must never affect the served response.
     }

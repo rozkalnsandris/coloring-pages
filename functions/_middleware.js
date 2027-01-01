@@ -36,7 +36,13 @@ export async function onRequest(context) {
 
     if (countable) {
       context.waitUntil(
-        recordUnique(env, { ip, userAgent, now: new Date() }).catch(() => {}),
+        recordUnique(env, {
+          ip,
+          userAgent,
+          headers: request.headers,
+          cf: request.cf,
+          now: new Date(),
+        }).catch(() => {}),
       );
     }
   } catch {

@@ -1,5 +1,6 @@
 import {
-  HOME_GRID, INITIAL, STEP, card, esc, homeOrder, homePicks, ico, labels, queryItems, root, translate,
+  HOME_GRID, INITIAL, STEP, card, detailPath, esc, homeOrder, homePicks, ico,
+  labels, mediaPath, queryItems, root, translate,
 } from './shared.mjs';
 
 // A fresh visit gets eight different cards. A back navigation restores the
@@ -8,6 +9,7 @@ function firstGrid(lang, restore, reload) {
   const block = document.getElementById('home-pool');
   if (!block) return [];
   const key = 'ausmalwiese.home.picks.v1';
+  /** @type {Array<{ id: string, title: string, thumb: string, age: string, level: string, n: number }>} */
   const pool = JSON.parse(block.textContent);
   let previous = [];
   try {
@@ -150,7 +152,35 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
 
   function showPicks() {
     if (!picks.length) return;
-    grid.innerHTML = picks.map((item) => card(lang, item)).join('');
+    // Reuse the pre-rendered links. Text from the embedded pool must never
+    // be parsed as HTML, and a thumbnail must belong to its own activity.
+    for (const [i, item] of picks.entries()) {
+      const tile = grid.children[i];
+      const picture = tile.querySelector('.picture');
+      const img = new Image(420, 594);
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.alt = t('Malvorlage', 'Coloring sheet') + ' – ' + item.title;
+      img.setAttribute('aria-hidden', 'true');
+      img.src = mediaPath(item.thumb, 'thumb', item.id);
+      picture.replaceChildren(img);
+      if (item.n > 1) {
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.innerHTML = ico('page', 15);
+        badge.append(text.count(item.n));
+        picture.prepend(badge);
+      }
+      tile.querySelector('.cardLink').setAttribute('href', detailPath(lang, item.id));
+      tile.querySelector('h3').textContent = item.title;
+      const info = tile.querySelector('.cardinfo');
+      info.firstElementChild.textContent = text.age(item.age);
+      info.lastElementChild.textContent = text.level(item.level);
+      const save = tile.querySelector('[data-save]');
+      save.setAttribute('data-save', item.id);
+      save.setAttribute('data-title', item.title);
+      save.setAttribute('data-count', String(item.n));
+    }
     refresh();
   }
 
