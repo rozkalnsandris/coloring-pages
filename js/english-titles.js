@@ -259,6 +259,7 @@ globalThis.AusmalEnglishTitles = Object.freeze({
   "3613103": "Northern lights over an igloo",
   "3622601": "Baby in the bath",
   "3628053": "Cow in a patchwork Halloween costume",
+  "3636529": "Strawberry",
   "3659281": "Rescue Helicopter",
   "3678075": "Simple police car",
   "3703483": "Dentist with Tooth Model",
