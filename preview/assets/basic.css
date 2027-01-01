@@ -16,3 +16,7 @@ noscript p {
   background: var(--lilac);
   border-radius: 1rem;
 }
+/* Without scripting all recent links must remain directly reachable. */
+#latest .card:nth-child(n + 5) {
+  display: block !important;
+}

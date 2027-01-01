@@ -1670,10 +1670,18 @@ dialog.loupe {
 .notice button:focus-visible {
   outline-color: var(--notice-focus);
 }
+/* Keep the live status inside the dialog. Its 1px box after the content
+   would otherwise create a scrollbar even on an empty collection. */
+#basket > .sr {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+#basket[open] {
+  overflow-y: auto;
+}
 #basket[open]:has(.sheetList) {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
   & .modalHead {
     flex-shrink: 0;
   }
@@ -1686,7 +1694,7 @@ dialog.loupe {
     overflow-y: auto;
     overscroll-behavior: contain;
     min-height: 60px;
-    scrollbar-gutter: stable;
+    scrollbar-width: thin;
   }
   & .sheetRow:last-child {
     border-bottom: 0;
@@ -3022,8 +3030,7 @@ dialog .notice {
 #gallery[aria-busy='true'] .cards {
   cursor: progress;
 }
-/* All four new pictures fit in one row on a phone. Keep their full
-   link names available and reuse regular cards when details are open. */
+/* Four shortcuts when folded, with full link names available to assistive technology. */
 #latest {
   container: latest / inline-size;
 }
@@ -3035,14 +3042,29 @@ dialog .notice {
 #latest .sectionHead {
   min-height: 44px;
 }
+#latest .sectionHead button {
+  min-height: 44px;
+  padding: 5px 12px;
+  gap: 4px;
+  font-size: 15px;
+  flex: none;
+  border-radius: 14px;
+}
+#latest .reveal span {
+  color: var(--violet);
+  font-weight: 850;
+}
 #latest [aria-expanded="true"] svg {
   transform: rotate(180deg);
 }
+#latest [aria-expanded="false"] .fold,
+#latest [aria-expanded="true"] .reveal,
+#latest:has([aria-expanded="false"]) .card:nth-child(n + 5) {
+  display: none;
+}
 @container latest (width <= 600px) {
   #latest .sectionHead button {
-    min-height: 44px;
-    padding: 5px 10px;
-    gap: 4px;
+    padding-inline: 8px;
     font-size: 14px;
   }
   #latest:has([aria-expanded="false"]) {
@@ -3075,60 +3097,147 @@ dialog .notice {
     }
   }
 }
-@container latest (width > 600px) {
+@container latest (width <= 330px) {
+  #latest .sectionHead {
+    gap: 4px;
+  }
+  #latest .sectionHead h2 {
+    font-size: clamp(18px, 6.7cqi, 22px);
+    gap: 5px;
+  }
   #latest .sectionHead button {
-    display: none;
-  }
-  #latest .cards {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: clamp(10px, 1.4vw, 20px);
-  }
-  #latest .card {
-    border-radius: 17px;
-  }
-  #latest .cardLink {
-    display: grid;
-    grid-template-columns: 39% minmax(0, 1fr);
-    align-items: center;
-    min-height: 122px;
-  }
-  #latest .picture {
-    border-radius: inherit;
-    height: 100%;
-    aspect-ratio: auto;
-  }
-  #latest .picture img {
-    width: 96%;
-    height: 96%;
-    inset: 2%;
-  }
-  #latest .cardText {
-    padding: 44px 11px 15px 3px;
-    gap: 5px;
-  }
-  #latest .cardText h3 {
-    font-size: clamp(15px, 1.3vw, 17px);
-  }
-  #latest .cardinfo {
+    padding-inline: 6px;
+    gap: 1px;
     font-size: 13px;
-    gap: 5px;
   }
-  #latest .save {
-    top: 0;
-    right: 0;
+}
+@container latest (width > 600px) {
+  #latest:has([aria-expanded="false"]) {
+    & .cards {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(10px, 1.4vw, 20px);
+    }
+    & .card {
+      border-radius: 17px;
+    }
+    & .cardLink {
+      display: grid;
+      grid-template-columns: 39% minmax(0, 1fr);
+      align-items: center;
+      min-height: 122px;
+    }
+    & .picture {
+      border-radius: inherit;
+      height: 100%;
+      aspect-ratio: auto;
+    }
+    & .picture img {
+      width: 96%;
+      height: 96%;
+      inset: 2%;
+    }
+    & .cardText {
+      padding: 44px 11px 15px 3px;
+      gap: 5px;
+    }
+    & .cardText h3 {
+      font-size: clamp(15px, 1.3vw, 17px);
+    }
+    & .cardinfo {
+      font-size: 13px;
+      gap: 5px;
+    }
+    & .save {
+      top: 0;
+      right: 0;
+    }
   }
 }
 @container latest (600px < width <= 980px) {
-  #latest .cards {
+  #latest:has([aria-expanded="false"]) {
+    & .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    & .cardLink {
+      grid-template-columns: 33% minmax(0, 1fr);
+      min-height: 106px;
+    }
+    & .cardText {
+      padding: 15px 44px 15px 3px;
+    }
+  }
+}
+/* Expanded newest and same-topic suggestions share a compact grid.
+   Use the actual section width so the five-column layout also fits at zoom. */
+.smallCards {
+  container: picks / inline-size;
+}
+.smallCards {
+  & .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(10px, 1.4cqi, 16px);
   }
-  #latest .cardLink {
-    grid-template-columns: 33% minmax(0, 1fr);
-    min-height: 106px;
+  & .picture {
+    aspect-ratio: 1.32;
   }
-  #latest .cardText {
-    padding: 15px 44px 15px 3px;
+  & .picture img {
+    width: 96%;
+    height: 94%;
+    inset: 5% 2% auto;
   }
+  & .card {
+    border-radius: 16px;
+  }
+  & .cardText {
+    padding: 8px 11px 12px;
+    gap: 5px;
+  }
+  & .cardText h3 {
+    font-size: clamp(14px, 1.6cqi, 16px);
+    line-height: 1.24;
+  }
+  & .cardinfo {
+    font-size: clamp(12px, 1.35cqi, 13px);
+    gap: 5px;
+  }
+  & .save {
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
+  }
+}
+@container (width >= 520px) {
+  .smallCards .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container (width >= 900px) {
+  .smallCards .cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+#popular .picture {
+  aspect-ratio: 1.55;
+}
+#popular .cardText {
+  justify-content: flex-start;
+  padding: 6px 10px 11px;
+}
+#popular .cardText h3 {
+  font-size: clamp(14px, 1.45cqi, 15px);
+}
+#popular .cardinfo {
+  display: none;
+}
+@container picks (width >= 980px) {
+  #popular .cards {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+#related .load {
+  margin-top: 20px;
 }
 /* Keep the optional choice in the home reading order, clear of the art. */
 .home > .analytics-consent {
@@ -3506,9 +3615,6 @@ dialog .notice {
   .categoryNav .topicLink {
     gap: 5px;
     padding-inline: 6px 8px;
-  }
-  #popular .cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .steps {
     grid-template-columns: repeat(5, minmax(0, 1fr));

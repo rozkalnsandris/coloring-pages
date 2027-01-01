@@ -1,4 +1,34 @@
-import { INITIAL, STEP, card, esc, homeOrder, ico, labels, queryItems, root, translate } from './shared.mjs';
+import {
+  HOME_GRID, INITIAL, STEP, card, esc, homeOrder, homePicks, ico, labels, queryItems, root, translate,
+} from './shared.mjs';
+
+// A fresh visit gets eight different cards. A back navigation restores the
+// exact history entry, even after another visit in the same tab.
+function firstGrid(lang, restore, reload) {
+  const block = document.getElementById('home-pool');
+  if (!block) return [];
+  const key = 'ausmalwiese.home.picks.v1';
+  const pool = JSON.parse(block.textContent);
+  let previous = [];
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(key) || '[]');
+    if (Array.isArray(saved)) previous = saved.slice(0, HOME_GRID);
+  } catch {
+    // Random picks still work when storage is disabled.
+  }
+  const from = document.referrer && new URL(document.referrer);
+  const switched =
+    !reload && !!from && from.origin === location.origin && from.pathname === root(lang === 'en' ? 'de' : 'en');
+  const current = restore && Array.isArray(history.state?.picks) ? history.state.picks : previous;
+  const picks = homePicks(pool, current, restore || switched);
+  const ids = picks.map((item) => item.id);
+  try {
+    sessionStorage.setItem(key, JSON.stringify(ids));
+  } catch {
+    // History remains enough for the Back button.
+  }
+  return picks;
+}
 
 /** @param {{ lang: 'de'|'en', index: Function, refresh: Function, alertError: Function, updateLanguage: Function }} deps */
 export function browse({ lang, index, refresh, alertError, updateLanguage }) {
@@ -30,16 +60,26 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
     (el) => el.getAttribute('data-save'),
   );
   const details = latest?.querySelector('button[aria-controls="latest-cards"]');
-  if (details) {
-    if (history.state?.latestOpen) details.setAttribute('aria-expanded', 'true');
-    details.removeAttribute('hidden');
-    details.addEventListener('click', () => {
-      details.setAttribute('aria-expanded', String(details.getAttribute('aria-expanded') !== 'true'));
-    });
-  }
   const first = Number(panel.dataset.page) === 1;
   let revision = 0;
   let state = readState();
+  const filtered = () => !!(state.q || state.age || state.level);
+  const reload = /** @type {PerformanceNavigationTiming} */ (performance.getEntriesByType('navigation')[0])?.type === 'reload';
+  const fresh = reload && !filtered() && state.show === INITIAL;
+  const picks = latest ? firstGrid(lang, !fresh && !!history.state?.picks, reload) : [];
+  const pickIds = picks.map((item) => item.id);
+  if (details) {
+    const saved = fresh ? {} : history.state;
+    const expanded = !!saved?.latestOpen;
+    history.replaceState({ ...saved, picks: pickIds }, '');
+    details.setAttribute('aria-expanded', String(expanded));
+    details.removeAttribute('hidden');
+    details.addEventListener('click', () => {
+      const latestOpen = details.getAttribute('aria-expanded') !== 'true';
+      details.setAttribute('aria-expanded', String(latestOpen));
+      history.replaceState({ ...history.state, latestOpen }, '');
+    });
+  }
 
   function readState() {
     const params = new URLSearchParams(location.search);
@@ -62,7 +102,10 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
     for (const key of ['q', 'age', 'level', 'show']) {
       if (state[key] && (key !== 'show' || state.show > INITIAL)) url.searchParams.set(key, state[key]);
     }
-    history.replaceState(null, '', url);
+    history.replaceState(latest ? {
+      picks: pickIds,
+      latestOpen: details?.getAttribute('aria-expanded') === 'true',
+    } : null, '', url);
     updateLanguage();
   }
 
@@ -105,6 +148,12 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
     return filtered;
   }
 
+  function showPicks() {
+    if (!picks.length) return;
+    grid.innerHTML = picks.map((item) => card(lang, item)).join('');
+    refresh();
+  }
+
   async function render(mode) {
     const iteration = ++revision;
     const restore = mode === 'restore';
@@ -113,14 +162,16 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
     try {
       const items = await index();
       if (iteration !== revision) return;
-      const { latest: recent, ordered: matches } = homeOrder(queryItems(items, state), recentIds);
+      const { latest: recent, ordered } = homeOrder(queryItems(items, state), recentIds);
       if (!restore) store();
       const active = showTokens();
-      // The unfiltered home page counts the recent strip in its page size.
-      // Searches and filters show a single grid with every matching activity.
-      const offset = active ? 0 : recent.length;
+      // Keep ?show=36 links working: four previews plus a grid of 32.
+      // The gallery counter only counts its own cards, independent of Details.
+      const home = !!latest && !active;
+      const matches = home ? homeOrder(ordered.slice(recent.length), pickIds).ordered : ordered;
+      const limit = home ? state.show - (INITIAL - HOME_GRID) : state.show;
       const next = matches
-        .slice(offset + oldCount, state.show)
+        .slice(oldCount, limit)
         .map((x, i) => card(lang, x, i + oldCount))
         .join('');
       if (oldCount) grid.insertAdjacentHTML('beforeend', next);
@@ -144,9 +195,9 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
       const searchAll = nothing.querySelector('a');
       searchAll.hidden = !group;
       searchAll.href = all.href;
-      more.hidden = matches.length <= state.show;
+      more.hidden = matches.length <= limit;
       total.hidden = !matches.length;
-      total.textContent = Math.min(matches.length, state.show) + t(' von ', ' of ') + matches.length;
+      total.textContent = Math.min(matches.length, limit) + t(' von ', ' of ') + matches.length;
       const extended = new URL(location.href);
       extended.searchParams.set('show', String(state.show + STEP));
       more.href = extended.href;
@@ -164,6 +215,7 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
         top.scrollIntoView({ block: 'start' });
       }
     } catch (error) {
+      if (restore) showPicks();
       if (
         mode === 'more' &&
         more.getAttribute('href') &&
@@ -285,6 +337,7 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
     const link = event.target instanceof Element && event.target.closest('.cardLink');
     if (!link) return;
     history.replaceState({
+      ...(latest ? { picks: pickIds } : {}),
       scrollY: window.scrollY,
       card: link.getAttribute('href'),
       latestOpen: details?.getAttribute('aria-expanded') === 'true',
@@ -305,6 +358,9 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
   latest?.addEventListener('click', rememberCard);
   input.value = state.q;
   updateErase();
-  if (first && (state.q || state.age || state.level || state.show > INITIAL)) render('restore');
-  else restoreCard();
+  if (first && (filtered() || state.show > INITIAL)) render('restore');
+  else {
+    showPicks();
+    restoreCard();
+  }
 }

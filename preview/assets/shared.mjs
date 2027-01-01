@@ -59,6 +59,9 @@ export const esc = (s) =>
 
 export const LIMIT = 5;
 export const INITIAL = 12;
+export const RECENT = 10;
+export const HOME_GRID = 8;
+export const RELATED = 10;
 export const STEP = 24;
 
 // Keep the newest activities in catalogue order, then carry on with
@@ -82,6 +85,37 @@ export function homeOrder(items, recentIds) {
     }
   }
   return { latest, ordered: [...latest, ...remaining.values()] };
+}
+
+// Only use IDs present in this build's local pool. A tab can lose storage,
+// change languages or restore a history entry from an older catalogue.
+/**
+ * @template {{ id: string }} T
+ * @param {T[]} pool
+ * @param {string[]} previous
+ * @param {boolean} restore
+ * @param {() => number} [random]
+ */
+export function homePicks(pool, previous, restore, random = Math.random) {
+  const { latest: known, ordered } = homeOrder(pool, previous);
+  const rest = ordered.slice(known.length);
+  const keep = restore ? known.slice(0, HOME_GRID) : [];
+  for (let i = 0; i < HOME_GRID - keep.length && i < rest.length; i++) {
+    const j = i + Math.floor(random() * (rest.length - i));
+    [rest[i], rest[j]] = [rest[j], rest[i]];
+  }
+  return [...keep, ...rest, ...(restore ? [] : known)].slice(0, HOME_GRID);
+}
+
+// Start after the open picture and wrap once, staying in the linked topic.
+/**
+ * @template {{ id: string }} T
+ * @param {T[]} members
+ * @param {string} id
+ */
+export function otherPictures(members, id) {
+  const at = members.findIndex((entry) => entry.id === id);
+  return at < 0 ? [] : [...members.slice(at + 1), ...members.slice(0, at)];
 }
 
 export const root = (lang) => (lang === 'en' ? '/en/' : '/');
@@ -132,16 +166,19 @@ export function saveButton(lang, item, kind = '') {
     ${ico('bookmark', 21)}${kind === 'saveLong' ? `<span>${label}</span>` : ''}</button>`;
 }
 
-/** @param {'de'|'en'} lang @param {object} item @param {number} [index] @returns {string} gallery card HTML */
-export function card(lang, item, index = 99) {
+/** @param {'de'|'en'} lang @param {object} item @param {number} [index] @param {boolean} [fallback] */
+export function card(lang, item, index = 99, fallback = false) {
   const { age, level, count } = labels(lang);
   const title = esc(item.title);
   const alt = translate(lang)('Malvorlage', 'Coloring sheet') + ' – ' + title;
+  // Fallback links and titles stay in HTML. With scripting, skip fetching
+  // eight thumbnails that the rotating first grid would immediately replace.
+  const image = `<img loading="${index < 4 ? 'eager' : 'lazy'}" decoding="async" src="${item.thumb}" alt="${alt}" aria-hidden="true" width="420" height="594">`;
   return `<article class="card">
     <a class="cardLink" href="${detailPath(lang, item.id)}">
       <div class="picture">
         ${item.n > 1 ? `<span class="badge">${ico('page', 15)}${count(item.n)}</span>` : ''}
-        <img loading="${index < 4 ? 'eager' : 'lazy'}" decoding="async" src="${item.thumb}" alt="${alt}" aria-hidden="true" width="420" height="594">
+        ${fallback ? `<noscript>${image}</noscript>` : image}
       </div>
       <div class="cardText"><h3>${title}</h3>
         <span class="cardinfo"><span>${age(item.age)}</span><i></i><span>${level(item.level)}</span></span>

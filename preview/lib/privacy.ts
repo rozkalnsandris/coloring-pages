@@ -43,7 +43,11 @@ export function privacy(lang: Lang, contact: string): string {
       'You can also consent to optional visitor statistics. Only with your consent do we use our self-hosted GoatCounter (gc.rozkalns.net) to record which pages are visited, where a visit comes from (the referrer), which country it is from and which session it belongs to. GoatCounter uses no cookies, and we do not share this data with third parties. The legal basis is your consent (Article 6(1)(a) GDPR); without it, these statistics are not collected and the site works in full.',
     )}</p>
 
-    <h2>${t('4. Sammlung und Druck', '4. Collection and printing')}</h2>
+    <h2>${t('4. Bildauswahl, Sammlung und Druck', '4. Picture selection, collection and printing')}</h2>
+    <p>${t(
+      'Damit du beim nächsten Besuch andere Bilder siehst, merkt sich dieser Tab im <code>sessionStorage</code> die Kennungen der letzten acht zufällig vorgeschlagenen Bilder. Beim Sprachwechsel bleibt die Auswahl gleich. Mit dem Ende der Tab-Sitzung wird diese Liste gelöscht.',
+      'To show different pictures on your next visit, this tab keeps the IDs of the last eight randomly suggested pictures in <code>sessionStorage</code>. Switching languages keeps the same pictures. The list expires when the tab session ends.',
+    )}</p>
     <p>${t(
       'Wenn du Vorlagen sammelst, merkt sich dieser Tab die Kennungen und Seitenzahlen von bis zu fünf Blättern im <code>sessionStorage</code>. So bleibt deine Auswahl auch nach einem Sprachwechsel erhalten. Du kannst sie in der Sammlung löschen. Sie endet mit der Sitzung des Tabs. Zum Drucken lädt dein Browser die gewählten Bilder und öffnet den Druckdialog.',
       'When you save sheets, this tab stores the activity IDs and page numbers for up to five sheets in <code>sessionStorage</code>. This keeps your selection when you switch languages. You can clear it in the collection. It expires when the tab session ends. To print, your browser loads the selected images and opens the print dialog.',

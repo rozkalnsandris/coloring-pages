@@ -6,7 +6,7 @@ import { indexedPages, printMedia } from '../../js/activity-media.mjs';
 import '../../js/english-titles.js';
 import '../../js/english.js';
 import { KITA_PACKAGES, resolveKitaPackage } from '../../js/kita-packages.mjs';
-import { homeOrder, normalize, root } from '../assets/shared.mjs';
+import { RECENT, homeOrder, normalize, root } from '../assets/shared.mjs';
 import ideas from './ideas.json' with { type: 'json' };
 
 export type Lang = 'de' | 'en';
@@ -265,7 +265,7 @@ export function readSnapshot(folder: string, instant: Date = new Date()) {
     items,
     // The importer prepends activities. Keep that publication order before
     // the editorial sort, including for entries without published_at.
-    latest: entries.slice(0, 4).map(({ id }) => id),
+    latest: entries.slice(0, RECENT).map(({ id }) => id),
     categories,
     topics,
     links: relations.links as Relation[],
@@ -346,7 +346,7 @@ export function view(snapshot: Snapshot, lang: Lang, production = false) {
       .filter((g) => g.members.length)
       .sort((a, b) => a.label.localeCompare(b.label, lang));
   const take = (list: readonly string[]) => list.map((id) => byId.get(id)).filter((item) => !!item);
-  const { latest, ordered: homeItems } = homeOrder(items, snapshot.latest);
+  const { latest, ordered } = homeOrder(items, snapshot.latest);
   return {
     lang,
     production,
@@ -355,7 +355,7 @@ export function view(snapshot: Snapshot, lang: Lang, production = false) {
     instant,
     items,
     latest,
-    homeItems,
+    homeItems: ordered.slice(latest.length),
     byId,
     groups,
     packs,

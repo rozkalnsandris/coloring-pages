@@ -1,4 +1,4 @@
-import { esc, ico, labels, saveButton, translate } from '../assets/shared.mjs';
+import { RELATED, esc, ico, labels, otherPictures, saveButton, translate } from '../assets/shared.mjs';
 import { categoryIcon } from './topic-art.ts';
 import type { View, ViewItem } from './catalog.ts';
 import { cards, heading, icons } from './gallery.ts';
@@ -60,20 +60,6 @@ function idea(lang, item) {
   return t(...prompts[[...item.id].reduce((n, c) => n + c.charCodeAt(0), 0) % prompts.length]);
 }
 
-function related(v, item) {
-  const scores = new Map();
-  for (const id of item.groups) {
-    for (const other of v.groups[id].members) {
-      if (item.id === other.id || item.title === other.title) continue;
-      scores.set(other, (scores.get(other) || 0) + (item.topics.includes(id) ? 5 : 1));
-    }
-  }
-  return [...scores]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 4)
-    .map(([other]) => other);
-}
-
 export function detail(v: View, item: ViewItem): string {
   const { lang } = v,
     t = translate(lang);
@@ -119,7 +105,7 @@ export function detail(v: View, item: ViewItem): string {
       .map((sheet, i) => `<a class="secondary" download href="${sheet.print}">PNG · ${page(i + 2)}</a>`)
       .join('')}</noscript>`
       : '';
-  const more = related(v, item);
+  const more = otherPictures(group.members, id);
   return shell(
     v,
     { kind: 'detail', item, group: key, title: pageTitle, description },
@@ -159,8 +145,15 @@ export function detail(v: View, item: ViewItem): string {
     </section>
     ${
       more.length
-        ? `<section class="related"><div class="sectionHead">${heading(t('Das könnte dir auch gefallen', 'You might also like'))}</div>
-      ${cards(lang, more)}</section>`
+        ? `<section id="related" class="related smallCards" data-topic="${key}">
+        <div class="sectionHead">${heading(t('Das könnte dir auch gefallen', 'You might also like'))}</div>
+        <div id="related-cards">${cards(lang, more.slice(0, RELATED))}</div>
+        ${more.length > RELATED ? `<div class="load">
+          <a class="secondary" href="${group.href}" data-related-more aria-controls="related-cards">
+            ${t('Mehr anzeigen', 'Show more')}${ico('down', 18)}</a>
+          <small>${RELATED}${t(' von ', ' of ')}${more.length}</small>
+        </div>` : ''}
+      </section>`
         : ''
     }`,
   );
