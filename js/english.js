@@ -18,7 +18,7 @@
     "sankt-martin": "St. Martin’s Day", advent: "Advent", nikolaus: "St. Nicholas Day",
     weihnachten: "Christmas", obst: "Fruit", gemuese: "Vegetables", dinosaurier: "Dinosaurs",
     bauernhof: "Farm", weltraum: "Space", blumen: "Flowers", meerestiere: "Sea animals",
-    sport: "Sports", einhoerner: "Unicorns", "zahlen-lernen": "Learning numbers",
+    sport: "Sports", einhoerner: "Unicorns", monster: "Monsters", "zahlen-lernen": "Learning numbers",
   };
 
   // The runtime catalogue can override any initial title or withdraw it with null.

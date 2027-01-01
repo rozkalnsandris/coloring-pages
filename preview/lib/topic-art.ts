@@ -245,6 +245,16 @@ export const topicIcons: Record<string, Picture> = {
     '<g stroke="' + berry + '">' +
     shape(pink, 'M10 5q5 1 7 5l3-7 4 7q2-4 6-5 2 16-10 17T10 5Z') +
     paint(coral, 'M11 11q6 8 16 1-2 9-8 9-6 0-8-10Z') + '</g>' + sparkle(35, 7)],
+  monster: [plum,
+    shape(gold, 'M11 13 8 4l7 4Zm29 13l3-9-7 4Z') +
+    shape(violet, 'M9 35V21q0-11 11-11t11 11v14Z') +
+    paint('#ddd0ff', 'M14 35q1-8 6-8t6 8Z') +
+    line('M9.5 24q-4.5 0-5.5-4M30.5 24q4.5 0 5.5-4') +
+    disc(20, 19.5, 5.8, white) + dot(20, 19.5, 2.7) + dot(18.8, 18.3, .95, white) +
+    line('M15.5 27.5q4.5 3 9 0') +
+    paint(white, 'M17.2 28.8l1.3 2.9 1.3-2.9Z') +
+    dot(12.8, 27, 1.5, '#ddd0ff') + dot(27.4, 26, 1.2, '#ddd0ff') +
+    box(12, 35, 7, 3.2, 1.5, gold) + box(21, 35, 7, 3.2, 1.5, gold)],
   halloween: [rust,
     shape(mint, 'M17 14Q21 9 16 4l5-2q5 4 0 12Z') +
     shape(orange, 'M13 11q7-5 14 0c13-2 14 22 1 23q-8 4-16 0C0 36-2 9 13 11Z') +

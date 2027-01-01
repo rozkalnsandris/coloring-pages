@@ -83,6 +83,7 @@ EN_PATHS = {
     "/kuchen-suesses": "/cakes-and-sweets",
     "/lesen": "/reading",
     "/schulanfang": "/back-to-school",
+    "/monster": "/monsters",
     "/kalender.html": "/calendar.html",
     "/datenschutz.html": "/privacy-policy.html",
     "/impressum.html": "/legal-notice.html",
