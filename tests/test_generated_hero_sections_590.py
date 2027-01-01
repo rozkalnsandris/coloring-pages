@@ -62,6 +62,7 @@ BASELINE_BLOBS = {
     "kuchen-suesses.html": "624922a9ca68f32d80d9d4628138d9f3e5df0934",
     "lesen.html": "c6d56fe1f83986862f4120a071fee3bde6a8d6de",
     "schulanfang.html": "1b9da217cc3775af537bb11002544fb8dc47cf92",
+    "fasching.html": "b5f55f90c50dc44c49ef5cac24224ca7ab35bb32",
 }
 
 
@@ -113,7 +114,7 @@ class StaticHeroSections590Tests(unittest.TestCase):
 
     def test_approved_art_is_single_authority_not_duplicate_metadata(self):
         self.assertEqual(self.content["schema"], SCHEMA)
-        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier", "bauernhof", "obst", "gemuese", "meerestiere", "weltraum", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge", "deutschland", "babys", "maerchen", "wetter", "einsatzfahrzeuge", "verkehrsmittel", "nikolaus", "kuchen-suesses", "lesen", "schulanfang"})
+        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier", "bauernhof", "obst", "gemuese", "meerestiere", "weltraum", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge", "deutschland", "babys", "maerchen", "wetter", "einsatzfahrzeuge", "verkehrsmittel", "nikolaus", "kuchen-suesses", "lesen", "schulanfang", "fasching"})
         for slug, variant in ROUTES.items():
             section = render_section(
                 slug, self.content["pages"][slug],
@@ -187,7 +188,7 @@ class StaticHeroSections590Tests(unittest.TestCase):
                     replace_section(malformed, slug, generated)
 
     def test_no_new_routes_or_unreviewed_editorial_copy(self):
-        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier", "bauernhof", "obst", "gemuese", "meerestiere", "weltraum", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge", "deutschland", "babys", "maerchen", "wetter", "einsatzfahrzeuge", "verkehrsmittel", "nikolaus", "kuchen-suesses", "lesen", "schulanfang"})
+        self.assertEqual(set(self.content["pages"]), {"fahrzeuge", "herbst", "halloween", "weihnachten", "winter", "advent", "sommer", "fruehling", "ostern", "blumen", "sport", "einhoerner", "dinosaurier", "bauernhof", "obst", "gemuese", "meerestiere", "weltraum", "zahlen-lernen", "wildtiere", "buchstaben", "sankt-martin", "menschen", "haustiere", "blockwelt", "berufe", "ausschneiden", "tanzen", "autos", "drachen", "baufahrzeuge", "deutschland", "babys", "maerchen", "wetter", "einsatzfahrzeuge", "verkehrsmittel", "nikolaus", "kuchen-suesses", "lesen", "schulanfang", "fasching"})
         self.assertIn("tanzen", self.content["pages"])
         self.assertIn("bauernhof", self.content["pages"])
         self.assertEqual(
