@@ -1,7 +1,8 @@
 import {
-  HOME_GRID, INITIAL, STEP, card, detailPath, esc, homeOrder, homePicks, ico,
+  HOME_GRID, INITIAL, STEP, card, detailPath, homeOrder, homePicks, ico,
   labels, mediaPath, queryItems, root, translate,
 } from './shared.mjs';
+import { bindFilters, directorySearch, filterPath, readTopics, removable, validTopics } from './topics.mjs';
 
 // A fresh visit gets eight different cards. A back navigation restores the
 // exact history entry, even after another visit in the same tab.
@@ -35,6 +36,16 @@ function firstGrid(lang, restore, reload) {
 /** @param {{ lang: 'de'|'en', index: Function, refresh: Function, alertError: Function, updateLanguage: Function }} deps */
 export function browse({ lang, index, refresh, alertError, updateLanguage }) {
   const panel = document.getElementById('gallery');
+  const groups = readTopics();
+  if (!panel) {
+    directorySearch(groups);
+    bindFilters({
+      lang, groups, index,
+      current: () => ({ topics: [], age: '', level: '', q: '' }),
+      apply: (values) => location.assign(filterPath(lang, groups, values)),
+    });
+    return;
+  }
   const search = document.querySelector('.search');
   const input = search.querySelector('input');
   const erase = search.querySelector('.erase');
@@ -47,8 +58,8 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
   const original = heading.querySelector('span').textContent;
   const t = translate(lang),
     text = labels(lang);
-  const { group, parent } = panel.dataset;
-  const button = panel.querySelector('.filterBtn');
+  const { group } = panel.dataset;
+  const button = /** @type {HTMLButtonElement} */ (panel.querySelector('.filterBtn'));
   const grid = panel.querySelector('.cards');
   const tokens = panel.querySelector('.tokens');
   const more = /** @type {HTMLAnchorElement} */ (panel.querySelector('[data-more]'));
@@ -65,7 +76,7 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
   const first = Number(panel.dataset.page) === 1;
   let revision = 0;
   let state = readState();
-  const filtered = () => !!(state.q || state.age || state.level);
+  const filtered = () => !!(state.q || state.age || state.level || (!group && state.topics.length));
   const reload = /** @type {PerformanceNavigationTiming} */ (performance.getEntriesByType('navigation')[0])?.type === 'reload';
   const fresh = reload && !filtered() && state.show === INITIAL;
   const picks = latest ? firstGrid(lang, !fresh && !!history.state?.picks, reload) : [];
@@ -85,13 +96,14 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
 
   function readState() {
     const params = new URLSearchParams(location.search);
-    const allowed = (name) =>
-      [...(options?.querySelectorAll('input') || [])].find(
-        (el) => el.name === name && el.value === params.get(name),
-      )?.value || '';
+    const allowed = (name) => {
+      const field = options.querySelector('select[name="' + name + '"]');
+      const value = params.get(name);
+      return field instanceof HTMLSelectElement && [...field.options].some((option) => option.value === value) ? value : '';
+    };
     const n = Number(params.get('show'));
     return {
-      group,
+      topics: validTopics(groups, group ? [group] : params.getAll('topic')),
       q: (params.get('q') || '').trim().slice(0, 80),
       age: allowed('age'),
       level: allowed('level'),
@@ -100,10 +112,8 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
   }
 
   function store() {
-    const url = new URL(parent, location.origin);
-    for (const key of ['q', 'age', 'level', 'show']) {
-      if (state[key] && (key !== 'show' || state.show > INITIAL)) url.searchParams.set(key, state[key]);
-    }
+    const url = new URL(filterPath(lang, groups, state), location.origin);
+    if (state.show > INITIAL) url.searchParams.set('show', String(state.show));
     history.replaceState(latest ? {
       picks: pickIds,
       latestOpen: details?.getAttribute('aria-expanded') === 'true',
@@ -111,35 +121,38 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
     updateLanguage();
   }
 
-  function syncOptions() {
-    if (!options) return;
-    for (const field of options.querySelectorAll('input')) field.checked = field.value === state[field.name];
-  }
-
   function showTokens() {
-    const tags = {
-      age: state.age && text.age(state.age),
-      level: state.level && text.level(state.level),
-    };
-    const active = Object.entries(tags).filter(([, label]) => label);
-    tokens.toggleAttribute('hidden', active.length === 0);
-    const filtered = !!state.q || !!active.length;
-    panel.toggleAttribute('data-filtered', filtered);
-    tokens.innerHTML =
-      active
-        .map(
-          ([key, label]) =>
-            `<button type="button" class="chip" data-clear="${key}" aria-label="${t('Entfernen', 'Remove')} · ${esc(label)}">${esc(label)}${ico('close', 17)}</button>`,
-        )
-        .join('') +
-      (active.length > 1 || state.q
-        ? `<button type="button" class="plain" data-clear="all">${t('Alle löschen', 'Clear all')}</button>`
-        : '');
-    const filters = Number(!!state.age) + Number(!!state.level);
-    if (button) {
-      button.classList.toggle('chosen', filters > 0);
-      button.querySelector('span').textContent = filters ? '(' + filters + ')' : '';
+    const remove = t('Entfernen', 'Remove');
+    const active = state.topics.map((id) => removable(groups.get(id).label, remove, 'topic:' + id));
+    if (state.age) active.push(removable(text.age(state.age), remove, 'age'));
+    if (state.level) active.push(removable(text.level(state.level), remove, 'level'));
+    const filters = active.length;
+    if (filters > 3) {
+      const expand = document.createElement('button');
+      expand.type = 'button';
+      expand.className = 'chip';
+      expand.textContent = '+' + (filters - 3);
+      expand.setAttribute('aria-label', t('Alle Filter anzeigen', 'Show all filters') + ' · ' + filters);
+      expand.addEventListener('click', () => {
+        button.focus({ preventScroll: true });
+        button.click();
+      });
+      active.splice(3, filters - 3, expand);
     }
+    const filtered = filters > 0 || !!state.q;
+    panel.toggleAttribute('data-filtered', filtered);
+    if (filters > 1 || (filters && state.q)) {
+      const clear = document.createElement('button');
+      clear.type = 'button';
+      clear.className = 'plain';
+      clear.dataset.clear = 'all';
+      clear.textContent = t('Alle löschen', 'Clear all');
+      active.push(clear);
+    }
+    tokens.replaceChildren(...active);
+    tokens.toggleAttribute('hidden', !active.length);
+    button.classList.toggle('chosen', filters > 0);
+    button.querySelector('.filterCount').textContent = filters ? String(filters) : '';
     if (features) features.hidden = filtered;
     if (latest) {
       latest.hidden = filtered;
@@ -212,7 +225,7 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
       heading.querySelector('span').textContent = active ? label : original;
       panel.querySelector('#match-count').textContent = label;
       nothing.toggleAttribute('hidden', !!matches.length);
-      const narrowed = !!(state.age || state.level);
+      const narrowed = !!(state.age || state.level || state.topics.length);
       nothing.querySelector('[data-action="clearFilters"]').toggleAttribute('hidden', !narrowed);
       nothing.querySelector('[data-hint]').textContent = narrowed
         ? t(
@@ -231,7 +244,6 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
       const extended = new URL(location.href);
       extended.searchParams.set('show', String(state.show + STEP));
       more.href = extended.href;
-      syncOptions();
       refresh();
       if (restore) {
         if (!restoreCard() && active) top.scrollIntoView({ block: 'start' });
@@ -252,6 +264,7 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
         !state.q &&
         !state.age &&
         !state.level &&
+        (!state.topics.length || !!group) &&
         !more.href.includes('show=')
       )
         location.assign(more.href);
@@ -264,10 +277,11 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
   function apply(values) {
     state = { ...state, ...values, show: INITIAL };
     input.blur();
-    if (!first) {
-      const url = new URL(parent, location.origin);
-      for (const key of ['q', 'age', 'level']) if (state[key]) url.searchParams.set(key, state[key]);
-      location.assign(url);
+    const destination = filterPath(lang, groups, state);
+    if (!first || new URL(destination, location.origin).pathname !== location.pathname) {
+      // Changing scope must also change the title, breadcrumbs and language
+      // equivalents. Navigate to the appropriate pre-rendered page.
+      location.assign(destination);
       return;
     }
     render('filter');
@@ -293,64 +307,16 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
       render('typing');
     }
   });
-  if (options) {
-    const applyButton = /** @type {HTMLButtonElement} */ (options.querySelector('[type=submit]'));
-    const note = options.querySelector('.filterNote');
-    const pending = () => ({ ...Object.fromEntries(new FormData(options)), q: input.value.trim() });
-    let countRequest = 0;
-    async function countMatches() {
-      const current = ++countRequest;
-      const values = pending();
-      const fallback = t('Bilder anzeigen', 'Show pictures');
-      applyButton.textContent = fallback;
-      applyButton.disabled = false;
-      note.setAttribute('hidden', '');
-      try {
-        const data = await index();
-        if (current !== countRequest || !options.closest('dialog').open) return;
-        const n = queryItems(data, { group, ...values }).length;
-        if (n) {
-          applyButton.textContent = t(
-            n === 1 ? '1 Bild anzeigen' : n + ' Bilder anzeigen',
-            n === 1 ? 'Show 1 picture' : 'Show ' + n + ' pictures',
-          );
-        } else {
-          note.textContent = t(
-            'Kein Treffer. Ändere einen Filter oder den Suchbegriff.',
-            'No matches. Change a filter or the search term.',
-          );
-          note.removeAttribute('hidden');
-          applyButton.textContent = text.results(0);
-          applyButton.disabled = true;
-        }
-      } catch {
-        // Submitting the form can retry the index request.
-        if (current === countRequest) applyButton.textContent = fallback;
-      }
-    }
-    button.addEventListener('click', () => {
-      syncOptions();
-      queueMicrotask(countMatches);
-    });
-    options.addEventListener('change', countMatches);
-    options.addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (applyButton.disabled) return;
-      options.closest('dialog').close();
-      apply(pending());
-    });
-    options.querySelector('[data-action="resetFilters"]').addEventListener('click', () => {
-      options.closest('dialog').close();
-      apply({ age: '', level: '', q: input.value.trim() });
-    });
-  }
+  bindFilters({ lang, groups, index, current: () => ({ ...state, q: input.value.trim() }), apply });
   tokens.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     const key = event.target.closest('button')?.dataset.clear;
-    if (key) apply(key === 'all' ? { q: '', age: '', level: '' } : { [key]: '' });
+    if (key === 'all') apply({ q: '', age: '', level: '', topics: [] });
+    else if (key === 'age' || key === 'level') apply({ [key]: '' });
+    else if (key?.startsWith('topic:')) apply({ topics: state.topics.filter((id) => id !== key.slice(6)) });
   });
   nothing.querySelector('[data-action="clearFilters"]').addEventListener('click', () => {
-    apply({ age: '', level: '' });
+    apply({ age: '', level: '', topics: [] });
   });
   nothing.querySelector('[data-action="edit"]').addEventListener('click', () => {
     input.focus();
@@ -390,6 +356,7 @@ export function browse({ lang, index, refresh, alertError, updateLanguage }) {
   updateErase();
   if (first && (filtered() || state.show > INITIAL)) render('restore');
   else {
+    showTokens();
     showPicks();
     restoreCard();
   }

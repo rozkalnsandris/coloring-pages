@@ -231,14 +231,17 @@ export function normalize(text) {
     .trim();
 }
 
-/** @param {object[]} items @param {{ group?: string, age?: string, level?: string, q?: string }} filters @returns {object[]} */
-export function queryItems(items, { group, age, level, q }) {
+/** @param {object[]} items @param {{ group?: string, topics?: string[], age?: string, level?: string, q?: string }} filters @returns {object[]} */
+export function queryItems(items, { group, topics = [], age, level, q }) {
+  // A group page supplies the initial selection. Match each picture once,
+  // even when it belongs to more than one selected topic or category.
+  const selected = new Set(topics.length ? topics : group ? [group] : []);
   const terms = normalize(q || '')
     .split(' ')
     .filter(Boolean);
   return items.filter(
     (x) =>
-      (!group || x.groups.includes(group)) &&
+      (!selected.size || x.groups.some((key) => selected.has(key))) &&
       (!age || x.age === age) &&
       (!level || x.level === level) &&
       terms.every((term) => (term.length < 3 ? x.words.split(' ').includes(term) : x.words.includes(term))),

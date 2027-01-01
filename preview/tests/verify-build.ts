@@ -48,12 +48,17 @@ function route(path: string) {
   return url.pathname + (url.pathname.endsWith('/') ? 'index' : '') + '.html';
 }
 
+const sprite = read('/assets/topics.svg');
+const symbols = new Set(Array.from(sprite.matchAll(/<symbol id="([a-z0-9-]+)"/g), (match) => match[1]));
+assert.doesNotMatch(sprite, /<script|<image|href=| on\w+=/i);
 function checkLinks(body: string, file: string) {
   const children = new Set();
   for (const [, path] of body.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
     if (path.startsWith('/media/')) {
       assert(media.has(path), path);
       linked.add(path);
+    } else if (path.startsWith('/assets/topics.svg#')) {
+      assert(files.has('/assets/topics.svg') && symbols.has(path.split('#')[1]), path);
     } else if (path.startsWith('/assets/')) {
       assert(files.has(path) || (styles.includes(path) && files.has(new URL(path, origin).pathname)), path);
     }
@@ -108,11 +113,19 @@ for (const file of files) {
   assert(!/<img[^>]+src="[^"]+\.png"/.test(body), file);
   assert.match(body, /popovertarget="languages" aria-haspopup="dialog"/, file);
   assert.match(body, /id="languages" popover[^>]*role="dialog" aria-labelledby="languages-title"/, file);
+  if (body.includes('id="filters"')) {
+    assert.match(body, /id="filters-title">(Themen &amp; Filter|Topics &amp; Filters)<\/h2>/, file);
+    assert(body.includes('aria-controls="topic-choices"') && body.includes('<fieldset id="topic-choices"'), file);
+    assert(body.includes('id="topic-search"') && body.includes('id="season-options"'), file);
+  }
   if (body.includes('id="gallery"')) {
     assert.match(body, /<input type="search"[^>]+name="q"/, file);
     assert.match(body, /class="erase" aria-label="[^"]+" hidden/, file);
     assert.match(body, /id="match-count" role="status"/, file);
     assert.match(body, /data-action="clearFilters"/, file);
+    assert(body.includes('data-open="filters"') && body.includes('id="topic-index"'), file);
+    assert(body.includes('data-topics href=') && body.includes('id="filters"'), file);
+    assert(body.includes('type="checkbox" name="topic"'), file);
   }
   checkLinks(body, file);
   if (file.endsWith('/404.html')) continue;
@@ -156,9 +169,23 @@ for (const lang of ['de', 'en'] as const) {
   const home = read(lang === 'en' ? '/en/index.html' : '/index.html');
   const topics = lang === 'en' ? '/en/topics' : '/themen';
   assert(home.includes('data-topics href="' + topics + '"'));
-  assert(home.includes('id="topicPicker"'));
+  const index = JSON.parse(home.match(/id="topic-index">([^<]+)<\/script>/)[1]);
+  const directoryPage = read(route(topics));
+  assert(directoryPage.includes('id="directory-search"') && directoryPage.includes('data-open="filters"'));
+  assert.deepEqual(JSON.parse(directoryPage.match(/id="topic-index">([^<]+)<\/script>/)[1]), index);
   const search = JSON.parse(read('/data/' + lang + '.json'));
   const selection = JSON.parse(read('/data/' + lang + '-print.json'));
+  const keys = new Set(search.flatMap((item) => item.groups));
+  assert.equal(index.length, keys.size);
+  assert.deepEqual(new Set(index.map(([id]) => id)), keys);
+  for (const [key, label, href, count] of index) {
+    assert(label && symbols.has(key) && files.has(route(href)), key);
+    assert.equal(href, urlFor(lang, { key }));
+    assert.equal(count, search.filter((item) => item.groups.includes(key)).length, key);
+    const group = read(route(href));
+    assert(group.includes('data-group="' + key + '"') && group.includes('data-topics href="' + topics + '"'));
+    assert(group.includes('id="filters"'), key + ': every group needs the picker, even with one picture');
+  }
   const start = home.indexOf('id="latest"');
   const choice = home.indexOf('data-analytics-consent');
   const grid = home.indexOf('id="gallery"');

@@ -1,27 +1,13 @@
 import { HOME_GRID, INITIAL, STEP, card, detailPath, esc, ico, labels, translate } from '../assets/shared.mjs';
 import { flight, line } from './art.ts';
 import { categoryIcon, topicIcon } from './topic-art.ts';
-import { consentPanel, json, modal, shell, urlFor } from './shell.ts';
+import { consentPanel, json, shell, urlFor } from './shell.ts';
+import { directoryTools, filterButton, filters, icons, shortcuts } from './topic-controls.ts';
 import { ranking } from './catalog.ts';
 import { seoText } from './seo.ts';
 import type { Lang, View, ViewItem } from './catalog.ts';
 
-export const icons = {
-  tiere: 'animals',
-  alphabet: 'letters',
-  figuren: 'crown',
-  jahreszeiten: 'season',
-  natur: 'leaf',
-  dinosaurier: 'dino',
-  einhoerner: 'unicorn',
-  fahrzeuge: 'car',
-  winter: 'winter',
-  lernen: 'learn',
-  weltraum: 'space',
-  maerchen: 'castle',
-  ausschneiden: 'craft',
-  sport: 'sport',
-};
+export { icons } from './topic-controls.ts';
 export const heading = (title: string) => `<h2>${ico('spark', 28)}${esc(title)}</h2>`;
 export const cards = (lang: Lang, items: ViewItem[], eager = false, fallback = false) =>
   `<div class="cards">${items.map((x, i) => card(lang, x, eager ? i : 99, fallback)).join('')}</div>`;
@@ -43,35 +29,8 @@ function search(v: View, group?: View['groups'][string]) {
   </form>`;
 }
 
-function topicPicker(v: View): string {
-  const t = translate(v.lang);
-  const links = v.categories.map(
-    (g) =>
-      `<a href="${g.href}">${categoryIcon(icons[g.id], 24)}
-      <span>${esc(g.label)}</span><small>${g.members.length}</small>${ico('next', 16)}</a>`,
-  );
-  const total = v.topics.filter((group) => group.members.length).length;
-  return modal(
-    v.lang,
-    'topicPicker',
-    t('Thema wählen', 'Choose a topic'),
-    `<nav class="pickerRows" aria-label="${t('Kategorien', 'Categories')}">${links.join('')}</nav>
-    <a class="secondary" href="${v.path('themen')}">${ico('grid', 19)}
-      ${t('Alle ' + total + ' Themen', 'All ' + total + ' topics')}${ico('right', 17)}</a>`,
-  );
-}
-
 function hero(v: View) {
   const t = translate(v.lang);
-  const keys = ['tiere', 'dinosaurier', 'einhoerner', 'fahrzeuge', 'winter', 'lernen'];
-  const pills = keys
-    .filter((key) => v.groups[key]?.members.length)
-    .map((key) => {
-      const g = v.groups[key];
-      const label = key === 'dinosaurier' ? t('Dinos', 'Dinos') : g.label;
-      return `<a class="chip ${icons[key]}" href="${g.href}">${categoryIcon(icons[key], 23)}${esc(label)}</a>`;
-    })
-    .join('');
   return `<section class="hero">
     <div class="hero-copy"><h1>${t('Kostenlose', 'Free')}<br><span>${t('Ausmalbilder', 'Coloring Pages')}${line}</span></h1>
       <p>${t('Bild wählen, auf A4 drucken und losmalen.', 'Pick a picture, print on A4 and start coloring.')}</p>
@@ -80,13 +39,7 @@ function hero(v: View) {
       srcset="/assets/fox-320.webp 320w, /assets/fox-640.webp 640w, /assets/fox-960.webp 960w"
       sizes="(max-width:720px) 38vw, (max-width:1180px) 41vw, 460px">
     ${search(v)}
-  </section>
-  <nav class="topics" aria-label="${t('Themen entdecken', 'Browse topics')}">
-    <div class="rowChips">${pills}</div>
-    <a class="chip more" data-topics href="${v.path('themen')}" aria-label="${t('Mehr Themen', 'More topics')}">
-      <span>${t('Mehr', 'More')}</span>${ico('down', 16)}
-    </a>
-  </nav>${topicPicker(v)}`;
+  </section>`;
 }
 
 function groupHeader(v, group, number) {
@@ -97,52 +50,17 @@ function groupHeader(v, group, number) {
   const category = parent ? `<a href="${parent.href}">${esc(parent.label)}</a>${ico('next', 16)}` : '';
   return `<nav class="path" aria-label="${t('Seitenpfad', 'Breadcrumb')}">
     <a href="${v.home}">${ico('back', 18)}${t('Alle Bilder', 'All pictures')}</a>
-    ${category}<a href="${v.path('themen')}">${t('Themen', 'Topics')}</a>
+    ${category}<span aria-current="page">${esc(group.label)}</span>
   </nav>
   <section class="groupHero">
-    <h1>${icons[group.id] ? categoryIcon(icons[group.id], 38) : ''}${esc(seo ? seo.h1 : group.label)}
+    <h1>${icons[group.id] ? categoryIcon(icons[group.id], 38) : topicIcon(group.id)}${esc(seo ? seo.h1 : group.label)}
       ${number > 1 ? ' · ' + labels(v.lang).page(number) : ''}</h1>
     <p>${seo ? esc(seo.intro) : t('Kostenlos ausmalen und auf A4 drucken.', 'Free coloring pages to print on A4.')}</p>
     ${search(v, group)}
   </section>
-  ${
-    links.length
-      ? `<nav class="topicLinks" aria-label="${t('Unterthemen', 'Subtopics')}">
-    ${links.slice(0, 5).map(groupLink).join('')}
-    ${links.length > 5 ? `<a class="topicLink" href="${v.path('themen')}#${group.id}">${t('Mehr', 'More')} ${ico('next', 15)}</a>` : ''}
-  </nav>`
-      : ''
-  }`;
-}
-
-function filters(v, list) {
-  const t = translate(v.lang);
-  const { age, level } = labels(v.lang);
-  const all = t('Alle', 'All');
-  function choices(key, legend, label) {
-    const values = [...new Set(list.map((x) => x[key]))].sort();
-    if (values.length < 2) return '';
-    return `<fieldset class="opts"><legend>${legend}</legend>${['', ...values]
-      .map(
-        (value) =>
-          `<label><input type="radio" name="${key}" value="${value}" ${!value ? 'checked' : ''}>
-        <span>${value ? label(value) : all}</span></label>`,
-      )
-      .join('')}</fieldset>`;
-  }
-  const opts =
-    choices('age', t('Alter', 'Age'), age) + choices('level', t('Schwierigkeit', 'Difficulty'), level);
-  if (!opts) return '';
-  return modal(
-    v.lang,
-    'filters',
-    t('Filter', 'Filters'),
-    `<form id="options">
-    ${opts}<p class="filterNote" hidden></p>
-    <button class="primary" type="submit" aria-live="polite" aria-atomic="true">${t('Bilder anzeigen', 'Show pictures')}</button>
-    <button type="button" class="plain" data-action="resetFilters">${t('Filter zurücksetzen', 'Reset filters')}</button>
-  </form>`,
-  );
+  ${links.length ? `<details class="subtopics"><summary>${t('Unterthemen', 'Subtopics')} (${links.length})${ico('down', 17)}</summary>
+    <nav class="topicLinks" aria-label="${t('Unterthemen', 'Subtopics')}">${links.map(groupLink).join('')}</nav>
+  </details>` : ''}`;
 }
 
 // Include just enough translated card data to vary the first grid immediately.
@@ -245,7 +163,7 @@ export function allTopics(v: View): string {
     v,
     { key: 'themen', title, description },
     `<a class="path" href="${v.home}">${ico('back', 18)}${t('Alle Bilder', 'All pictures')}</a>
-    <h1>${title}</h1><nav class="categoryNav" aria-label="${t('Kategorien', 'Categories')}">${v.categories.map(categoryLink).join('')}</nav>
+    <h1>${title}</h1>${directoryTools(v)}<nav class="categoryNav" aria-label="${t('Kategorien', 'Categories')}">${v.categories.map(categoryLink).join('')}</nav>
     <div class="topicDirectory">${v.categories
       .map(
         (g) => `<section id="${g.id}">
@@ -260,7 +178,7 @@ export function allTopics(v: View): string {
       <div class="gridLinks">${other.map(directoryLink).join('')}</div></section>`
           : ''
       }
-    </div>`,
+    </div>${filters(v)}`,
   );
 }
 
@@ -306,7 +224,6 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
         .map((paragraph) => `<p>${esc(paragraph)}</p>`)
         .join('')}</section>`
     : '';
-  const options = filters(v, list);
   const pool = isHome ? homePool(v) : '';
   const additions = isHome ? recentlyAdded(v) + consentPanel(lang, v.path('datenschutz')) : '';
   const top = group
@@ -324,14 +241,9 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
       number,
       cover: isHome ? v.items[0] : part[0],
     },
-    `${top}${additions}<section id="gallery" data-group="${key}" data-page="${number}" data-parent="${group?.href || v.home}" aria-labelledby="results">
+    `${top}${shortcuts(v, key)}${additions}<section id="gallery" data-group="${key}" data-page="${number}" data-parent="${group?.href || v.home}" aria-labelledby="results">
       <div class="sectionHead"><h2 tabindex="-1" id="results">${ico('spark', 31)}<span>${headingText}</span></h2>
-        ${
-          options
-            ? `<button type="button" data-open="filters" class="filterBtn" aria-haspopup="dialog">
-          ${ico('filter', 19)}${t('Filter', 'Filters')}<span></span></button>`
-            : ''
-        }
+        ${filterButton(v)}
       </div>
       <div class="tokens" hidden></div><div class="sr" id="match-count" role="status"></div>
       ${cards(lang, part, !isHome, !!pool)}${pool}
@@ -347,6 +259,6 @@ export function gallery(v: View, key: string = '', number: number = 1): string {
           ${t('Mehr anzeigen', 'Show more')}${ico('down', 18)}</a>
         <small>${count}${t(' von ', ' of ')}${list.length}</small>
       </div>
-    </section>${guide}${options}${isHome ? weekly(v) : ''}`,
+    </section>${guide}${filters(v)}${isHome ? weekly(v) : ''}`,
   );
 }

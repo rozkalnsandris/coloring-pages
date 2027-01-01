@@ -79,6 +79,35 @@ function occasionsForYear(year) {
   return list;
 }
 
+// Editorial windows, in calendar days before and after each occasion.
+// This uses the same Berlin day and movable feasts as the calendar.
+const windows = new Map([
+  ['Rosenmontag', [14, 1]],
+  ['Valentinstag', [4, 0]],
+  ['Ostern', [14, 1]],
+  ['Muttertag', [7, 0]],
+  ['Halloween', [14, 0]],
+  ['St. Martin', [10, 0]],
+  ['Nikolaus', [4, 0]],
+  ['Weihnachten', [14, 2]],
+  ['1. Advent', [7, 14]],
+  ['Silvester', [4, 0]],
+]);
+
+/** @param {Date} [instant] @returns {string[]} Ordered candidates for one shortcut. */
+export function seasonalTopics(instant = new Date()) {
+  const { year, month, day } = berlinToday(instant);
+  const today = utcMidnight(year, month, day);
+  const dates = occasionsForYear(year);
+  const season = ['winter', 'fruehling', 'sommer', 'herbst'][Math.floor((month % 12) / 3)];
+  for (const [name, [lead, after]] of windows) {
+    const event = dates.find((item) => item.name === name);
+    if (today >= addUtcDays(event.date, -lead) && today <= addUtcDays(event.date, after))
+      return [event.topic, season];
+  }
+  return [season];
+}
+
 const english = {
   Neujahr: 'New Year’s Day',
   Valentinstag: 'Valentine’s Day',
