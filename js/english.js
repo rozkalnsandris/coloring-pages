@@ -8,7 +8,7 @@
     buchstaben: "Letters", deutschland: "Germany", drachen: "Dragons",
     einsatzfahrzeuge: "Emergency vehicles", farben: "Colors", haustiere: "Pets", kirche: "Church",
     "kuchen-suesses": "Cakes & sweets", lebensraeume: "Habitats", lesen: "Reading",
-    maerchen: "Fairy tales", menschen: "People", schulanfang: "Back to school",
+    maerchen: "Fairy tales", menschen: "People", monster: "Monsters", schulanfang: "Back to school",
     tanzen: "Dancing", tierwissen: "Animal facts", verkehrsmittel: "Transportation",
     wetter: "Weather", wildtiere: "Wild animals",
     tiere: "Animals", fahrzeuge: "Vehicles", alphabet: "Alphabet",
