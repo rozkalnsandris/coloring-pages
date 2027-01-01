@@ -411,6 +411,33 @@ test('production crawl surface: open robots and a paired hreflang sitemap', () =
   }
 });
 
+test('sitemap carries image entries for detail pages in both languages', () => {
+  const xml = sitemapXml([
+    {
+      item: {
+        id: '1234567',
+        pages: [{ preview: '/media/1234567/preview.webp' }, { preview: '/media/1234567/preview-2.webp' }],
+      },
+    },
+    { key: 'themen' },
+  ]);
+  assert.ok(xml.includes('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'));
+  const blocks = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)];
+  const details = blocks.filter(([, loc]) => loc.includes('detail'));
+  assert.equal(details.length, 2);
+  for (const [, , cluster] of details) {
+    assert.equal((cluster.match(/<image:image>/g) ?? []).length, 2);
+    assert.ok(
+      cluster.includes('<image:loc>https://ausmalwiese.de/media/1234567/preview.webp</image:loc>'),
+    );
+    assert.ok(
+      cluster.includes('<image:loc>https://ausmalwiese.de/media/1234567/preview-2.webp</image:loc>'),
+    );
+  }
+  const topics = blocks.find(([, loc]) => loc.endsWith('/themen'));
+  assert.ok(topics && !topics[2].includes('<image:image>'));
+});
+
 test('production HTML gets an independent CSP nonce, without allowing arbitrary inline scripts', async () => {
   const key = 'Content-Security-Policy';
   const policy = protection[key];
