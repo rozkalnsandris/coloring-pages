@@ -752,6 +752,24 @@
           "label": "Fasching"
         }
       ]
+    },
+    "muttertag": {
+      "namespace": "topics",
+      "heading": "Kostenlose Muttertag-Ausmalbilder zum Ausdrucken",
+      "intro": "Ausmalbilder zum Muttertag für Kinder: Entdecke ein Kind mit einem großen Herz für Mama, ein Mädchen mit einem bunten Blumenstrauß und ein Geschenk mit Schleife. Wähle ein Motiv aus, male es aus und drucke es kostenlos auf A4 aus.",
+      "breadcrumbs": [
+        {
+          "href": "/",
+          "label": "Startseite"
+        },
+        {
+          "href": "/jahreszeiten",
+          "label": "Jahreszeiten & Feste"
+        },
+        {
+          "label": "Muttertag"
+        }
+      ]
     }
   }
 }

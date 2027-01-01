@@ -546,8 +546,6 @@ test("group pages reuse the live SEO copy in both languages", () => {
   // The catalogue id "natur" reads its copy from essen-natur.html.
   assert.equal(seoText("de", "natur")?.h1, "Essen & Natur Ausmalbilder");
   assert.equal(seoText("en", "natur")?.h1, "Food and nature coloring pages");
-  // Registry topics without a live landing page keep the generic heading.
-  assert.equal(seoText("de", "silvester"), undefined);
   // Fasching gained its landing copy with the 2027-01 SEO fixes.
   assert.equal(seoText("de", "fasching")?.h1, "Kostenlose Fasching-Ausmalbilder zum Ausdrucken");
   assert.equal(seoText("en", "fasching")?.h1, "Free printable carnival coloring pages");
@@ -555,6 +553,26 @@ test("group pages reuse the live SEO copy in both languages", () => {
     seoText("en", "fasching")?.guide?.heading,
     "Dressing up and celebrating: carnival designs for little jesters",
   );
+  // The remaining seven registry topics gained their landing copy in the
+  // same 2027-01 SEO series, so every topic now resolves real copy.
+  assert.equal(seoText("de", "silvester")?.h1, "Kostenlose Silvester-Ausmalbilder zum Ausdrucken");
+  assert.equal(seoText("en", "silvester")?.h1, "Free printable New Year's Eve coloring pages");
+  assert.equal(seoText("de", "muttertag")?.h1, "Kostenlose Muttertag-Ausmalbilder zum Ausdrucken");
+  assert.equal(seoText("en", "muttertag")?.h1, "Free printable Mother's Day coloring pages");
+  assert.equal(seoText("de", "farben")?.h1, "Kostenlose Farben-Ausmalbilder zum Ausdrucken");
+  assert.equal(seoText("en", "farben")?.h1, "Free printable colors coloring pages");
+  assert.equal(seoText("de", "lebensraeume")?.h1, "Kostenlose Lebensräume-Ausmalbilder zum Ausdrucken");
+  assert.equal(seoText("en", "lebensraeume")?.h1, "Free printable animal habitats coloring pages");
+  assert.equal(seoText("de", "alltag")?.h1, "Kostenlose Alltag-Ausmalbilder zum Ausdrucken");
+  assert.equal(seoText("en", "alltag")?.h1, "Free printable everyday life coloring pages");
+  assert.equal(seoText("de", "tierwissen")?.h1, "Kostenlose Tierwissen-Ausmalbilder zum Ausdrucken");
+  assert.equal(seoText("en", "tierwissen")?.h1, "Free printable animal facts coloring pages");
+  assert.equal(
+    seoText("en", "tierwissen")?.guide?.heading,
+    "What does the beaver eat? Animal facts for little explorers",
+  );
+  assert.equal(seoText("de", "kirche")?.h1, "Kostenlose Kirche-Ausmalbilder zum Ausdrucken");
+  assert.equal(seoText("en", "kirche")?.h1, "Free printable church coloring pages");
 });
 
 test('report reasons and wording mirror the legacy detail page in both languages', () => {
