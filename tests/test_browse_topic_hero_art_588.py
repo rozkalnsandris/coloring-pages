@@ -66,7 +66,7 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
             "assets/kuchen-suesses-topic-hero.webp",
             "assets/lesen-topic-hero.webp",
             "assets/schulanfang-topic-hero.webp",
-            "fahrzeuge.html", "herbst.html", "halloween.html", "sommer.html", "fruehling.html", "ostern.html", "weihnachten.html", "winter.html", "advent.html", "blumen.html", "sport.html", "einhoerner.html", "dinosaurier.html", "bauernhof.html", "obst.html", "gemuese.html", "meerestiere.html", "weltraum.html", "zahlen-lernen.html", "wildtiere.html", "buchstaben.html", "sankt-martin.html", "menschen.html", "haustiere.html", "blockwelt.html", "berufe.html", "ausschneiden.html", "tanzen.html", "autos.html", "drachen.html", "baufahrzeuge.html", "deutschland.html", "babys.html", "maerchen.html", "wetter.html", "einsatzfahrzeuge.html", "verkehrsmittel.html", "nikolaus.html", "kuchen-suesses.html", "lesen.html", "schulanfang.html", "fasching.html",
+            "fahrzeuge.html", "herbst.html", "halloween.html", "sommer.html", "fruehling.html", "ostern.html", "weihnachten.html", "winter.html", "advent.html", "blumen.html", "sport.html", "einhoerner.html", "dinosaurier.html", "bauernhof.html", "obst.html", "gemuese.html", "meerestiere.html", "weltraum.html", "zahlen-lernen.html", "wildtiere.html", "buchstaben.html", "sankt-martin.html", "menschen.html", "haustiere.html", "blockwelt.html", "berufe.html", "ausschneiden.html", "tanzen.html", "autos.html", "drachen.html", "baufahrzeuge.html", "deutschland.html", "babys.html", "maerchen.html", "wetter.html", "einsatzfahrzeuge.html", "verkehrsmittel.html", "nikolaus.html", "kuchen-suesses.html", "lesen.html", "schulanfang.html", "fasching.html", "muttertag.html",
         ):
             target = root / path
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -113,7 +113,7 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
             self.assertIn("Object.prototype.hasOwnProperty.call", js)
             self.assertNotIn("fetch(", js)
             self.assertEqual(
-                set(build_pages(root)), {"fahrzeuge.html", "herbst.html", "halloween.html", "weihnachten.html", "winter.html", "advent.html", "sommer.html", "fruehling.html", "ostern.html", "blumen.html", "sport.html", "einhoerner.html", "dinosaurier.html", "bauernhof.html", "obst.html", "gemuese.html", "meerestiere.html", "weltraum.html", "zahlen-lernen.html", "wildtiere.html", "buchstaben.html", "sankt-martin.html", "menschen.html", "haustiere.html", "blockwelt.html", "berufe.html", "ausschneiden.html", "tanzen.html", "autos.html", "drachen.html", "menschen.html", "baufahrzeuge.html", "deutschland.html", "babys.html", "maerchen.html", "wetter.html", "einsatzfahrzeuge.html", "verkehrsmittel.html", "nikolaus.html", "kuchen-suesses.html", "lesen.html", "schulanfang.html", "fasching.html"}
+                set(build_pages(root)), {"fahrzeuge.html", "herbst.html", "halloween.html", "weihnachten.html", "winter.html", "advent.html", "sommer.html", "fruehling.html", "ostern.html", "blumen.html", "sport.html", "einhoerner.html", "dinosaurier.html", "bauernhof.html", "obst.html", "gemuese.html", "meerestiere.html", "weltraum.html", "zahlen-lernen.html", "wildtiere.html", "buchstaben.html", "sankt-martin.html", "menschen.html", "haustiere.html", "blockwelt.html", "berufe.html", "ausschneiden.html", "tanzen.html", "autos.html", "drachen.html", "menschen.html", "baufahrzeuge.html", "deutschland.html", "babys.html", "maerchen.html", "wetter.html", "einsatzfahrzeuge.html", "verkehrsmittel.html", "nikolaus.html", "kuchen-suesses.html", "lesen.html", "schulanfang.html", "fasching.html", "muttertag.html"}
             )
             for name, output in build_pages(root).items():
                 self.assertEqual(
@@ -180,7 +180,9 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
                 validate_data(original, root)
 
     def test_approved_browse_art_has_no_indexed_route(self):
-        self.assertFalse((ROOT / "tierwissen.html").exists())
+        # Tierwissen gained an indexed copy route with the 2027-01 SEO
+        # migration; it still has no approved art record in the manifest.
+        self.assertTrue((ROOT / "tierwissen.html").exists())
         actual = json.loads(
             (ROOT / "metadata/landing-hero.v1.json").read_text(encoding="utf-8")
         )
@@ -235,7 +237,7 @@ class BrowseTopicHeroArt588Tests(unittest.TestCase):
         self.assertTrue((ROOT / "fasching.html").exists())
         self.assertTrue((ROOT / "fruehling.html").exists())
         self.assertTrue((ROOT / "ostern.html").exists())
-        self.assertFalse((ROOT / "muttertag.html").exists())
+        self.assertTrue((ROOT / "muttertag.html").exists())
         self.assertTrue((ROOT / "sommer.html").exists())
         self.assertNotIn("tanzen", actual["categories"])
 
