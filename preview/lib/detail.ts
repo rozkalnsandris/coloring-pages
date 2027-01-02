@@ -155,6 +155,7 @@ export function detail(v: View, item: ViewItem): string {
         </div>` : ''}
       </section>`
         : ''
-    }`,
+    }
+    <a class="otherTopics secondary" href="${v.path('themen')}">${ico('grid', 19)}${t('Alle Themen', 'All topics')}${ico('right', 18)}</a>`,
   );
 }

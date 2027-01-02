@@ -232,6 +232,8 @@ export function shell(v: View, page: PageRef, content: string): string {
   <link rel="preload" href="/assets/fonts/${font}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${style}">
   <noscript><link rel="stylesheet" href="${basic}"></noscript>
+  ${page.number || page.key === 'themen' ? `<link rel="modulepreload" href="/assets/browse.mjs">
+  <link rel="modulepreload" href="/assets/topics.mjs">` : ''}
   <script type="module" src="/assets/app.mjs"></script>
 </head>
 <body${v.production ? '' : ' data-preview'}>

@@ -16,7 +16,8 @@ import { fileURLToPath } from 'node:url';
 import { readSnapshot, view, localPath } from './lib/catalog.ts';
 import { headersTxt, missing, robotsTxt, sitemapXml, urlFor } from './lib/shell.ts';
 import { legalPage } from './lib/legal.ts';
-import { allTopics, gallery } from './lib/gallery.ts';
+import { allTopics, gallery, icons } from './lib/gallery.ts';
+import { topicSprite } from './lib/topic-art.ts';
 import { detail } from './lib/detail.ts';
 import { calendar, preschool, preschoolPack } from './lib/explore.ts';
 import { HOME_GRID, INITIAL, STEP } from './assets/shared.mjs';
@@ -141,6 +142,7 @@ export function build({
     if (/\.(mjs|css|webp|svg)$/.test(name))
       write('/assets/' + name, readFileSync(join(project, 'assets', name)));
   }
+  write('/assets/topics.svg', topicSprite(icons));
   const common = join(project, '../assets');
   for (const name of [
     'favicon.svg',

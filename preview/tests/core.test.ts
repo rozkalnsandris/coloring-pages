@@ -26,7 +26,8 @@ import {
 } from '../assets/shared.mjs';
 import { categoryIcon, topicIcon, topicIcons } from '../lib/topic-art.ts';
 import { weekKey } from '../assets/season.mjs';
-import { schedule } from '../assets/dates.mjs';
+import { schedule, seasonalTopics } from '../assets/dates.mjs';
+import { filterPath, inSeason, shortcutTopics, validTopics } from '../assets/topics.mjs';
 import { fitA4InkBounds, printFooterCopy } from '../assets/print.mjs';
 import { protection, routeClosed, routeDetail, withPageNonce } from '../lib/route.ts';
 import { localPath } from '../lib/catalog.ts';
@@ -187,6 +188,82 @@ test('Berlin week boundary across New Year and summer time', () => {
   assert.equal(weekKey(new Date('2027-01-03T23:10:00Z')), '2027-W01');
   assert.equal(weekKey(new Date('2026-07-05T22:09:59Z')), '2026-W27');
   assert.equal(weekKey(new Date('2026-07-05T22:10:00Z')), '2026-W28');
+});
+
+test('topics form a union, with search, difficulty and age intersecting that union', () => {
+  const dino = { groups: ['tiere', 'dinosaurier'], age: '3-6', level: 'easy', words: 'baby dino' };
+  const unicorn = { groups: ['einhoerner'], age: '4-8', level: 'normal', words: 'baby einhorn' };
+  const car = { groups: ['fahrzeuge'], age: '3-6', level: 'easy', words: 'baby auto' };
+  const items = [dino, unicorn, car];
+  const topics = ['dinosaurier', 'tiere', 'einhoerner', 'tiere'];
+  assert.deepEqual(queryItems(items, { topics }), [dino, unicorn]);
+  assert.deepEqual(queryItems(items, { topics, q: 'baby', age: '3-6' }), [dino]);
+  assert.deepEqual(queryItems(items, { topics, q: 'baby', level: 'normal' }), [unicorn]);
+  assert.deepEqual(queryItems(items, { topics, q: 'auto' }), []);
+  assert.deepEqual(queryItems(items, { topics: [] }), items);
+});
+
+test('one choice uses its localized URL, multiple choices are stable, deduplicated and shareable', () => {
+  const groups = new Map([
+    ['dinosaurier', { label: 'Dinosaurs', href: '/en/dinosaurs', count: 8 }],
+    ['tiere', { label: 'Animals', href: '/en/animals', count: 21 }],
+  ]);
+  const base = { q: '', age: '', level: '', topics: [] as string[] };
+  assert.equal(filterPath('en', groups, base), '/en/');
+  assert.equal(filterPath('en', groups, { ...base, topics: ['tiere', 'tiere', 'missing'] }), '/en/animals');
+  const topics = ['tiere', 'dinosaurier', 'tiere', '__proto__', 'fake'];
+  const expected = '/en/?topic=dinosaurier&topic=tiere&q=foo+%26+bar&age=3-6&level=easy';
+  const selection = { topics, q: 'foo & bar', age: '3-6', level: 'easy' };
+  assert.equal(filterPath('en', groups, selection), expected);
+  assert.equal(filterPath('en', groups, { ...selection, topics: [...topics].reverse() }), expected);
+  const params = new URL(expected, 'https://ausmalwiese.de').searchParams;
+  assert.deepEqual(validTopics(groups, params.getAll('topic')), ['dinosaurier', 'tiere']);
+  assert.throws(() => filterPath('en', new Map([
+    ['tiere', { label: 'Animals', href: '//unrelated.invalid/', count: 1 }],
+  ]), { ...base, topics: ['tiere'] }));
+});
+
+test('seasonal shortcuts respect Berlin days, movable feasts, fallbacks and fresh year boundaries', () => {
+  const cases = [
+    ['2026-12-31T22:59Z', 'silvester'], ['2026-12-31T23:00Z', 'winter'],
+    ['2027-01-15', 'winter'], ['2027-02-08', 'fasching'], ['2027-02-10', 'blumen'],
+    ['2027-03-13', 'fruehling'], ['2027-03-14', 'ostern'], ['2027-03-29', 'ostern'],
+    ['2027-03-29T22:00Z', 'fruehling'], ['2028-04-16', 'ostern'], ['2027-05-09', 'muttertag'],
+    ['2027-05-31T22:00Z', 'sommer'], ['2027-09-10', 'herbst'],
+    ['2027-10-31', 'halloween'], ['2027-11-01', 'sankt-martin'], ['2027-11-12', 'herbst'],
+    ['2027-11-28', 'advent'], ['2027-12-06', 'nikolaus'], ['2027-12-07', 'advent'],
+    ['2027-12-26', 'weihnachten'], ['2027-12-27', 'silvester'],
+  ];
+  for (const [date, id] of cases) assert.equal(seasonalTopics(new Date(date))[0], id, date);
+  const groups = new Map([['fruehling', { label: 'Spring', href: '/en/spring', count: 2 }]]);
+  assert.deepEqual(inSeason(groups, new Date('2027-03-28')), ['fruehling']);
+  assert.deepEqual(inSeason(groups, new Date('2027-08-03')), []);
+});
+
+test('the first three phone links start with two timely choices and animals, ahead of the same desktop links', () => {
+  const regular = ['tiere', 'dinosaurier', 'einhoerner', 'fahrzeuge'];
+  const groups = new Set([...regular, 'lernen', 'sport', 'ausschneiden', 'fruehling', 'blumen',
+    'ostern', 'sommer', 'herbst', 'wetter', 'halloween', 'winter', 'weihnachten']);
+  const cases = [
+    ['2027-01-02', 'winter', 'ausschneiden'],
+    ['2027-03-13', 'fruehling', 'blumen'],
+    ['2027-03-14', 'ostern', 'fruehling'],
+    ['2027-07-12', 'sommer', 'sport'],
+    ['2027-09-10', 'herbst', 'wetter'],
+    ['2027-10-31', 'halloween', 'herbst'],
+    ['2027-12-24', 'weihnachten', 'winter'],
+  ];
+  for (const [date, first, second] of cases) {
+    const row = shortcutTopics(groups, new Date(date));
+    assert.deepEqual(row.map((entry) => entry.id), [first, second, ...regular], date);
+    assert.deepEqual(row.filter((entry) => entry.seasonal).map((entry) => entry.id), [first, second]);
+  }
+  groups.delete('ostern');
+  assert.deepEqual(inSeason(groups, new Date('2027-03-28')), ['fruehling', 'blumen']);
+  groups.delete('blumen');
+  const short = shortcutTopics(groups, new Date('2027-03-28'));
+  assert.deepEqual(short.map((entry) => entry.id), ['fruehling', ...regular, 'lernen']);
+  assert.deepEqual(shortcutTopics(new Set(['tiere']), new Date('2027-01-01')), [{ id: 'tiere', seasonal: false }]);
 });
 
 test('calendar uses Berlin civil days and correctly moves Easter', () => {

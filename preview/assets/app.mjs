@@ -449,19 +449,6 @@ async function random() {
   if (items.length) location.assign(detailPath(lang, items[Math.floor(Math.random() * items.length)].id));
 }
 
-// The link still reaches the static topic directory without JavaScript.
-const picker = $('#topicPicker');
-const topics = $('[data-topics]');
-if (topics && picker?.showModal) {
-  topics.setAttribute('aria-haspopup', 'dialog');
-  topics.setAttribute('aria-controls', picker.id);
-  topics.addEventListener('click', (event) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
-    event.preventDefault();
-    open(picker);
-  });
-}
-
 const language = $('.language');
 const choices = $('#languages');
 if (choices?.showPopover) {
@@ -578,6 +565,12 @@ function updateLanguage() {
       if (params.get(key)) url.searchParams.set(key, params.get(key));
       else url.searchParams.delete(key);
     }
+    url.searchParams.delete('topic');
+    if ($('#gallery') && !$('#gallery').dataset.group) {
+      for (const id of new Set(params.getAll('topic'))) {
+        if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) url.searchParams.append('topic', id);
+      }
+    }
     url.hash = /^#(p\d+|m\d+|weekly|popular)$/.test(location.hash) ? location.hash : '';
     link.href = url.href;
   }
@@ -623,7 +616,7 @@ if (activityId && pages.length > 1) {
 updateLanguage();
 initAnalytics(activityId);
 if (/^#p\d+$/.test(location.hash)) setPage(Number(location.hash.slice(2)) - 1);
-if ($('#gallery'))
+if ($('#topic-index'))
   import('./browse.mjs')
     .then(({ browse }) => browse({ lang, index, refresh, alertError, updateLanguage }))
     .catch(alertError);

@@ -390,3 +390,16 @@ export function categoryIcon(key: string, size = 24): string {
   if (!Object.hasOwn(shortcuts, key)) throw Error('Missing category illustration: ' + key);
   return render(shortcuts[key], 'icon i-' + key, size);
 }
+
+// One shared, same-origin sheet for the filter and the seasonal shortcut.
+// The directory keeps its inline illustrations even without scripting.
+export function topicSprite(categoryKeys: Record<string, string>): string {
+  const pictures = { ...topicIcons };
+  for (const [id, key] of Object.entries(categoryKeys)) {
+    if (Object.hasOwn(categories, key)) pictures[id] = categories[key];
+  }
+  const symbols = Object.entries(pictures).map(([id, [stroke, art]]) =>
+    `<symbol id="${id}" viewBox="0 0 40 40"><g fill="none" stroke="${stroke}" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${art}</g></symbol>`,
+  );
+  return `<svg xmlns="http://www.w3.org/2000/svg">${symbols.join('')}</svg>\n`;
+}
