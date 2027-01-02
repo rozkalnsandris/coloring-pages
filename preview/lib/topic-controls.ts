@@ -1,4 +1,4 @@
-import { seasonalTopics } from '../assets/dates.mjs';
+import { shortcutTopics } from '../assets/topics.mjs';
 import { esc, ico, labels, translate } from '../assets/shared.mjs';
 import type { View } from './catalog.ts';
 import { json, modal } from './shell.ts';
@@ -19,19 +19,16 @@ export const icons = {
   ausschneiden: 'craft',
   sport: 'sport',
 };
-const regular = ['tiere', 'dinosaurier', 'einhoerner', 'fahrzeuge', 'lernen'];
 
 export function shortcuts(v: View, current: string) {
   const t = translate(v.lang);
-  const season = seasonalTopics(v.instant).find((key) => v.groups[key]?.members.length);
-  const links = [season, ...regular]
-    .filter((key): key is string => !!key && !!v.groups[key]?.members.length)
-    .map((key) => {
+  const available = new Set(Object.values(v.groups).filter((g) => g.members.length).map((g) => g.id));
+  const links = shortcutTopics(available, v.instant)
+    .map(({ id: key, seasonal }) => {
       const group = v.groups[key];
       const active = key === current ? ' aria-current="page"' : '';
       const label = key === 'dinosaurier' ? 'Dinos' : group.label;
-      const kind = key === season ? 'seasonal' : icons[key];
-      return `<a class="chip ${kind}" href="${group.href}" data-shortcut="${key}"${active}>
+      return `<a class="chip${seasonal ? ' seasonal' : ''}" href="${group.href}" data-shortcut="${key}"${active}>
         <svg class="icon" width="23" height="23" aria-hidden="true" focusable="false"><use href="/assets/topics.svg#${key}"></use></svg>
         <span>${esc(label)}</span></a>`;
     }).join('');

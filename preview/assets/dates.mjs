@@ -94,18 +94,27 @@ const windows = new Map([
   ['Silvester', [4, 0]],
 ]);
 
-/** @param {Date} [instant] @returns {string[]} Ordered candidates for one shortcut. */
+// Outside holiday windows, pair the season with a suitable activity.
+const companions = {
+  winter: 'ausschneiden',
+  fruehling: 'blumen',
+  sommer: 'sport',
+  herbst: 'wetter',
+};
+
+/** @param {Date} [instant] @returns {string[]} First two choices and a fallback for missing holiday art. */
 export function seasonalTopics(instant = new Date()) {
   const { year, month, day } = berlinToday(instant);
   const today = utcMidnight(year, month, day);
   const dates = occasionsForYear(year);
   const season = ['winter', 'fruehling', 'sommer', 'herbst'][Math.floor((month % 12) / 3)];
+  const pair = [season, companions[season]];
   for (const [name, [lead, after]] of windows) {
     const event = dates.find((item) => item.name === name);
     if (today >= addUtcDays(event.date, -lead) && today <= addUtcDays(event.date, after))
-      return [event.topic, season];
+      return [event.topic, ...pair];
   }
-  return [season];
+  return pair;
 }
 
 const english = {

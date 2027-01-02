@@ -444,22 +444,22 @@ main,
   text-wrap: balance;
   text-align: center;
 }
-.topics .animals {
+.topics [data-shortcut="tiere"] {
   background: var(--chip-animals-bg);
   border-color: var(--chip-animals-border);
   color: var(--chip-animals-text);
 }
-.topics .dino {
+.topics [data-shortcut="dinosaurier"] {
   background: var(--chip-dino-bg);
   border-color: var(--chip-dino-border);
   color: var(--chip-dino-text);
 }
-.topics .unicorn {
+.topics [data-shortcut="einhoerner"] {
   background: var(--chip-unicorn-bg);
   border-color: var(--chip-unicorn-border);
   color: var(--chip-unicorn-text);
 }
-.topics .car {
+.topics [data-shortcut="fahrzeuge"] {
   background: var(--chip-car-bg);
   border-color: var(--chip-car-border);
   color: var(--chip-car-text);
@@ -469,7 +469,7 @@ main,
   border-color: var(--chip-winter-border);
   color: var(--chip-winter-text);
 }
-.topics .learn {
+.topics [data-shortcut="lernen"] {
   background: var(--chip-learn-bg);
   border-color: var(--chip-learn-border);
   color: var(--chip-learn-text);
@@ -489,12 +489,12 @@ main,
   border-color: #b7e5cd;
   color: #15583b;
 }
-.topics .seasonal:is([data-shortcut="herbst"], [data-shortcut="halloween"], [data-shortcut="sankt-martin"]) {
+.topics .seasonal:is([data-shortcut="herbst"], [data-shortcut="halloween"], [data-shortcut="sankt-martin"], [data-shortcut="sport"]) {
   background: #fff3d8;
   border-color: #f7d49e;
   color: #84420b;
 }
-.topics .seasonal:is([data-shortcut="blumen"], [data-shortcut="muttertag"], [data-shortcut="weihnachten"]) {
+.topics .seasonal:is([data-shortcut="blumen"], [data-shortcut="muttertag"], [data-shortcut="weihnachten"], [data-shortcut="ausschneiden"]) {
   background: #ffeff3;
   border-color: #ffcdde;
   color: #8d224c;
@@ -508,25 +508,34 @@ main,
 @container shortcuts (width < 660px) {
   .rowChips .chip:nth-child(n + 4) { display: none; }
 }
+/* Keep three real topics plus the directory on phones. Put the icons
+   above their labels so a longer occasion never crowds out the third link. */
 @container shortcuts (width < 500px) {
-  .rowChips .chip:nth-child(n + 3) { display: none; }
+  .rowChips { display: contents; }
   .topics .chip {
-    font-size: clamp(13px, 4.1cqi, 15px);
-    padding-inline: 5px;
+    display: grid;
+    grid-template-rows: 25px 1fr;
+    justify-items: center;
+    gap: 3px;
+    min-height: 62px;
+    padding: 7px clamp(3px, 4cqi - 8px, 8px);
+    border-radius: 16px;
+    font-size: clamp(13px, 3.8cqi, 15px);
+    line-height: 1.15;
   }
   .topics .chip .icon {
-    width: 20px;
-    height: 20px;
+    /* At the narrowest padding, keep a 44px target even for short words. */
+    width: 36px;
+    height: 25px;
   }
-  .topics .more { padding-inline: 10px; }
-}
-@container shortcuts (width < 365px) {
-  .topics .more .icon { display: none; }
-  .topics .more { padding-inline: 7px; }
-  .rowChips .chip { gap: 3px; }
-}
-@container shortcuts (width < 296px) {
-  .rowChips .chip:nth-child(n + 2) { display: none; }
+  .topics .more {
+    flex: 1 1 auto;
+    white-space: normal;
+  }
+  .topics .more .icon {
+    width: 20px;
+    height: 25px;
+  }
 }
 
 #latest,

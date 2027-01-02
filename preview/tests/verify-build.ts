@@ -126,6 +126,9 @@ for (const file of files) {
     assert(body.includes('data-open="filters"') && body.includes('id="topic-index"'), file);
     assert(body.includes('data-topics href=') && body.includes('id="filters"'), file);
     assert(body.includes('type="checkbox" name="topic"'), file);
+    const shortcuts = [...body.matchAll(/data-shortcut="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(new Set(shortcuts).size, shortcuts.length, file + ': duplicate topic link');
+    assert.equal(shortcuts.length, Math.min(6, JSON.parse(body.match(/id="topic-index">([^<]+)<\/script>/)[1]).length), file);
   }
   checkLinks(body, file);
   if (file.endsWith('/404.html')) continue;

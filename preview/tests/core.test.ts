@@ -27,7 +27,7 @@ import {
 import { categoryIcon, topicIcon, topicIcons } from '../lib/topic-art.ts';
 import { weekKey } from '../assets/season.mjs';
 import { schedule, seasonalTopics } from '../assets/dates.mjs';
-import { filterPath, inSeason, validTopics } from '../assets/topics.mjs';
+import { filterPath, inSeason, shortcutTopics, validTopics } from '../assets/topics.mjs';
 import { fitA4InkBounds, printFooterCopy } from '../assets/print.mjs';
 import { protection, routeClosed, routeDetail, withPageNonce } from '../lib/route.ts';
 import { localPath } from '../lib/catalog.ts';
@@ -238,6 +238,32 @@ test('seasonal shortcuts respect Berlin days, movable feasts, fallbacks and fres
   const groups = new Map([['fruehling', { label: 'Spring', href: '/en/spring', count: 2 }]]);
   assert.deepEqual(inSeason(groups, new Date('2027-03-28')), ['fruehling']);
   assert.deepEqual(inSeason(groups, new Date('2027-08-03')), []);
+});
+
+test('the first three phone links start with two timely choices and animals, ahead of the same desktop links', () => {
+  const regular = ['tiere', 'dinosaurier', 'einhoerner', 'fahrzeuge'];
+  const groups = new Set([...regular, 'lernen', 'sport', 'ausschneiden', 'fruehling', 'blumen',
+    'ostern', 'sommer', 'herbst', 'wetter', 'halloween', 'winter', 'weihnachten']);
+  const cases = [
+    ['2027-01-02', 'winter', 'ausschneiden'],
+    ['2027-03-13', 'fruehling', 'blumen'],
+    ['2027-03-14', 'ostern', 'fruehling'],
+    ['2027-07-12', 'sommer', 'sport'],
+    ['2027-09-10', 'herbst', 'wetter'],
+    ['2027-10-31', 'halloween', 'herbst'],
+    ['2027-12-24', 'weihnachten', 'winter'],
+  ];
+  for (const [date, first, second] of cases) {
+    const row = shortcutTopics(groups, new Date(date));
+    assert.deepEqual(row.map((entry) => entry.id), [first, second, ...regular], date);
+    assert.deepEqual(row.filter((entry) => entry.seasonal).map((entry) => entry.id), [first, second]);
+  }
+  groups.delete('ostern');
+  assert.deepEqual(inSeason(groups, new Date('2027-03-28')), ['fruehling', 'blumen']);
+  groups.delete('blumen');
+  const short = shortcutTopics(groups, new Date('2027-03-28'));
+  assert.deepEqual(short.map((entry) => entry.id), ['fruehling', ...regular, 'lernen']);
+  assert.deepEqual(shortcutTopics(new Set(['tiere']), new Date('2027-01-01')), [{ id: 'tiere', seasonal: false }]);
 });
 
 test('calendar uses Berlin civil days and correctly moves Easter', () => {

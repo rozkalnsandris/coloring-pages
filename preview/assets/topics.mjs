@@ -24,24 +24,42 @@ export function filterPath(lang, groups, { topics, q, age, level }) {
   return path + (params.size ? '?' + params : '');
 }
 
-/** @param {Topics} groups @param {Date} [now] */
+/** @typedef {Topics | Set<string>} Available */
+/** @param {Available} groups @param {Date} [now] */
 export function inSeason(groups, now = new Date()) {
-  return seasonalTopics(now).filter((key) => groups.has(key));
+  return seasonalTopics(now).filter((key) => groups.has(key)).slice(0, 2);
+}
+
+// The first three links are also the phone row. The same order is used by
+// static HTML and by a tab returning to the site across a Berlin date change.
+const regular = ['tiere', 'dinosaurier', 'einhoerner', 'fahrzeuge', 'lernen', 'sport'];
+
+/** @param {Available} groups @param {Date} [now] */
+export function shortcutTopics(groups, now = new Date()) {
+  const seasonal = inSeason(groups, now);
+  const candidates = new Set([...seasonal, ...regular, ...groups.keys()]);
+  return [...candidates].filter((id) => groups.has(id)).slice(0, 6)
+    .map((id) => ({ id, seasonal: seasonal.includes(id) }));
 }
 
 /** @param {Topics} groups */
 function refreshSeason(groups) {
-  const slot = document.querySelector('.topics .seasonal');
-  if (!(slot instanceof HTMLAnchorElement)) return;
-  const [key] = inSeason(groups);
-  const group = groups.get(key);
-  if (!group || slot.dataset.shortcut === key) return;
-  slot.dataset.shortcut = key;
-  slot.href = topicPath(group.href);
-  slot.querySelector('span').textContent = group.label;
-  slot.querySelector('use').setAttribute('href', '/assets/topics.svg#' + key);
-  if (document.getElementById('gallery')?.dataset.group === key) slot.setAttribute('aria-current', 'page');
-  else slot.removeAttribute('aria-current');
+  const slots = document.querySelectorAll('.topics [data-shortcut]');
+  if (!slots.length) return;
+  const current = document.getElementById('gallery')?.dataset.group;
+  for (const [i, { id, seasonal }] of shortcutTopics(groups).entries()) {
+    const slot = slots[i];
+    if (!(slot instanceof HTMLAnchorElement)) continue;
+    slot.classList.toggle('seasonal', seasonal);
+    if (slot.dataset.shortcut === id) continue;
+    const group = groups.get(id);
+    slot.dataset.shortcut = id;
+    slot.href = topicPath(group.href);
+    slot.querySelector('span').textContent = id === 'dinosaurier' ? 'Dinos' : group.label;
+    slot.querySelector('use').setAttribute('href', '/assets/topics.svg#' + id);
+    if (current === id) slot.setAttribute('aria-current', 'page');
+    else slot.removeAttribute('aria-current');
+  }
 }
 
 /** @returns {Topics} */
