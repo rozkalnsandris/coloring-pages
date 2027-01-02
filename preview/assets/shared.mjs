@@ -361,3 +361,44 @@ export async function sendReport(send, id, page, reason, text) {
     return false;
   }
 }
+
+// Print counting restores the legacy detail-page contract (js/stats.js
+// trackPrint -> POST /api/stats/print-aggregate) that the new UI dropped:
+// the worker increments only aggregate totals per page in D1, with the
+// connection IP used transiently by its rate limiter and never stored.
+// Transport is fetch with keepalive (MDN Request.keepalive, Baseline 2024):
+// it outlives the page like sendBeacon, but unlike sendBeacon it can omit
+// credentials — a beacon always sends cookies — and can still read the
+// { ok: true } confirmation while the page is alive. No retry or fallback
+// resend: an unconfirmed write may already have committed server-side.
+/** @param {string} origin @param {boolean} preview */
+export function canCountPrint(origin, preview) {
+  return canSendReport(origin, preview);
+}
+
+/**
+ * Count one print action for one page; true only when the endpoint
+ * answers ok with { ok: true }, false on every failure. Never throws:
+ * telemetry must never prevent the print dialog from opening.
+ * @param {(url: string, init: object) => Promise<{ ok: boolean, json: () => Promise<any> }>} send
+ * @param {string} id @returns {Promise<boolean>}
+ */
+export async function trackPrint(send, id) {
+  if (typeof id !== 'string' || !/^[0-9]{7}$/.test(id)) return false;
+  try {
+    const response = await send('/api/stats/print-aggregate', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      credentials: 'omit',
+      keepalive: true,
+      cache: 'no-store',
+      redirect: 'error',
+      referrerPolicy: 'origin',
+      body: JSON.stringify({ page_id: id }),
+    });
+    const result = await response.json().catch(() => null);
+    return Boolean(response.ok && result?.ok === true);
+  } catch {
+    return false;
+  }
+}

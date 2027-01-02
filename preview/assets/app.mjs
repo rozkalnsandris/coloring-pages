@@ -1,5 +1,6 @@
 import {
   RELATED,
+  canCountPrint,
   canSendReport,
   card,
   changeSelection,
@@ -17,6 +18,7 @@ import {
   sendReport,
   sheetKeys,
   swipePage,
+  trackPrint,
   translate,
 } from './shared.mjs';
 import { initAnalytics } from './analytics.mjs';
@@ -238,7 +240,16 @@ async function addPack(confirm) {
   await showBasket();
 }
 
-async function printSheets(button, sheets) {
+// One count per distinct page in the job, fired when the staged job is
+// about to open the print dialog — the legacy client counted on the print
+// click. Gated to the production host like error reporting, so preview
+// and LAN test prints never reach the live totals.
+function countPrints(ids) {
+  if (!canCountPrint(location.origin, document.body.hasAttribute('data-preview'))) return;
+  for (const id of new Set(ids)) void trackPrint(fetch, id);
+}
+
+async function printSheets(button, sheets, ids = []) {
   if (printing) return;
   printing = true;
   const old = button.innerHTML;
@@ -247,7 +258,7 @@ async function printSheets(button, sheets) {
   button.disabled = true;
   try {
     const module = await import('./print.mjs');
-    await module.printSheets(sheets, lang);
+    await module.printSheets(sheets, lang, () => countPrints(ids));
   } catch {
     extra(
       t('Drucken nicht möglich', 'Could not print'),
@@ -476,8 +487,9 @@ const actions = {
   copy,
   packAdd: () => addPack(false),
   replacePack: () => addPack(true),
-  print: (button) => printSheets(button, pages),
-  packPrint: (button) => printSheets(button, pages),
+  print: (button) => printSheets(button, pages, activityId ? [activityId] : []),
+  packPrint: (button) =>
+    printSheets(button, pages, ($('[data-ids]')?.dataset.ids || '').split(',').filter(Boolean)),
 };
 
 document.addEventListener('click', async (event) => {

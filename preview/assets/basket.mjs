@@ -61,11 +61,13 @@ export function collection({ lang, data, selection, select, open, print, notice 
       );
       const primary = body.querySelector('[data-basket-print]');
       primary.addEventListener('click', () => {
+        const ids = [];
         const pages = selection().map((k) => {
           const [id, slot] = k.split('.');
+          ids.push(id);
           return data[id].pages[Number(slot)];
         });
-        print(primary, pages);
+        print(primary, pages, ids);
       });
     } else {
       body.insertAdjacentHTML(

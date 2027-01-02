@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  canCountPrint,
   canSendReport,
   changeSelection,
   detailPage,
@@ -20,6 +21,7 @@ import {
   reportReasons,
   sendReport,
   sheetKeys,
+  trackPrint,
   card,
   mediaPath,
   topicPath,
@@ -805,6 +807,62 @@ test('sendReport posts the legacy payload and only accepts an ok:true reply', as
     ),
     false,
   );
+});
+
+test('canCountPrint is gated to the production host and never in preview builds', () => {
+  for (const host of ['https://ausmalwiese.de', 'https://www.ausmalwiese.de']) {
+    assert.equal(canCountPrint(host, false), true);
+    assert.equal(canCountPrint(host, true), false);
+  }
+  for (const other of ['http://127.0.0.1:18765', 'https://preview.pages.dev', 'https://ausmalwiese.de.example.com'])
+    assert.equal(canCountPrint(other, false), false);
+});
+
+test('trackPrint posts the legacy aggregate payload with keepalive and no credentials', async () => {
+  const calls: [string, any][] = [];
+  const reply =
+    (ok: boolean, body: unknown) =>
+    async (url: string, init: any) => {
+      calls.push([url, init]);
+      return { ok, json: async () => body };
+    };
+  assert.equal(await trackPrint(reply(true, { ok: true }), '3147286'), true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], '/api/stats/print-aggregate');
+  assert.deepEqual(calls[0][1], {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    credentials: 'omit',
+    keepalive: true,
+    cache: 'no-store',
+    redirect: 'error',
+    referrerPolicy: 'origin',
+    body: JSON.stringify({ page_id: '3147286' }),
+  });
+  assert.equal(await trackPrint(reply(true, { ok: false }), '3147286'), false);
+  assert.equal(await trackPrint(reply(false, { ok: true }), '3147286'), false);
+  assert.equal(
+    await trackPrint(async () => {
+      throw Error('offline');
+    }, '3147286'),
+    false,
+  );
+  calls.length = 0;
+  for (const bad of ['', 'abc', '314728', '31472860', '3147286 '])
+    assert.equal(await trackPrint(reply(true, { ok: true }), bad), false);
+  assert.equal(calls.length, 0, 'invalid page ids are never sent');
+});
+
+test('print actions count once per distinct page, only when the job is staged', () => {
+  const app = readFileSync(new URL('../assets/app.mjs', import.meta.url), 'utf8');
+  assert.ok(app.includes('trackPrint(fetch, id)'));
+  assert.ok(app.includes('canCountPrint(location.origin'));
+  assert.ok(app.includes('new Set(ids)'), 'a multi-sheet page counts once per print job');
+  const print = readFileSync(new URL('../assets/print.mjs', import.meta.url), 'utf8');
+  assert.ok(print.indexOf('onReady?.()') > -1);
+  assert.ok(print.indexOf('onReady?.()') < print.indexOf('window.print()'), 'counting fires before the dialog, not on page load');
+  const basket = readFileSync(new URL('../assets/basket.mjs', import.meta.url), 'utf8');
+  assert.ok(basket.includes('print(primary, pages, ids)'), 'collection prints carry their page ids');
 });
 
 test('report action sends through the endpoint contract, with no clipboard fallback left', () => {

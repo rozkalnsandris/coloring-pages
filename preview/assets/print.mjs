@@ -148,8 +148,11 @@ function sheet(image, lang, qr) {
 }
 
 let finishPrevious;
-/** @param {Array<{ preview: string, print: string }>} pages @param {string} lang @returns {Promise<void>} */
-export async function printSheets(pages, lang) {
+/** @param {Array<{ preview: string, print: string }>} pages @param {string} lang
+ * @param {() => void} [onReady] called once the job is fully staged, right
+ * before the print dialog opens; its errors never affect printing.
+ * @returns {Promise<void>} */
+export async function printSheets(pages, lang, onReady) {
   finishPrevious?.(false);
   if (!pages.length || pages.length > 12) throw Error('Invalid job');
   const job = document.createElement('div');
@@ -207,6 +210,11 @@ export async function printSheets(pages, lang) {
   window.addEventListener('afterprint', afterPrint, { once: true });
   // Some mobile browsers return from print() before the native sheet closes.
   timer = setTimeout(() => finish(false), 120000);
+  try {
+    onReady?.();
+  } catch {
+    // Counting must never prevent the print dialog from opening.
+  }
   try {
     window.print();
   } catch (error) {
