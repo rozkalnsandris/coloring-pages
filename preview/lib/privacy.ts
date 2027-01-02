@@ -53,6 +53,11 @@ export function privacy(lang: Lang, contact: string): string {
       'When you save sheets, this tab stores the activity IDs and page numbers for up to five sheets in <code>sessionStorage</code>. This keeps your selection when you switch languages. You can clear it in the collection. It expires when the tab session ends. To print, your browser loads the selected images and opens the print dialog.',
     )}</p>
 
+    <p>${t(
+      'Druckaktionen zählen wir als reine Summenzähler pro Vorlage, unabhängig von der optionalen Besuchsstatistik: Übermittelt wird nur die Kennung der Vorlage. Dafür verwenden wir keine Cookies, keine dauerhafte Browserkennung und kein Fingerprinting. Zur Missbrauchsbegrenzung verarbeitet der vorgeschaltete Ratenbegrenzer deine IP-Adresse nur kurzzeitig; sie wird nicht in der Zähldatenbank gespeichert. Rechtsgrundlage ist unser berechtigtes Interesse an einem zuverlässigen, missbrauchsgeschützten Betrieb und daran zu verstehen, welche Vorlagen genutzt werden (Art. 6 Abs. 1 lit. f DSGVO).',
+      'We count print actions as plain aggregate totals per picture, independently of the optional visitor statistics: only the picture ID is transmitted. We use no cookies, no persistent browser identifier and no fingerprinting for this. To limit abuse, the upstream rate limiter processes your IP address only briefly; it is not stored in the counting database. The legal basis is our legitimate interest in reliable, abuse-protected operation and in understanding which pictures are used (Article 6(1)(f) GDPR).',
+    )}</p>
+
     <h2 id="report">${t('5. Fehler melden', '5. Reporting a problem')}</h2>
     <p>${t(
       'Eine Meldung ist freiwillig. Erst wenn du auf „Melden“ drückst, erhalten wir über den E-Mail-Dienst von Cloudflare die Kennung der Vorlage, die Seitenzahl und den gewählten Grund. Bei „Anderer Fehler“ kannst du bis zu 200 Zeichen ergänzen. Bitte gib keine persönlichen Daten an, auch keine Namen von Kindern.',
